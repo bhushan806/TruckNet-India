@@ -4,8 +4,8 @@
 
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Button, buttonVariants } from "@/components/ui/button"; // Import Button
-import { Truck, LogIn } from "lucide-react"; // Import LogIn icon
+import { Button, buttonVariants } from "@/components/ui/button";
+import { LogIn } from "lucide-react";
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -21,20 +21,33 @@ export function Header() {
             )}
             aria-label="Toggle Sidebar"
           >
-            <Truck className="h-6 w-6" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 60 60"
+              fill="currentColor"
+              className="h-6 w-6 text-primary" // Adjusted size to h-6 w-6 as per original Truck icon
+            >
+              <path d="M10 10 H50 V20 H35 V50 H25 V20 H10 V10 Z" />
+            </svg>
             <span className="sr-only">Toggle Sidebar</span>
           </button>
         </SidebarTrigger>
       </div>
       <div className="flex flex-1 items-center justify-between">
         <Link href="/homepage" className="flex items-center gap-2">
-          <Truck className="h-7 w-7 text-primary" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 60 60"
+            fill="currentColor"
+            className="h-7 w-7 text-primary"
+          >
+            <path d="M10 10 H50 V20 H35 V50 H25 V20 H10 V10 Z" />
+          </svg>
           <h1 className="text-xl font-bold tracking-tight text-foreground">
             TruckNet India
           </h1>
         </Link>
-        
-        {/* Login Button */}
+
         <Button asChild variant="outline" size="sm">
           <Link href="/login">
             <LogIn className="mr-2 h-4 w-4" />
