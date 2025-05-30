@@ -1,14 +1,15 @@
 // src/app/customer-portal/page.tsx
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, PackageSearch, HelpCircle, MapPin } from "lucide-react";
+import { FileText, PackageSearch, HelpCircle, MapPin, History, PlusCircle } from "lucide-react";
+import Image from "next/image";
 
 export default function CustomerPortalPage() {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold text-primary">Customer Portal</h1>
       <p className="text-muted-foreground">
-        Track your orders, view delivery updates, and manage invoices.
+        Manage your shipments, track deliveries, access invoices, and book new transportation requests for your industry.
       </p>
 
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -16,12 +17,11 @@ export default function CustomerPortalPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <PackageSearch className="h-6 w-6 text-accent" />
-              Track Order
+              Track Shipment
             </CardTitle>
-            <CardDescription>Enter your tracking ID to see live updates.</CardDescription>
+            <CardDescription>Enter your tracking ID for live updates.</CardDescription>
           </CardHeader>
           <CardContent>
-            {/* Placeholder for tracking input */}
             <div className="flex space-x-2">
                 <input type="text" placeholder="Enter Tracking ID" className="p-2 rounded-md border bg-input flex-grow" />
                 <Button variant="default">Track</Button>
@@ -47,10 +47,40 @@ export default function CustomerPortalPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
+              <History className="h-6 w-6 text-accent" />
+              Order History
+            </CardTitle>
+            <CardDescription>Review your past shipments and deliveries.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg font-semibold">52 Completed Orders</p>
+             <p className="text-sm text-muted-foreground">Last order: #ORD-2024-06-150</p>
+            <Button variant="outline" size="sm" className="mt-2">View History</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <PlusCircle className="h-6 w-6 text-accent" />
+              Book New Shipment
+            </CardTitle>
+            <CardDescription>Request new transportation for your materials.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg font-semibold">Available 24/7</p>
+            <p className="text-sm text-muted-foreground">Get instant quotes for standard routes.</p>
+            <Button variant="default" size="sm" className="mt-2">Book Now</Button>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               <HelpCircle className="h-6 w-6 text-accent" />
               Support
             </CardTitle>
-            <CardDescription>Get help with your orders or account.</CardDescription>
+            <CardDescription>Get help with your shipments or account.</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-lg font-semibold">Contact Us</p>
@@ -59,13 +89,25 @@ export default function CustomerPortalPage() {
           </CardContent>
         </Card>
       </div>
+
       <Card>
         <CardHeader>
-            <CardTitle className="flex items-center gap-2"><MapPin className="h-5 w-5 text-accent" /> Current Shipment Location</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-accent" /> 
+              Live Shipment Location
+            </CardTitle>
+            <CardDescription>Real-time map view of your active shipments.</CardDescription>
         </CardHeader>
         <CardContent>
              <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-                <p className="text-lg text-foreground">Shipment Location Map (Placeholder)</p>
+                <Image 
+                  src="https://placehold.co/1200x600.png" 
+                  alt="Live Map Placeholder" 
+                  width={1200} 
+                  height={600}
+                  data-ai-hint="route map"
+                  className="object-cover rounded-md w-full h-full" 
+                />
              </div>
              <p className="text-sm text-muted-foreground mt-2 text-center">Live map for currently tracked shipment (Placeholder)</p>
         </CardContent>

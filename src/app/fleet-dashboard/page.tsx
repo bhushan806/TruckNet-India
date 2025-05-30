@@ -17,11 +17,9 @@ import {
   CheckCircle2,
   Wrench,
   ListChecks,
-  Sparkles, // Changed from RouteIcon
-  MapPin,
+  Sparkles, 
   ExternalLink
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 const truckData = [
@@ -93,7 +91,7 @@ export default function TruckDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-3 space-y-6"> {/* Changed to lg:col-span-3 to take full width */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -150,31 +148,7 @@ export default function TruckDashboardPage() {
             </CardContent>
           </Card>
         </div>
-
-        <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="h-6 w-6 text-accent" />
-                Live Truck Locations
-              </CardTitle>
-              <CardDescription>Real-time map view of your entire fleet.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-                <Image 
-                  src="https://placehold.co/800x450.png" 
-                  alt="Live Map Placeholder" 
-                  width={800} 
-                  height={450}
-                  data-ai-hint="world map"
-                  className="object-cover rounded-md w-full h-full" 
-                />
-              </div>
-              <p className="text-sm text-muted-foreground mt-2 text-center">Interactive map displaying real-time truck locations.</p>
-            </CardContent>
-          </Card>
-        </div>
+        {/* Removed the Live Truck Locations map card from here */}
       </div>
     </div>
   );
