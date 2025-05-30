@@ -1,30 +1,101 @@
 // src/app/customer-portal/page.tsx
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, PackageSearch, HelpCircle, MapPin, History, PlusCircle } from "lucide-react";
-// Removed Image import as it's no longer used
+import { 
+  FileText, 
+  PackageSearch, 
+  HelpCircle, 
+  MapPin, 
+  History, 
+  PlusCircle,
+  Building2, // For Industry
+  Fingerprint, // For Customer ID
+  Star, // For Rating
+  UserSquare2 // For Account Manager
+} from "lucide-react";
+
+// Placeholder customer data
+const customerData = {
+  industryName: "Precision Auto Parts Ltd.",
+  customerID: "CUST-PAP-45678",
+  rating: 4.5, // Out of 5
+  accountManager: {
+    name: "Vikram Singh",
+    email: "vikram.singh@trucknet.india",
+    phone: "+91 98765 43210",
+  },
+};
 
 export default function CustomerPortalPage() {
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold text-primary">Customer Portal</h1>
-      <p className="text-muted-foreground">
-        Manage your shipments, track deliveries, access invoices, and book new transportation requests for your industry.
-      </p>
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold text-primary">Customer Portal</h1>
+        <p className="text-muted-foreground mt-1">
+          Welcome, {customerData.industryName}! Manage your shipments, track deliveries, and book new transportation.
+        </p>
+      </header>
 
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="md:col-span-2 lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-accent">
+              <UserSquare2 className="h-6 w-6" />
+              Account Information
+            </CardTitle>
+            <CardDescription>Your company details and contact information.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                <Building2 className="h-4 w-4" /> Industry Name
+              </p>
+              <p className="font-semibold">{customerData.industryName}</p>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                <Fingerprint className="h-4 w-4" /> Customer ID
+              </p>
+              <p className="font-semibold">{customerData.customerID}</p>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                <Star className="h-4 w-4" /> Our Rating
+              </p>
+              <div className="flex items-center">
+                {[...Array(Math.floor(customerData.rating))].map((_, i) => (
+                  <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
+                ))}
+                {customerData.rating % 1 !== 0 && (
+                  <Star className="h-5 w-5 text-yellow-400 fill-yellow-200" /> // Basic half-star representation
+                )}
+                {[...Array(5 - Math.ceil(customerData.rating))].map((_, i) => (
+                  <Star key={`empty-${i}`} className="h-5 w-5 text-muted-foreground" />
+                ))}
+                <span className="ml-2 text-sm font-semibold">({customerData.rating}/5.0)</span>
+              </div>
+            </div>
+            <div className="pt-2">
+               <p className="text-sm font-medium text-muted-foreground">Assigned Account Manager</p>
+               <p className="font-semibold">{customerData.accountManager.name}</p>
+               <p className="text-xs text-muted-foreground">{customerData.accountManager.email}</p>
+               <p className="text-xs text-muted-foreground">{customerData.accountManager.phone}</p>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <PackageSearch className="h-6 w-6 text-accent" />
-              Track Shipment
+              Find Your Shipment
             </CardTitle>
-            <CardDescription>Enter your tracking ID for live updates.</CardDescription>
+            <CardDescription>Enter Order ID, Origin, or Destination for updates.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex space-x-2">
-                <input type="text" placeholder="Enter Tracking ID" className="p-2 rounded-md border bg-input flex-grow" />
-                <Button variant="default">Track</Button>
+                <input type="text" placeholder="Search Order ID, Origin, Destination..." className="p-2 rounded-md border bg-input flex-grow" />
+                <Button variant="default">Search</Button>
             </div>
           </CardContent>
         </Card>
@@ -98,16 +169,18 @@ export default function CustomerPortalPage() {
             </CardTitle>
             <CardDescription>Real-time map view of your active shipments (simulated).</CardDescription>
         </CardHeader>
-        <CardContent className="p-0"> {/* Adjusted padding for iframe */}
+        <CardContent className="p-0"> 
              <iframe
                 src="https://maps.google.com/maps?q=Mumbai%20Port%2C%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
                 width="100%"
-                height="600" // Adjust height as needed
+                height="600" 
                 style={{ border:0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="rounded-b-md" // Apply rounding to bottom if card content has p-0
+                className="rounded-b-md"
+                title="Customer Shipment Location Map"
+                data-ai-hint="route map"
              ></iframe>
              <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Live map for currently tracked shipment (simulated: Mumbai Port).</p>
         </CardContent>
