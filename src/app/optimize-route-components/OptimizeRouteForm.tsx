@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles } from "lucide-react"; // Added Sparkles
+import { Loader2, Sparkles } from "lucide-react";
 
 // Re-define schema here for client-side validation based on the one in optimize-route.ts
 const OptimizeRouteFormSchema = z.object({
