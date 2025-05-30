@@ -14,7 +14,7 @@ import {z} from 'genkit';
 const OptimizeRouteInputSchema = z.object({
   origin: z.string().describe('The starting location for the route.'),
   destination: z.string().describe('The final destination for the route.'),
-  truckloadWeightKg: z.number().describe('The weight of the truckload in kilograms.'),
+  truckloadWeightTons: z.number().describe('The weight of the truckload in tons.'),
   currentTrafficConditions: z.string().describe('A description of current traffic conditions.'),
   weatherConditions: z.string().describe('A description of current weather conditions.'),
 });
@@ -48,7 +48,7 @@ const routeOptimizationPrompt = ai.definePrompt({
 
   Origin: {{{origin}}}
   Destination: {{{destination}}}
-  Truckload Weight (kg): {{{truckloadWeightKg}}}
+  Truckload Weight (tons): {{{truckloadWeightTons}}}
   Current Traffic Conditions: {{{currentTrafficConditions}}}
   Weather Conditions: {{{weatherConditions}}}
 

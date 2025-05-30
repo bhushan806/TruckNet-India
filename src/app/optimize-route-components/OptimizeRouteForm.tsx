@@ -28,7 +28,7 @@ import { Loader2 } from "lucide-react";
 const OptimizeRouteFormSchema = z.object({
   origin: z.string().min(3, { message: "Origin must be at least 3 characters." }),
   destination: z.string().min(3, { message: "Destination must be at least 3 characters." }),
-  truckloadWeightKg: z.coerce.number().positive({ message: "Truckload weight must be a positive number." }),
+  truckloadWeightTons: z.coerce.number().positive({ message: "Truckload weight must be a positive number." }),
   currentTrafficConditions: z.string().min(5, { message: "Traffic conditions must be at least 5 characters." }),
   weatherConditions: z.string().min(5, { message: "Weather conditions must be at least 5 characters." }),
 });
@@ -48,7 +48,7 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
     defaultValues: {
       origin: "",
       destination: "",
-      truckloadWeightKg: 10000,
+      truckloadWeightTons: 10, // Default to 10 tons
       currentTrafficConditions: "Moderate traffic with some congestion on main highways.",
       weatherConditions: "Clear skies, good visibility.",
     },
@@ -57,7 +57,8 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
   async function onSubmit(data: OptimizeRouteFormValues) {
     setIsLoading(true);
     try {
-      const result = await optimizeRoute(data as OptimizeRouteInput); // Cast because schema is structurally identical
+      // The data structure from the form now matches OptimizeRouteInput due to field name change
+      const result = await optimizeRoute(data); 
       onRouteOptimized(result);
       toast({
         title: "Route Optimized!",
@@ -113,14 +114,14 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
             </div>
             <FormField
               control={form.control}
-              name="truckloadWeightKg"
+              name="truckloadWeightTons"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Truckload Weight (kg)</FormLabel>
+                  <FormLabel>Truckload Weight (tons)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 15000" {...field} />
+                    <Input type="number" placeholder="e.g., 15" {...field} />
                   </FormControl>
-                  <FormDescription>Enter the total weight of the truckload in kilograms.</FormDescription>
+                  <FormDescription>Enter the total weight of the truckload in tons.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
