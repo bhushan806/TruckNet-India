@@ -23,15 +23,13 @@ import {
   Users,
   Settings,
   LogIn,
-  // Briefcase, // Removed for Owner Portal
   LogOut, 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "AI Assistant", icon: Sparkles },
-  { href: "/fleet-dashboard", label: "Fleet Dashboard", icon: LayoutDashboard },
-  // { href: "/owner-portal", label: "Owner Portal", icon: Briefcase }, // Removed
+  { href: "/fleet-dashboard", label: "Owner", icon: LayoutDashboard },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
   { href: "/customer-portal", label: "Customer Portal", icon: Users },
   { href: "/admin", label: "Admin Panel", icon: Settings },
@@ -64,6 +62,7 @@ export function SidebarNav() {
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto"
+            asChild
           >
             <Truck className="h-7 w-7 text-primary" />
           </Button>
@@ -77,9 +76,8 @@ export function SidebarNav() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} className="flex w-full" passHref legacyBehavior>
+              <Link href={item.href} className="flex w-full">
                 <SidebarMenuButton
-                  asChild
                   variant="default"
                   size="default"
                   isActive={pathname === item.href}
@@ -92,12 +90,10 @@ export function SidebarNav() {
                     pathname === item.href ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >
-                  <a> {/* Ensure <a> tag is the direct child when Link has legacyBehavior and SidebarMenuButton has asChild */}
-                    <item.icon className="h-5 w-5" />
-                    <span className="group-data-[collapsible=icon]:hidden">
-                      {item.label}
-                    </span>
-                  </a>
+                  <item.icon className="h-5 w-5" />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    {item.label}
+                  </span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -109,9 +105,8 @@ export function SidebarNav() {
         <SidebarMenu>
           {!isLoggedIn && authNavItems.map((item) => (
              <SidebarMenuItem key={item.href}>
-               <Link href={item.href} className="flex w-full" passHref legacyBehavior onClick={item.href === '/login' ? handleLogin : undefined}>
+               <Link href={item.href} className="flex w-full" onClick={item.href === '/login' ? handleLogin : undefined}>
                 <SidebarMenuButton
-                  asChild
                   variant="default"
                   size="default"
                   isActive={pathname === item.href}
@@ -124,12 +119,10 @@ export function SidebarNav() {
                      pathname === item.href ? "bg-sidebar-accent text-sidebar-accent-foreground" : ""
                   )}
                 >
-                  <a>
-                    <item.icon className="h-5 w-5" />
-                    <span className="group-data-[collapsible=icon]:hidden">
-                      {item.label}
-                    </span>
-                  </a>
+                  <item.icon className="h-5 w-5" />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    {item.label}
+                  </span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>

@@ -23,6 +23,7 @@ import {
   Users, // For Driver Management
   ShieldCheck, // For Compliance
   BarChart3, // For Business Analytics
+  Warehouse, // for Available Trucks
 } from "lucide-react";
 import Link from "next/link";
 
@@ -37,16 +38,18 @@ const truckData = [
 const totalFleetSize = 50;
 const trucksOnRoad = 35;
 const maintenanceFleetSize = 5;
+const availableTrucks = totalFleetSize - trucksOnRoad - maintenanceFleetSize;
 
 const utilizationPercentage = Math.round((trucksOnRoad / totalFleetSize) * 100);
 const maintenancePercentage = Math.round((maintenanceFleetSize / totalFleetSize) * 100);
+const availablePercentage = Math.round((availableTrucks / totalFleetSize) * 100);
 
 export default function FleetDashboardPage() {
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold text-primary">Fleet Dashboard</h1>
+      <h1 className="text-3xl font-bold text-primary">Owner Dashboard</h1>
       <p className="text-muted-foreground">
-        Manage your fleet, track financials, and oversee your transportation business operations.
+        Oversee your fleet operations, track financials, manage drivers and vehicles, and leverage AI for optimization.
       </p>
       
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -62,33 +65,24 @@ export default function FleetDashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Fleet Utilization</CardTitle>
+            <CardTitle className="text-sm font-medium">On Road</CardTitle>
             <PieChart className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{utilizationPercentage}%</div>
-            <p className="text-xs text-muted-foreground">{trucksOnRoad} of {totalFleetSize} trucks active</p>
+            <div className="text-3xl font-bold">{trucksOnRoad}</div>
+            <p className="text-xs text-muted-foreground">{utilizationPercentage}% of fleet active</p>
             <Progress value={utilizationPercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
-        <Card>
+         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
-            <DollarSign className="h-5 w-5 text-accent" />
+            <CardTitle className="text-sm font-medium">Available Trucks</CardTitle>
+            <Warehouse className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">₹12,50,000</div>
-            <p className="text-xs text-muted-foreground">Current month estimate</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Operational Costs</CardTitle>
-            <DollarSign className="h-5 w-5 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-destructive">₹4,80,000</div>
-            <p className="text-xs text-muted-foreground">Fuel, maintenance, salaries</p>
+            <div className="text-3xl font-bold">{availableTrucks}</div>
+            <p className="text-xs text-muted-foreground">{availablePercentage}% of fleet idle/ready</p>
+            <Progress value={availablePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
@@ -100,6 +94,16 @@ export default function FleetDashboardPage() {
             <div className="text-3xl font-bold">{maintenanceFleetSize}</div>
             <p className="text-xs text-muted-foreground">{maintenancePercentage}% of fleet under service</p>
             <Progress value={maintenancePercentage} className="mt-2 h-2" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
+            <DollarSign className="h-5 w-5 text-accent" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">₹12,50,000</div>
+            <p className="text-xs text-muted-foreground">Current month estimate</p>
           </CardContent>
         </Card>
       </div>
