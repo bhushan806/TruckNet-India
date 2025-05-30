@@ -13,12 +13,16 @@ import {
 } from "@/components/ui/table";
 import {
   Truck,
-  Navigation,
-  CheckCircle2,
-  Wrench,
-  ListChecks,
-  Sparkles, 
-  ExternalLink
+  PieChart, // For Fleet Utilization
+  DollarSign, // For Revenue and Costs
+  Wrench, // For Maintenance & Vehicle Management
+  ListChecks, // For Live Truck Status
+  Sparkles, // For AI Assistant
+  ExternalLink,
+  FileText, // For Financial Reports
+  Users, // For Driver Management
+  ShieldCheck, // For Compliance
+  BarChart3, // For Business Analytics
 } from "lucide-react";
 import Link from "next/link";
 
@@ -30,103 +34,169 @@ const truckData = [
   { id: "TN-005", driver: "Anil Yadav", location: "Bangalore Hub", status: "On Route", eta: "1h 5m", statusVariant: "default" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
 ];
 
-const totalTrucks = 50;
+const totalFleetSize = 50;
 const trucksOnRoad = 35;
-const availableTrucks = 10;
-const maintenanceTrucks = 5;
+const maintenanceFleetSize = 5;
 
+const utilizationPercentage = Math.round((trucksOnRoad / totalFleetSize) * 100);
+const maintenancePercentage = Math.round((maintenanceFleetSize / totalFleetSize) * 100);
 
-export default function TruckDashboardPage() {
+export default function FleetDashboardPage() {
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold text-primary">Truck Dashboard</h1>
+      <h1 className="text-3xl font-bold text-primary">Fleet Dashboard</h1>
       <p className="text-muted-foreground">
-        Real-time tracking, vehicle status, and performance metrics for your entire fleet.
+        Manage your fleet, track financials, and oversee your transportation business operations.
       </p>
       
-      <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Trucks</CardTitle>
             <Truck className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{totalTrucks}</div>
-            <p className="text-xs text-muted-foreground">Total fleet capacity</p>
+            <div className="text-3xl font-bold">{totalFleetSize}</div>
+            <p className="text-xs text-muted-foreground">Owned and operated vehicles</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Trucks on Road</CardTitle>
-            <Navigation className="h-5 w-5 text-accent" />
+            <CardTitle className="text-sm font-medium">Fleet Utilization</CardTitle>
+            <PieChart className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{trucksOnRoad}</div>
-            <p className="text-xs text-muted-foreground">{((trucksOnRoad/totalTrucks)*100).toFixed(0)}% of fleet active</p>
-            <Progress value={(trucksOnRoad/totalTrucks)*100} className="mt-2 h-2" />
+            <div className="text-3xl font-bold">{utilizationPercentage}%</div>
+            <p className="text-xs text-muted-foreground">{trucksOnRoad} of {totalFleetSize} trucks active</p>
+            <Progress value={utilizationPercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Available Trucks</CardTitle>
-            <CheckCircle2 className="h-5 w-5 text-accent" />
+            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
+            <DollarSign className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{availableTrucks}</div>
-            <p className="text-xs text-muted-foreground">Ready for deployment</p>
-            <Progress value={(availableTrucks/totalTrucks)*100} className="mt-2 h-2" />
+            <div className="text-3xl font-bold">₹12,50,000</div>
+            <p className="text-xs text-muted-foreground">Current month estimate</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Maintenance Trucks</CardTitle>
+            <CardTitle className="text-sm font-medium">Operational Costs</CardTitle>
+            <DollarSign className="h-5 w-5 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-destructive">₹4,80,000</div>
+            <p className="text-xs text-muted-foreground">Fuel, maintenance, salaries</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Maintenance</CardTitle>
             <Wrench className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{maintenanceTrucks}</div>
-            <p className="text-xs text-muted-foreground">Currently under service</p>
-            <Progress value={(maintenanceTrucks/totalTrucks)*100} className="mt-2 h-2" />
+            <div className="text-3xl font-bold">{maintenanceFleetSize}</div>
+            <p className="text-xs text-muted-foreground">{maintenancePercentage}% of fleet under service</p>
+            <Progress value={maintenancePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-        <div className="lg:col-span-3 space-y-6"> {/* Changed to lg:col-span-3 to take full width */}
+      <div className="space-y-6 mt-8">
+        <Card className="w-full"> {/* Live Truck Status Table */}
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ListChecks className="h-6 w-6 text-accent" />
+              Live Truck Status
+            </CardTitle>
+            <CardDescription>Overview of current truck activities and locations.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Truck ID</TableHead>
+                  <TableHead>Driver</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">ETA</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {truckData.map((truck) => (
+                  <TableRow key={truck.id}>
+                    <TableCell className="font-medium">{truck.id}</TableCell>
+                    <TableCell>{truck.driver}</TableCell>
+                    <TableCell>{truck.location}</TableCell>
+                    <TableCell>
+                      <Badge variant={truck.statusVariant} className="capitalize">
+                        {truck.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">{truck.eta}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ListChecks className="h-6 w-6 text-accent" />
-                Live Truck Status
+                <FileText className="h-6 w-6 text-accent" />
+                Financial Reports
               </CardTitle>
-              <CardDescription>Overview of current truck activities and locations.</CardDescription>
+              <CardDescription>Access earnings, expenses, and profitability.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Truck ID</TableHead>
-                    <TableHead>Driver</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">ETA</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {truckData.map((truck) => (
-                    <TableRow key={truck.id}>
-                      <TableCell className="font-medium">{truck.id}</TableCell>
-                      <TableCell>{truck.driver}</TableCell>
-                      <TableCell>{truck.location}</TableCell>
-                      <TableCell>
-                        <Badge variant={truck.statusVariant} className="capitalize">
-                          {truck.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">{truck.eta}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <p className="mb-2 text-sm text-muted-foreground">Generate and download detailed financial statements.</p>
+              <Button variant="outline">View Reports</Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-6 w-6 text-accent" />
+                Driver Management
+              </CardTitle>
+              <CardDescription>Manage driver profiles and performance.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-2 text-sm text-muted-foreground">Onboard new drivers, track certifications, and view performance.</p>
+              <Button variant="outline">Manage Drivers</Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Wrench className="h-6 w-6 text-accent" />
+                Vehicle Management
+              </CardTitle>
+              <CardDescription>Oversee maintenance and vehicle details.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-2 text-sm text-muted-foreground">Track maintenance schedules, service history, and vehicle documentation.</p>
+              <Button variant="outline">Manage Vehicles</Button>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldCheck className="h-6 w-6 text-accent" />
+                Compliance & Documents
+              </CardTitle>
+              <CardDescription>Ensure all vehicles meet regulatory standards.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-2 text-sm text-muted-foreground">Track permit renewals, insurance, and other essential documents.</p>
+              <Button variant="outline">View Compliance</Button>
             </CardContent>
           </Card>
 
@@ -139,6 +209,7 @@ export default function TruckDashboardPage() {
                 <CardDescription>Leverage AI for route optimization, support, and more.</CardDescription>
             </CardHeader>
             <CardContent>
+                <p className="mb-2 text-sm text-muted-foreground">Get intelligent suggestions for your fleet operations.</p>
                 <Link href="/" passHref>
                     <Button className="w-full sm:w-auto">
                         Open AI Assistant
@@ -148,7 +219,22 @@ export default function TruckDashboardPage() {
             </CardContent>
           </Card>
         </div>
-        {/* Removed the Live Truck Locations map card from here */}
+        
+        <Card className="w-full"> {/* Business Analytics Chart */}
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-6 w-6 text-accent"/>
+              Business Analytics Overview
+            </CardTitle>
+            <CardDescription>Key performance indicators for your business.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
+              <p className="text-lg text-foreground">Business KPI Chart (Placeholder)</p>
+            </div>
+            <p className="text-sm text-muted-foreground mt-2 text-center">Profitability trends, cost analysis, and fleet efficiency metrics (Placeholder)</p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
