@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -262,9 +263,40 @@ Sidebar.displayName = "Sidebar"
 const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
->(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar()
+>(({ className, onClick, children, asChild, ...props }, ref) => {
+  const { toggleSidebar } = useSidebar();
 
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (onClick) {
+      onClick(event);
+    }
+    // Assuming toggleSidebar should generally run unless onClick specifically prevents it
+    // For simplicity, we'll call it directly. More complex event handling could be added if needed.
+    if (!event.defaultPrevented) {
+      toggleSidebar();
+    }
+  };
+
+  if (asChild) {
+    // If SidebarTrigger is used with `asChild`, it passes `asChild=true` to the internal Button.
+    // The `children` of SidebarTrigger become the children of this internal Button (which becomes a Slot).
+    return (
+      <Button
+        ref={ref}
+        data-sidebar="trigger"
+        variant="ghost" // Default styling for the trigger
+        size="icon"
+        className={cn("h-7 w-7", className)} // Apply className passed to SidebarTrigger
+        onClick={handleClick}
+        asChild={true} // Critical: this makes the Button render a Slot
+        {...props} // Pass through other props from SidebarTrigger's usage
+      >
+        {children} {/* These are the children from <SidebarTrigger asChild>{children}</SidebarTrigger> */}
+      </Button>
+    );
+  }
+
+  // Default behavior: SidebarTrigger renders a Button with its own icon content.
   return (
     <Button
       ref={ref}
@@ -272,18 +304,18 @@ const SidebarTrigger = React.forwardRef<
       variant="ghost"
       size="icon"
       className={cn("h-7 w-7", className)}
-      onClick={(event) => {
-        onClick?.(event)
-        toggleSidebar()
-      }}
-      {...props}
+      onClick={handleClick}
+      // asChild is false or undefined here
+      {...props} // Pass through other props
     >
+      {/* Default content when not asChild */}
       <PanelLeft />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
-  )
-})
+  );
+});
 SidebarTrigger.displayName = "SidebarTrigger"
+
 
 const SidebarRail = React.forwardRef<
   HTMLButtonElement,
@@ -549,6 +581,7 @@ const SidebarMenuButton = React.forwardRef<
       size = "default",
       tooltip,
       className,
+      children, // Ensure children is destructured
       ...props
     },
     ref
@@ -562,9 +595,11 @@ const SidebarMenuButton = React.forwardRef<
         data-sidebar="menu-button"
         data-size={size}
         data-active={isActive}
-        className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+        className={cn(sidebarMenuButtonVariants({ variant, size, className }))} // Corrected: ensure className is passed to cn
         {...props}
-      />
+      >
+        {children}
+      </Comp>
     )
 
     if (!tooltip) {
@@ -761,3 +796,4 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
