@@ -67,7 +67,9 @@ export default function CustomerPortalPage() {
                   <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                 ))}
                 {customerData.rating % 1 !== 0 && (
-                  <Star className="h-5 w-5 text-yellow-400 fill-yellow-200" /> // Basic half-star representation
+                  // Half-filled star (approximated by filling half and then overlaying an empty half if precise control needed)
+                  // For simplicity, showing a star that looks partially filled
+                  <Star key="half" className="h-5 w-5 text-yellow-400 fill-yellow-200" /> // Adjust fill if needed
                 )}
                 {[...Array(5 - Math.ceil(customerData.rating))].map((_, i) => (
                   <Star key={`empty-${i}`} className="h-5 w-5 text-muted-foreground" />
@@ -93,8 +95,12 @@ export default function CustomerPortalPage() {
             <CardDescription>Enter Order ID, Origin, or Destination for updates.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex space-x-2">
-                <input type="text" placeholder="Search Order ID, Origin, Destination..." className="p-2 rounded-md border bg-input flex-grow" />
+            <div className="flex items-center space-x-2">
+                <input 
+                  type="text" 
+                  placeholder="Search Order ID, Origin, Destination..." 
+                  className="p-2 rounded-md border border-border bg-input flex-grow focus:ring-2 focus:ring-primary focus:border-primary outline-none text-sm" 
+                />
                 <Button variant="default">Search</Button>
             </div>
           </CardContent>
