@@ -1,7 +1,7 @@
 // src/app/driver-portal/page.tsx
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckSquare, DollarSign, Shield, TrendingUp, MapPin } from "lucide-react";
-import Image from "next/image";
+// Removed Image import as it's no longer used
 
 export default function DriverPortalPage() {
   return (
@@ -77,20 +77,20 @@ export default function DriverPortalPage() {
               <MapPin className="h-6 w-6 text-accent" />
               My Current Location
             </CardTitle>
-            <CardDescription>Real-time map view of your truck.</CardDescription>
+            <CardDescription>Real-time map view of your truck (simulated).</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-              <Image 
-                src="https://placehold.co/800x450.png" 
-                alt="Live Map Placeholder" 
-                width={800} 
-                height={450}
-                data-ai-hint="street map"
-                className="object-cover rounded-md w-full h-full" 
-              />
-            </div>
-            <p className="text-sm text-muted-foreground mt-2 text-center">Your current GPS location.</p>
+          <CardContent className="p-0"> {/* Adjusted padding for iframe */}
+            <iframe
+              src="https://maps.google.com/maps?q=New%20Delhi%2C%20India&t=&z=12&ie=UTF8&iwloc=&output=embed"
+              width="100%"
+              height="450" // You might want to adjust height or use aspect ratio classes
+              style={{ border:0 }}
+              allowFullScreen={true}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="rounded-b-md" // Apply rounding to bottom if card content has p-0
+            ></iframe>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Your current GPS location (simulated: New Delhi).</p>
           </CardContent>
         </Card>
       </div>

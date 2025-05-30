@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, PackageSearch, HelpCircle, MapPin, History, PlusCircle } from "lucide-react";
-import Image from "next/image";
+// Removed Image import as it's no longer used
 
 export default function CustomerPortalPage() {
   return (
@@ -96,20 +96,20 @@ export default function CustomerPortalPage() {
               <MapPin className="h-5 w-5 text-accent" /> 
               Live Shipment Location
             </CardTitle>
-            <CardDescription>Real-time map view of your active shipments.</CardDescription>
+            <CardDescription>Real-time map view of your active shipments (simulated).</CardDescription>
         </CardHeader>
-        <CardContent>
-             <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-                <Image 
-                  src="https://placehold.co/1200x600.png" 
-                  alt="Live Map Placeholder" 
-                  width={1200} 
-                  height={600}
-                  data-ai-hint="route map"
-                  className="object-cover rounded-md w-full h-full" 
-                />
-             </div>
-             <p className="text-sm text-muted-foreground mt-2 text-center">Live map for currently tracked shipment (Placeholder)</p>
+        <CardContent className="p-0"> {/* Adjusted padding for iframe */}
+             <iframe
+                src="https://maps.google.com/maps?q=Mumbai%20Port%2C%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                width="100%"
+                height="600" // Adjust height as needed
+                style={{ border:0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="rounded-b-md" // Apply rounding to bottom if card content has p-0
+             ></iframe>
+             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Live map for currently tracked shipment (simulated: Mumbai Port).</p>
         </CardContent>
       </Card>
     </div>

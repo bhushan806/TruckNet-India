@@ -13,17 +13,18 @@ import {
 } from "@/components/ui/table";
 import {
   Truck,
-  PieChart, // For Fleet Utilization
-  DollarSign, // For Revenue and Costs
-  Wrench, // For Maintenance & Vehicle Management
-  ListChecks, // For Live Truck Status
-  Sparkles, // For AI Assistant
+  PieChart, 
+  DollarSign, 
+  Wrench, 
+  ListChecks, 
+  Sparkles, 
   ExternalLink,
-  FileText, // For Financial Reports
-  Users, // For Driver Management
-  ShieldCheck, // For Compliance
-  BarChart3, // For Business Analytics
-  Warehouse, // for Available Trucks
+  FileText, 
+  Users, 
+  ShieldCheck, 
+  BarChart3, 
+  Warehouse,
+  Map, // Added Map icon for the new map card
 } from "lucide-react";
 import Link from "next/link";
 
@@ -109,7 +110,7 @@ export default function FleetDashboardPage() {
       </div>
 
       <div className="space-y-6 mt-8">
-        <Card className="w-full"> {/* Live Truck Status Table */}
+        <Card className="w-full">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <ListChecks className="h-6 w-6 text-accent" />
@@ -224,21 +225,45 @@ export default function FleetDashboardPage() {
           </Card>
         </div>
         
-        <Card className="w-full"> {/* Business Analytics Chart */}
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-6 w-6 text-accent"/>
-              Business Analytics Overview
-            </CardTitle>
-            <CardDescription>Key performance indicators for your business.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-              <p className="text-lg text-foreground">Business KPI Chart (Placeholder)</p>
-            </div>
-            <p className="text-sm text-muted-foreground mt-2 text-center">Profitability trends, cost analysis, and fleet efficiency metrics (Placeholder)</p>
-          </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card> 
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-6 w-6 text-accent"/>
+                Business Analytics Overview
+              </CardTitle>
+              <CardDescription>Key performance indicators for your business.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
+                <p className="text-lg text-foreground">Business KPI Chart (Placeholder)</p>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2 text-center">Profitability trends, cost analysis, and fleet efficiency metrics (Placeholder)</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Map className="h-6 w-6 text-accent"/>
+                Fleet Overview Map
+              </CardTitle>
+              <CardDescription>General operational area of your fleet (simulated).</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <iframe
+                src="https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed"
+                width="100%"
+                height="450" // Adjust height as needed, same as analytics chart
+                style={{ border:0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="rounded-b-md"
+              ></iframe>
+              <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Map showing general fleet operational area (simulated: India).</p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
