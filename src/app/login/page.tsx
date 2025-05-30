@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn } from "lucide-react";
+import { LogIn, Truck } from "lucide-react"; // Added Truck
 import Link from "next/link";
 import React from "react";
 
@@ -23,14 +23,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-2 text-center">
           <div className="flex justify-center items-center mb-4 gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 60 60"
-              fill="currentColor"
-              className="h-10 w-10 text-primary"
-            >
-              <path d="M10 10 H50 V20 H35 V50 H25 V20 H10 V10 Z" />
-            </svg>
+            <Truck className="h-10 w-10 text-primary" />
             <span className="text-2xl font-bold text-primary">TruckNet India</span>
           </div>
           <CardTitle className="text-3xl font-bold">Login</CardTitle>

@@ -22,7 +22,8 @@ import {
   Users,
   Settings,
   HomeIcon,
-  LogOut, // Added for consistency
+  LogOut,
+  Truck, // Added Truck icon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -52,16 +53,8 @@ export function SidebarNav() {
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto"
-            asChild // Make Button a Slot to correctly wrap the SVG
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 60 60"
-              fill="currentColor"
-              className="h-7 w-7 text-primary"
-            >
-              <path d="M10 10 H50 V20 H35 V50 H25 V20 H10 V10 Z" />
-            </svg>
+            <Truck className="h-7 w-7 text-primary" />
           </Button>
           <span className="text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
             TruckNet India
@@ -99,8 +92,6 @@ export function SidebarNav() {
       </SidebarContent>
       <SidebarSeparator />
       <SidebarFooter className="p-2">
-        {/* Example: Logout button, only shown if logged in */}
-        {/* This is a placeholder; actual auth logic would determine its visibility */}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -113,7 +104,7 @@ export function SidebarNav() {
               className={cn(
                 "justify-start w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
-              onClick={handleLogout} // Attach onClick directly
+              onClick={handleLogout}
             >
               <LogOut className="h-5 w-5" />
               <span className="group-data-[collapsible=icon]:hidden">
