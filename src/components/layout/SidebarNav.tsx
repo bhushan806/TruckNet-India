@@ -45,7 +45,7 @@ export function SidebarNav() {
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto"
-            asChild
+            // Removed asChild from this Button
           >
             <Truck className="h-7 w-7 text-primary" />
           </Button>
@@ -59,9 +59,8 @@ export function SidebarNav() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
+              <Link href={item.href} className="flex w-full">
                 <SidebarMenuButton
-                  asChild // Ensure SidebarMenuButton acts as a Slot
                   variant="default"
                   size="default"
                   isActive={pathname === item.href}
@@ -74,12 +73,10 @@ export function SidebarNav() {
                     pathname === item.href ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >
-                  <a> {/* This 'a' tag is the single child for SidebarMenuButton's Slot and receives props from Link */}
-                    <item.icon className="h-5 w-5" />
-                    <span className="group-data-[collapsible=icon]:hidden">
-                      {item.label}
-                    </span>
-                  </a>
+                  <item.icon className="h-5 w-5" />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    {item.label}
+                  </span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -91,21 +88,19 @@ export function SidebarNav() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              asChild 
               variant="default"
               size="default"
               tooltip={{
                 children: "Logout",
                 className: "group-data-[collapsible=icon]:block hidden",
               }}
-              className="justify-start hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              className="justify-start w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              onClick={() => console.log("Logout clicked")} // Placeholder action
             >
-              <button onClick={() => console.log("Logout clicked")}> {/* Placeholder action */}
-                <LogOut className="h-5 w-5" />
-                <span className="group-data-[collapsible=icon]:hidden">
-                  Logout
-                </span>
-              </button>
+              <LogOut className="h-5 w-5" />
+              <span className="group-data-[collapsible=icon]:hidden">
+                Logout
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

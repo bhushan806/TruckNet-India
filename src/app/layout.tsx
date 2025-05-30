@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -27,7 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark"> {/* Ensure dark theme is applied */}
+    // Ensure no leading/trailing whitespace for the <html> tag's children.
+    // The <head> tag is automatically managed by Next.js.
+    // The <body> tag should be the direct child here.
+    <html lang="en" className="dark">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <SidebarProvider defaultOpen={true}>
           <Sidebar variant="sidebar" collapsible="icon">
