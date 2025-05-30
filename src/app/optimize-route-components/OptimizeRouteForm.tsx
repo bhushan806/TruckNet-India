@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react"; // Added Sparkles
 
 // Re-define schema here for client-side validation based on the one in optimize-route.ts
 const OptimizeRouteFormSchema = z.object({
@@ -57,18 +57,18 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
   async function onSubmit(data: OptimizeRouteFormValues) {
     setIsLoading(true);
     try {
-      // The data structure from the form now matches OptimizeRouteInput due to field name change
+      // The data structure from the form now matches OptimizeRouteInput
       const result = await optimizeRoute(data); 
       onRouteOptimized(result);
       toast({
-        title: "Route Optimized!",
-        description: "The AI has generated an optimized route suggestion.",
+        title: "Suggestion Ready!",
+        description: "The AI assistant has generated a route suggestion.",
       });
     } catch (error) {
-      console.error("Error optimizing route:", error);
+      console.error("Error getting suggestion from AI assistant:", error);
       toast({
         variant: "destructive",
-        title: "Error Optimizing Route",
+        title: "Error Getting Suggestion",
         description: error instanceof Error ? error.message : "An unexpected error occurred. Please try again.",
       });
     } finally {
@@ -79,7 +79,9 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
   return (
     <Card className="w-full max-w-2xl shadow-2xl">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold text-center text-primary">AI Route Optimizer</CardTitle>
+        <CardTitle className="text-2xl font-bold text-center text-primary flex items-center justify-center gap-2">
+          <Sparkles className="h-7 w-7" /> AI Assistant - Route Optimization
+        </CardTitle>
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -166,10 +168,10 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Optimizing...
+                  Consulting AI Assistant...
                 </>
               ) : (
-                "Optimize Route with AI"
+                "Get Route Suggestion"
               )}
             </Button>
           </CardFooter>

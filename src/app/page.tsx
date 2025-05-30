@@ -6,7 +6,7 @@ import { OptimizeRouteForm } from '@/app/optimize-route-components/OptimizeRoute
 import { RouteSuggestionDisplay } from '@/app/optimize-route-components/RouteSuggestionDisplay';
 import type { OptimizeRouteOutput } from '@/ai/flows/optimize-route';
 
-export default function AIPoweredRouteOptimizationPage() {
+export default function AIPoweredAssistantPage() {
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -18,10 +18,10 @@ export default function AIPoweredRouteOptimizationPage() {
     <div className="container mx-auto py-8 px-4 flex flex-col items-center space-y-10">
       <div className="text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-primary sm:text-5xl md:text-6xl">
-          AI-Powered Route Optimization
+          AI Assistant
         </h1>
         <p className="mt-3 max-w-md mx-auto text-lg text-muted-foreground sm:text-xl md:mt-5 md:max-w-3xl">
-          Leverage artificial intelligence to find the most efficient routes for your fleet, saving time and fuel.
+          Leverage artificial intelligence for route optimization, insights, and operational support.
         </p>
       </div>
       
@@ -38,7 +38,7 @@ export default function AIPoweredRouteOptimizationPage() {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            Generating optimized route...
+            Generating response...
           </div>
         </div>
       )}

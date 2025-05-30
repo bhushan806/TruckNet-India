@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Truck,
-  Route,
+  Sparkles, // Changed from Route
   LayoutDashboard,
   UserCircle,
   Users,
@@ -27,7 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "AI Route Optimization", icon: Route },
+  { href: "/", label: "AI Assistant", icon: Sparkles },
   { href: "/fleet-dashboard", label: "Fleet Dashboard", icon: LayoutDashboard },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
   { href: "/customer-portal", label: "Customer Portal", icon: Users },
@@ -45,7 +45,6 @@ export function SidebarNav() {
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto"
-            // Removed asChild from this Button
           >
             <Truck className="h-7 w-7 text-primary" />
           </Button>

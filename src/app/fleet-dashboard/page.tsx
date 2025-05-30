@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   Wrench,
   ListChecks,
-  Route as RouteIcon, // Renamed to avoid conflict with Next/Link's Route
+  Sparkles, // Changed from RouteIcon
   MapPin,
   ExternalLink
 } from "lucide-react";
@@ -135,15 +135,15 @@ export default function TruckDashboardPage() {
           <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <RouteIcon className="h-6 w-6 text-accent"/>
-                    AI Route Optimization
+                    <Sparkles className="h-6 w-6 text-accent"/>
+                    AI Assistant
                 </CardTitle>
-                <CardDescription>Leverage AI to find the most efficient routes, saving time and fuel for your fleet.</CardDescription>
+                <CardDescription>Leverage AI for route optimization, support, and more.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Link href="/" passHref>
                     <Button className="w-full sm:w-auto">
-                        Optimize Route
+                        Open AI Assistant
                         <ExternalLink className="ml-2 h-4 w-4" />
                     </Button>
                 </Link>

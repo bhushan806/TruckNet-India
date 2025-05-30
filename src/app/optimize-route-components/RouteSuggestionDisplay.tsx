@@ -4,7 +4,7 @@
 import type { OptimizeRouteOutput } from "@/ai/flows/optimize-route";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle, Clock, Fuel, MapPin, Info } from "lucide-react";
+import { CheckCircle, Clock, Fuel, MapPin, Info, Sparkles } from "lucide-react"; // Added Sparkles
 import React from 'react';
 
 interface RouteSuggestionDisplayProps {
@@ -28,7 +28,7 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
     <Card className="w-full max-w-2xl mt-8 shadow-2xl">
       <CardHeader>
         <CardTitle className="text-2xl font-bold text-center text-primary flex items-center justify-center gap-2">
-          <CheckCircle className="h-7 w-7" /> AI Optimized Route Suggestion
+          <Sparkles className="h-7 w-7" /> AI Assistant's Route Suggestion
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
