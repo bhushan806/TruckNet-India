@@ -80,7 +80,7 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
     <Card className="w-full max-w-2xl shadow-2xl">
       <CardHeader>
         <CardTitle className="text-2xl font-bold text-center text-primary flex items-center justify-center gap-2">
-          <Sparkles className="h-7 w-7" /> AI Assistant - Route Optimization
+          <Sparkles className="h-7 w-7" /> AI Assistant
         </CardTitle>
       </CardHeader>
       <Form {...form}>
@@ -171,7 +171,7 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
                   Consulting AI Assistant...
                 </>
               ) : (
-                "Get Route Suggestion"
+                "Get Suggestion from AI Assistant"
               )}
             </Button>
           </CardFooter>
