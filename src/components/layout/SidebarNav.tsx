@@ -22,17 +22,19 @@ import {
   UserCircle,
   Users,
   Settings,
-  LogIn, // Changed from LogOut
-  Briefcase, // Example for potential future "Owner" or "Fleet Manager" specific section
+  LogIn,
+  Briefcase, 
+  LogOut, // Added LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "AI Assistant", icon: Sparkles },
   { href: "/fleet-dashboard", label: "Fleet Dashboard", icon: LayoutDashboard },
+  { href: "/owner-portal", label: "Owner Portal", icon: Briefcase },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
-  { href: "/customer-portal", label: "Customer Portal", icon: Users }, // For "Industrial" clients
-  { href: "/admin", label: "Admin Panel", icon: Settings }, // For "Owners/Admins"
+  { href: "/customer-portal", label: "Customer Portal", icon: Users },
+  { href: "/admin", label: "Admin Panel", icon: Settings },
 ];
 
 const authNavItems = [
@@ -43,6 +45,19 @@ const authNavItems = [
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const [isLoggedIn, setIsLoggedIn] = React.useState(false); // Placeholder for auth state
+
+  // Placeholder for actual login/logout logic
+  const handleLogout = () => {
+    console.log("Logout clicked");
+    setIsLoggedIn(false);
+    // router.push('/login'); // If using next/navigation
+  };
+
+  const handleLogin = () => { // For demonstration, to toggle state
+    setIsLoggedIn(true);
+  }
+
 
   return (
     <>
@@ -52,7 +67,7 @@ export function SidebarNav() {
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto"
-            asChild // To make the Button act as a Slot for Link's <a>
+            // Removed asChild as the Button itself is the clickable element
           >
             <Truck className="h-7 w-7 text-primary" />
           </Button>
@@ -93,9 +108,9 @@ export function SidebarNav() {
       <SidebarSeparator />
       <SidebarFooter className="p-2">
         <SidebarMenu>
-          {authNavItems.map((item) => (
+          {!isLoggedIn && authNavItems.map((item) => (
              <SidebarMenuItem key={item.href}>
-               <Link href={item.href} className="flex w-full">
+               <Link href={item.href} className="flex w-full" onClick={item.href === '/login' ? handleLogin : undefined}>
                 <SidebarMenuButton
                   variant="default"
                   size="default"
@@ -117,24 +132,25 @@ export function SidebarNav() {
               </Link>
             </SidebarMenuItem>
           ))}
-          {/* Placeholder for actual Logout button post-authentication */}
-          {/* <SidebarMenuItem>
-            <SidebarMenuButton
-              variant="default"
-              size="default"
-              tooltip={{
-                children: "Logout",
-                className: "group-data-[collapsible=icon]:block hidden",
-              }}
-              className="justify-start w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              onClick={() => console.log("Logout clicked")} 
-            >
-              <LogOut className="h-5 w-5" />
-              <span className="group-data-[collapsible=icon]:hidden">
-                Logout
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem> */}
+          {isLoggedIn && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                variant="default"
+                size="default"
+                tooltip={{
+                  children: "Logout",
+                  className: "group-data-[collapsible=icon]:block hidden",
+                }}
+                className="justify-start w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                onClick={handleLogout} 
+              >
+                <LogOut className="h-5 w-5" />
+                <span className="group-data-[collapsible=icon]:hidden">
+                  Logout
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarFooter>
     </>
