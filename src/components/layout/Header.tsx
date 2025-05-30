@@ -1,12 +1,13 @@
+
 // src/components/layout/Header.tsx
 "use client";
 
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Button, buttonVariants } from "@/components/ui/button"; // Import buttonVariants
+import { buttonVariants } from "@/components/ui/button";
 import { Truck } from "lucide-react";
 import Link from 'next/link';
-import { cn } from '@/lib/utils'; // Import cn
+import { cn } from '@/lib/utils';
 
 export function Header() {
   return (
@@ -16,8 +17,9 @@ export function Header() {
           <button 
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "md:hidden" // Keep original additional classes
+              "md:hidden"
             )}
+            aria-label="Toggle Sidebar" // Added aria-label for accessibility
           >
             <Truck className="h-6 w-6" />
             <span className="sr-only">Toggle Sidebar</span>
@@ -25,7 +27,7 @@ export function Header() {
         </SidebarTrigger>
       </div>
       <div className="flex flex-1 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/homepage" className="flex items-center gap-2"> {/* Updated href */}
           <Truck className="h-7 w-7 text-primary" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">
             TruckNet India
@@ -37,3 +39,5 @@ export function Header() {
     </header>
   );
 }
+
+    

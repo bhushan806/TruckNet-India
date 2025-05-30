@@ -1,3 +1,4 @@
+
 // src/components/layout/SidebarNav.tsx
 "use client";
 
@@ -24,10 +25,12 @@ import {
   Settings,
   LogIn,
   LogOut, 
+  HomeIcon, // Added HomeIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
+  { href: "/homepage", label: "Home", icon: HomeIcon }, // New Home item
   { href: "/", label: "AI Assistant", icon: Sparkles },
   { href: "/fleet-dashboard", label: "Owner", icon: LayoutDashboard },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
@@ -47,22 +50,26 @@ export function SidebarNav() {
   const handleLogout = () => {
     console.log("Logout clicked");
     setIsLoggedIn(false);
+    // router.push('/login'); // Example: redirect to login after logout
   };
 
   const handleLogin = () => { 
+    // This is just a placeholder. In a real app, you'd set this based on actual auth state.
+    // For instance, after a successful login API call.
     setIsLoggedIn(true);
+    // router.push('/fleet-dashboard'); // Example: redirect to a dashboard after login
   }
 
 
   return (
     <>
       <SidebarHeader className="p-4">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/homepage" className="flex items-center gap-2"> {/* Updated href */}
           <Button
             variant="ghost"
             size="icon"
             className="h-10 w-10 rounded-full hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto"
-            asChild
+            // No asChild needed here as Button is the direct visual element
           >
             <Truck className="h-7 w-7 text-primary" />
           </Button>
@@ -89,6 +96,7 @@ export function SidebarNav() {
                     "justify-start w-full", 
                     pathname === item.href ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
+                  // No asChild here, SidebarMenuButton renders its own button or is wrapped by Tooltip
                 >
                   <item.icon className="h-5 w-5" />
                   <span className="group-data-[collapsible=icon]:hidden">
@@ -137,7 +145,8 @@ export function SidebarNav() {
                   className: "group-data-[collapsible=icon]:block hidden",
                 }}
                 className="justify-start w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                onClick={handleLogout} 
+                onClick={handleLogout}
+                // No asChild, direct button rendering
               >
                 <LogOut className="h-5 w-5" />
                 <span className="group-data-[collapsible=icon]:hidden">
@@ -151,3 +160,5 @@ export function SidebarNav() {
     </>
   );
 }
+
+    
