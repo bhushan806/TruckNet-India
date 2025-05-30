@@ -1,7 +1,9 @@
+
 // src/app/driver-portal/page.tsx
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button"; // Added Button in case it's needed, but not used in this change
+import { Button } from "@/components/ui/button";
+import Image from "next/image"; // Added Image
 import { 
   CheckSquare, 
   DollarSign, 
@@ -9,18 +11,18 @@ import {
   TrendingUp, 
   MapPin, 
   UserCircle, 
-  BadgeIndianRupee, // Using this for earnings, DollarSign is more generic
-  Award, // For safety score
-  Truck, // For assigned truck
-  ClipboardList, // For Licence ID
-  Power // For Duty Status
+  BadgeIndianRupee, 
+  Award, 
+  Truck, 
+  ClipboardList, 
+  Power 
 } from "lucide-react";
 
 // Placeholder driver data
 const driverData = {
   name: "Ramesh Kumar",
   licenceId: "MH1420230012345",
-  dutyStatus: "On Duty" as "On Duty" | "Off Duty", // Type for status
+  dutyStatus: "On Duty" as "On Duty" | "Off Duty", 
   assignedTruckId: "TN-001",
   yearsOfExperience: 7,
   nextTrip: "MUM-DEL-00123",
@@ -29,7 +31,7 @@ const driverData = {
   lastPayment: "₹25,000 on 15th July",
   safetyScore: 92,
   safetyScoreTrend: "Improving" as "Improving" | "Steady" | "Declining",
-  currentLocationQuery: "Nagpur, Maharashtra, India", // For the map
+  currentLocationQuery: "Nagpur, Maharashtra, India", 
 };
 
 export default function DriverPortalPage() {
@@ -139,13 +141,19 @@ export default function DriverPortalPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Performance Analytics</CardTitle>
-             <CardDescription>Insights into your driving efficiency and habits.</CardDescription>
+             <CardDescription>Insights into your driving efficiency, on-time performance, and safety habits.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-              <p className="text-lg text-foreground">Driver Performance Chart (Placeholder)</p>
+          <CardContent className="p-0">
+            <div className="relative aspect-video w-full rounded-t-md overflow-hidden">
+              <Image
+                src="https://placehold.co/600x338.png"
+                alt="Driver Performance Analytics Chart"
+                layout="fill"
+                objectFit="cover"
+                data-ai-hint="performance chart"
+              />
             </div>
-            <p className="text-sm text-muted-foreground mt-2 text-center">Visualization of driving habits, efficiency, etc. (Placeholder)</p>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Detailed breakdown of your on-road metrics (simulated chart).</p>
           </CardContent>
         </Card>
 
@@ -168,6 +176,7 @@ export default function DriverPortalPage() {
               referrerPolicy="no-referrer-when-downgrade"
               className="rounded-b-md"
               title="Driver Current Location Map"
+              data-ai-hint="street map"
             ></iframe>
             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Your current GPS location (simulated: {driverData.currentLocationQuery}).</p>
           </CardContent>

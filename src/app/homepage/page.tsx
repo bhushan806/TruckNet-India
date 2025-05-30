@@ -2,7 +2,7 @@
 // src/app/homepage/page.tsx
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck } from "lucide-react"; // Added Truck
+import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -63,16 +63,16 @@ export default function HomePage() {
            <div className="relative aspect-[16/7] w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl border border-border">
             <Image
               src="https://placehold.co/1200x525.png"
-              alt="Futuristic truck on a highway"
+              alt="Modern fleet of trucks with digital interface overlay"
               layout="fill"
               objectFit="cover"
-              data-ai-hint="truck highway"
+              data-ai-hint="modern fleet"
               className="transform hover:scale-105 transition-transform duration-500 ease-in-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
              <div className="absolute bottom-6 left-6 p-4 bg-black/50 backdrop-blur-sm rounded-lg text-white">
                 <h3 className="text-xl font-semibold">Modern Fleet, Smart Solutions</h3>
-                <p className="text-sm">Driving the future of logistics.</p>
+                <p className="text-sm">Driving the future of logistics with cutting-edge technology.</p>
             </div>
           </div>
         </div>
