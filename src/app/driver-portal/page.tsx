@@ -71,7 +71,7 @@ export default function DriverPortalPage() {
             <p className="text-sm font-medium text-muted-foreground flex items-center gap-1">
                <Power className="h-4 w-4" /> Duty Status
             </p>
-            <Badge variant={driverData.dutyStatus === "On Duty" ? "default" : "secondary"} className={driverData.dutyStatus === "On Duty" ? "bg-green-600 text-white" : ""}>
+            <Badge variant={driverData.dutyStatus === "On Duty" ? "default" : "secondary"}>
               {driverData.dutyStatus}
             </Badge>
           </div>
@@ -129,8 +129,8 @@ export default function DriverPortalPage() {
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{driverData.safetyScore}<span className="text-base font-normal text-muted-foreground">/100</span></p>
-            <div className={`flex items-center text-sm mt-1 ${driverData.safetyScoreTrend === "Improving" ? "text-green-500" : "text-muted-foreground"}`}>
-              {driverData.safetyScoreTrend === "Improving" && <TrendingUp className="h-4 w-4 mr-1" />}
+            <div className={`flex items-center text-sm mt-1 ${driverData.safetyScoreTrend === "Improving" ? "text-primary" : "text-muted-foreground"}`}>
+              {driverData.safetyScoreTrend === "Improving" && <TrendingUp className="h-4 w-4 mr-1 text-primary" />}
               <span>{driverData.safetyScoreTrend}</span>
             </div>
           </CardContent>
