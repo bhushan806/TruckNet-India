@@ -10,9 +10,11 @@ import { LogIn, Truck } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { useToast } from "@/hooks/use-toast"; 
+import { useRouter } from 'next/navigation'; // Import useRouter
 
 export default function LoginPage() {
   const { toast } = useToast(); 
+  const router = useRouter(); // Initialize router
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -37,11 +39,11 @@ export default function LoginPage() {
       if (registeredUsers.includes(enteredEmail)) {
         toast({
           title: "Login Successful!",
-          description: "Welcome back!", 
-          duration: 5000,
+          description: "Welcome back! Redirecting...", 
+          duration: 3000, // Shorter duration as redirect will happen
         });
-        // In a real app, you would redirect to a dashboard here
-        // event.currentTarget.reset(); // Optional: clear form after successful login
+        event.currentTarget.reset(); // Clear form
+        router.push('/homepage'); // Redirect to homepage
       } else {
         toast({
           variant: "destructive",
