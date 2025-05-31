@@ -9,21 +9,24 @@ import { Label } from "@/components/ui/label";
 import { LogIn, Truck } from "lucide-react"; // Added Truck
 import Link from "next/link";
 import React from "react";
-import { useToast } from "@/hooks/use-toast"; // Added useToast import
+import { useToast } from "@/hooks/use-toast"; 
 
 export default function LoginPage() {
-  const { toast } = useToast(); // Initialize toast
+  const { toast } = useToast(); 
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Placeholder for login logic
+    // Placeholder for login logic. In a real app, you'd check credentials.
+    // For this prototype, we'll assume the login "fails" for a new user
+    // and guide them to sign up.
     console.log("Login attempt submitted");
     toast({
-      title: "Login Attempted",
-      description: "This is a placeholder login. Full authentication is not yet implemented.",
-      duration: 5000, // Show for 5 seconds
+      title: "Are you a new user?",
+      description: "If you don't have an account yet, please use the 'Sign up' link below to register.",
+      duration: 7000, // Increased duration for better readability
     });
-    // In a real app, you'd handle authentication here and redirect.
+    // In a real app, you'd handle authentication here and redirect on success,
+    // or show specific error messages from the backend.
   };
 
   return (
@@ -71,7 +74,7 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out">
               <LogIn className="mr-2 h-5 w-5" /> Login
             </Button>
             <p className="text-xs text-center text-muted-foreground">
