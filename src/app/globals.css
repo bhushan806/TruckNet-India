@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -17,7 +18,7 @@ body {
     --popover: 0 0% 100%; /* White */
     --popover-foreground: 0 0% 9%; /* Near Black */
 
-    --primary: 217 91% 60%; /* Friendly Blue: #3B82F6 */
+    --primary: 225 100% 60%; /* Electric Blue: #3366FF */
     --primary-foreground: 0 0% 98%; /* White */
 
     --secondary: 0 0% 94%; /* Light Gray */
@@ -26,7 +27,7 @@ body {
     --muted: 0 0% 96%; /* Very Light Gray */
     --muted-foreground: 0 0% 45%; /* Medium Gray */
 
-    --accent: 173 95% 46%;  /* Vibrant Teal: #08D9D6 */
+    --accent: 180 100% 60%;  /* Cyan: #33FFFF */
     --accent-foreground: 0 0% 9%; /* Near Black */
 
     --destructive: 0 84% 60%; /* Clear Red: #FF3B30 */
@@ -34,12 +35,12 @@ body {
 
     --border: 0 0% 89%; /* Light Gray Border */
     --input: 0 0% 100%; /* White Input Background */
-    --ring: 217 91% 60%; /* Primary Blue for Focus Rings */
+    --ring: 225 100% 60%; /* Primary Blue for Focus Rings */
 
     --radius: 0.5rem;
 
     /* Chart colors - adjusted for light theme visibility */
-    --chart-1: 220 90% 55%; /* Blue */
+    --chart-1: 225 100% 60%; /* Electric Blue (matches new primary) */
     --chart-2: 160 70% 45%; /* Teal/Green */
     --chart-3: 350 90% 60%; /* Pink/Red */
     --chart-4: 40 95% 55%;  /* Orange */
@@ -48,12 +49,12 @@ body {
     /* Sidebar specific colors for light theme */
     --sidebar-background: 0 0% 95%; /* Slightly off-white, distinct from main page */
     --sidebar-foreground: 0 0% 9%;
-    --sidebar-primary: 217 91% 60%; /* Match primary */
+    --sidebar-primary: 225 100% 60%; /* Match new primary */
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 173 95% 46%; /* Match accent */
-    --sidebar-accent-foreground: 0 0% 9%; 
+    --sidebar-accent: 180 100% 60%; /* Match new accent */
+    --sidebar-accent-foreground: 0 0% 9%;
     --sidebar-border: 0 0% 85%;
-    --sidebar-ring: 173 95% 46%; 
+    --sidebar-ring: 180 100% 60%; /* Match new accent for sidebar ring */
   }
 }
 
