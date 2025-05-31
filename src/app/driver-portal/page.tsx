@@ -31,7 +31,7 @@ const driverData = {
   lastPayment: "₹25,000 on 15th July",
   safetyScore: 92,
   safetyScoreTrend: "Improving" as "Improving" | "Steady" | "Declining",
-  currentLocationQuery: "Nagpur, Maharashtra, India", 
+  currentLocationQuery: "New Delhi, India", 
 };
 
 export default function DriverPortalPage() {
@@ -144,9 +144,9 @@ export default function DriverPortalPage() {
              <CardDescription>Insights into your driving efficiency, on-time performance, and safety habits.</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="relative aspect-video w-full rounded-t-md overflow-hidden">
+            <div className="relative h-[350px] w-full rounded-t-md overflow-hidden">
               <Image
-                src="https://placehold.co/600x338.png"
+                src="https://placehold.co/600x350.png"
                 alt="Driver Performance Analytics Chart"
                 layout="fill"
                 objectFit="cover"
