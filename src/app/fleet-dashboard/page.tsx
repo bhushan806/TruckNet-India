@@ -1,4 +1,6 @@
 // src/app/fleet-dashboard/page.tsx
+"use client"; // Required for Recharts/ShadCN charts
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,9 +26,19 @@ import {
   ShieldCheck, 
   BarChart3, 
   Warehouse,
-  Map, // Added Map icon for the new map card
+  Map,
 } from "lucide-react";
 import Link from "next/link";
+
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
 const truckData = [
   { id: "TN-001", driver: "Ramesh Kumar", location: "Mumbai Port", status: "On Route", eta: "2h 30m", statusVariant: "default" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
@@ -44,6 +56,29 @@ const availableTrucks = totalFleetSize - trucksOnRoad - maintenanceFleetSize;
 const utilizationPercentage = Math.round((trucksOnRoad / totalFleetSize) * 100);
 const maintenancePercentage = Math.round((maintenanceFleetSize / totalFleetSize) * 100);
 const availablePercentage = Math.round((availableTrucks / totalFleetSize) * 100);
+
+const kpiChartData = [
+  { month: "April", revenue: 1050000, costs: 700000, profit: 350000 },
+  { month: "May", revenue: 1120000, costs: 750000, profit: 370000 },
+  { month: "June", revenue: 1250000, costs: 800000, profit: 450000 },
+  { month: "July", revenue: 1180000, costs: 780000, profit: 400000 },
+];
+
+const chartConfig = {
+  revenue: {
+    label: "Revenue (₹)",
+    color: "hsl(var(--chart-1))",
+  },
+  costs: {
+    label: "Costs (₹)",
+    color: "hsl(var(--chart-2))",
+  },
+  profit: {
+    label: "Profit (₹)",
+    color: "hsl(var(--chart-3))",
+  },
+} satisfies ChartConfig;
+
 
 export default function FleetDashboardPage() {
   return (
@@ -234,11 +269,34 @@ export default function FleetDashboardPage() {
               </CardTitle>
               <CardDescription>Key performance indicators for your business.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-                <p className="text-lg text-foreground">Business KPI Chart (Placeholder)</p>
-              </div>
-              <p className="text-sm text-muted-foreground mt-2 text-center">Profitability trends, cost analysis, and fleet efficiency metrics (Placeholder)</p>
+            <CardContent className="pr-0"> {/* Adjusted padding for better chart fit */}
+              <ChartContainer config={chartConfig} className="aspect-auto h-[350px] w-full">
+                <BarChart accessibilityLayer data={kpiChartData} margin={{ top: 20, right: 20, bottom: 5, left: 5 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                    tickFormatter={(value) => value.slice(0, 3)}
+                  />
+                  <YAxis 
+                    tickFormatter={(value) => `₹${value/100000}L`}
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={10}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dashed" />}
+                  />
+                  <ChartLegend content={<ChartLegendContent />} />
+                  <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="costs" fill="var(--color-costs)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="profit" fill="var(--color-profit)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ChartContainer>
+              <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Monthly revenue, costs, and profit trends (Sample Data).</p>
             </CardContent>
           </Card>
           <Card>
@@ -253,12 +311,14 @@ export default function FleetDashboardPage() {
               <iframe
                 src="https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed"
                 width="100%"
-                height="450" // Adjust height as needed, same as analytics chart
+                height="450" 
                 style={{ border:0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="rounded-b-md"
+                title="Fleet Overview Map"
+                data-ai-hint="country map"
               ></iframe>
               <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Map showing general fleet operational area (simulated: India).</p>
             </CardContent>
@@ -268,3 +328,4 @@ export default function FleetDashboardPage() {
     </div>
   );
 }
+
