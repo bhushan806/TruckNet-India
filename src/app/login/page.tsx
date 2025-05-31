@@ -37,19 +37,21 @@ export default function LoginPage() {
       if (registeredUsers.includes(enteredEmail)) {
         toast({
           title: "Login Successful!",
-          description: "Welcome back!", // You could add a redirect here in a real app.
+          description: "Welcome back!", 
           duration: 5000,
         });
+        // In a real app, you would redirect to a dashboard here
+        // event.currentTarget.reset(); // Optional: clear form after successful login
       } else {
         toast({
-          title: "Are you a new user?",
-          description: "If you don't have an account yet, please use the 'Sign up' link below to register.",
+          variant: "destructive",
+          title: "Account Not Found",
+          description: "No account found with this email. Please sign up if you're a new user.",
           duration: 7000, 
         });
       }
     } catch (e) {
       console.error("Could not access localStorage", e);
-      // Fallback if localStorage is unavailable
        toast({
         variant: "destructive",
         title: "Login Error",
@@ -78,7 +80,7 @@ export default function LoginPage() {
               <Label htmlFor="email">Email Address</Label>
               <Input
                 id="email"
-                name="email" // Added name attribute to access it in handleSubmit
+                name="email" 
                 type="email"
                 placeholder="you@example.com"
                 required

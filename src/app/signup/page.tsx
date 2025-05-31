@@ -29,21 +29,32 @@ export default function SignupPage() {
       return;
     }
 
-    // Simulate storing user in localStorage for prototype
     try {
       const registeredUsersRaw = localStorage.getItem('registeredUsers');
       let registeredUsers: string[] = registeredUsersRaw ? JSON.parse(registeredUsersRaw) : [];
-      if (!registeredUsers.includes(email)) {
+      
+      if (registeredUsers.includes(email)) {
+        toast({
+          variant: "destructive",
+          title: "Account Already Exists",
+          description: "An account with this email already exists. Please log in.",
+          duration: 7000,
+        });
+      } else {
         registeredUsers.push(email);
         localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+        toast({
+          title: "Signup Successful!",
+          description: "Your account has been created. You can now log in.",
+          duration: 7000,
+        });
+        // Optionally clear the form after successful signup
+        // setEmail(""); 
+        // setPassword("");
+        // setConfirmPassword("");
+        // event.currentTarget.reset();
       }
-      toast({
-        title: "Signup Successful!",
-        description: "You can now try logging in with your new account.",
-        duration: 7000,
-      });
     } catch (e) {
-      // localStorage might be unavailable (e.g., private browsing) or full.
       console.error("Could not save to localStorage", e);
       toast({
         variant: "destructive",
@@ -52,8 +63,6 @@ export default function SignupPage() {
         duration: 7000,
       });
     }
-    // In a real app, you'd redirect or clear the form.
-    // For prototype, form remains as is.
   };
 
   return (
