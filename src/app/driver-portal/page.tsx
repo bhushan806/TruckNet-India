@@ -1,9 +1,11 @@
 
 // src/app/driver-portal/page.tsx
+'use client'; // Required for Recharts/ShadCN charts
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import Image from "next/image"; 
+// Image import removed as it's no longer used directly on this page after replacing the chart placeholder
 import { 
   CheckSquare, 
   DollarSign, 
@@ -17,6 +19,16 @@ import {
   ClipboardList, 
   Power 
 } from "lucide-react";
+
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
 // Placeholder driver data
 const driverData = {
@@ -33,6 +45,29 @@ const driverData = {
   safetyScoreTrend: "Improving" as "Improving" | "Steady" | "Declining",
   currentLocationQuery: "New Delhi, India", 
 };
+
+// Sample data and config for Performance Analytics Chart
+const performanceChartData = [
+  { month: "April", onTimeDelivery: 95, fuelEfficiency: 4.5, safetyScore: 92 },
+  { month: "May", onTimeDelivery: 97, fuelEfficiency: 4.7, safetyScore: 94 },
+  { month: "June", onTimeDelivery: 92, fuelEfficiency: 4.3, safetyScore: 90 },
+  { month: "July", onTimeDelivery: 96, fuelEfficiency: 4.6, safetyScore: 93 },
+];
+
+const performanceChartConfig = {
+  onTimeDelivery: {
+    label: "On-Time %",
+    color: "hsl(var(--chart-1))",
+  },
+  fuelEfficiency: {
+    label: "Fuel (km/L)",
+    color: "hsl(var(--chart-3))",
+  },
+  safetyScore: {
+    label: "Safety Score",
+    color: "hsl(var(--chart-4))",
+  },
+} satisfies ChartConfig;
 
 export default function DriverPortalPage() {
   return (
@@ -141,19 +176,37 @@ export default function DriverPortalPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Performance Analytics</CardTitle>
-             <CardDescription>Insights into your driving efficiency, on-time performance, and safety habits.</CardDescription>
+             <CardDescription>Your key driving metrics over the past few months.</CardDescription>
           </CardHeader>
-          <CardContent className="p-0">
-            <div className="relative h-[350px] w-full rounded-t-md overflow-hidden">
-              <Image
-                src="https://placehold.co/600x350.png"
-                alt="Driver Performance Analytics Chart"
-                layout="fill"
-                objectFit="cover"
-                data-ai-hint="performance chart"
-              />
-            </div>
-            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Detailed breakdown of your on-road metrics: fuel efficiency, on-time delivery rate, and safety events (simulated chart).</p>
+          <CardContent className="pr-0 pt-4">
+            <ChartContainer config={performanceChartConfig} className="h-[350px] w-full">
+              <BarChart accessibilityLayer data={performanceChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="month"
+                  tickLine={false}
+                  tickMargin={10}
+                  axisLine={false}
+                  tickFormatter={(value) => value.slice(0, 3)}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dashed" />}
+                />
+                <ChartLegend content={<ChartLegendContent />} />
+                <Bar dataKey="onTimeDelivery" fill="var(--color-onTimeDelivery)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="fuelEfficiency" fill="var(--color-fuelEfficiency)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="safetyScore" fill="var(--color-safetyScore)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ChartContainer>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
+              Monthly breakdown of your on-time delivery, fuel efficiency, and safety score (Sample Data).
+            </p>
           </CardContent>
         </Card>
 
