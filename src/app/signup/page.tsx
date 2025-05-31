@@ -1,0 +1,111 @@
+// src/app/signup/page.tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { LogIn, Truck, UserPlus } from "lucide-react";
+import Link from "next/link";
+import React, { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+
+export default function SignupPage() {
+  const { toast } = useToast();
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (password !== confirmPassword) {
+      toast({
+        variant: "destructive",
+        title: "Passwords do not match",
+        description: "Please ensure your passwords match.",
+        duration: 5000,
+      });
+      return;
+    }
+    // Placeholder for signup logic.
+    console.log("Signup attempt submitted:", { email, password });
+    toast({
+      title: "Signup Successful!",
+      description: "You can now try logging in with your new account.",
+      duration: 7000,
+    });
+    // In a real app, you'd redirect or clear the form.
+    // For prototype, form remains as is.
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md shadow-lg">
+        <CardHeader className="space-y-2 text-center">
+          <div className="flex justify-center items-center mb-4 gap-2">
+            <Truck className="h-10 w-10 text-primary" />
+            <span className="text-2xl font-bold text-primary">TruckNet India</span>
+          </div>
+          <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
+          <CardDescription>
+            Join TruckNet India to manage your transportation needs.
+          </CardDescription>
+        </CardHeader>
+        <form onSubmit={handleSubmit}>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-input border-border focus:ring-primary"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-input border-border focus:ring-primary"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                placeholder="••••••••"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="bg-input border-border focus:ring-primary"
+              />
+            </div>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-4 pt-2">
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out">
+              <UserPlus className="mr-2 h-5 w-5" /> Sign Up
+            </Button>
+            <p className="text-xs text-center text-muted-foreground">
+              By signing up, you agree to our <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
+            </p>
+          </CardFooter>
+        </form>
+      </Card>
+      <p className="mt-8 text-center text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link href="/login" className="font-semibold text-primary hover:underline">
+          Log in
+        </Link>
+      </p>
+    </div>
+  );
+}
