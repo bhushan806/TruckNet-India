@@ -2,21 +2,9 @@
 // src/app/homepage/page.tsx
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight } from "lucide-react";
+import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-
-// New SVG Logo Component
-const Logo = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 60 60"
-    fill="currentColor"
-    className={className}
-  >
-    <path d="M10 10 H50 V20 H35 V50 H25 V20 H10 V10 Z" />
-  </svg>
-);
 
 export default function HomePage() {
   const features = [
@@ -56,7 +44,7 @@ export default function HomePage() {
       <section className="py-16 md:py-24 bg-gradient-to-br from-primary/10 via-background to-background">
         <div className="container mx-auto px-6 text-center">
           <div className="flex justify-center items-center mb-6">
-            <Logo className="h-16 w-16 text-primary" />
+            <Truck className="h-16 w-16 text-primary" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight mb-6">
             Welcome to TruckNet India
@@ -79,7 +67,7 @@ export default function HomePage() {
               layout="fill"
               objectFit="cover"
               data-ai-hint="trucks logistics"
-              className="transform hover:scale-105 transition-transform duration-500 ease-in-out"
+              className="transform group-hover:scale-105 transition-transform duration-500 ease-in-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
              <div className="absolute bottom-6 left-6 p-4 bg-black/50 backdrop-blur-sm rounded-lg text-white transition-all duration-300 ease-in-out group-hover:bg-black/60 group-hover:backdrop-blur-md group-hover:p-5 group-hover:border-2 group-hover:border-primary">
@@ -128,7 +116,7 @@ export default function HomePage() {
       <footer className="py-12 bg-muted border-t border-border">
         <div className="container mx-auto px-6 text-center">
           <div className="flex justify-center items-center mb-4">
-            <Logo className="h-8 w-8 text-primary" />
+            <Truck className="h-8 w-8 text-primary" />
              <span className="ml-2 text-xl font-semibold text-foreground">TruckNet India</span>
           </div>
           <p className="text-muted-foreground text-sm">
