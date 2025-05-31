@@ -9,12 +9,20 @@ import { Label } from "@/components/ui/label";
 import { LogIn, Truck } from "lucide-react"; // Added Truck
 import Link from "next/link";
 import React from "react";
+import { useToast } from "@/hooks/use-toast"; // Added useToast import
 
 export default function LoginPage() {
+  const { toast } = useToast(); // Initialize toast
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // Placeholder for login logic
     console.log("Login attempt submitted");
+    toast({
+      title: "Login Attempted",
+      description: "This is a placeholder login. Full authentication is not yet implemented.",
+      duration: 5000, // Show for 5 seconds
+    });
     // In a real app, you'd handle authentication here and redirect.
   };
 
