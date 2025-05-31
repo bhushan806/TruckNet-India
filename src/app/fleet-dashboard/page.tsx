@@ -4,6 +4,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input"; // Added Input import
 import { Progress } from "@/components/ui/progress";
 import {
   Table,
@@ -27,6 +28,7 @@ import {
   BarChart3, 
   Warehouse,
   Map,
+  Search as SearchIcon, // Added SearchIcon for consistency if needed, but button text is fine
 } from "lucide-react";
 import Link from "next/link";
 
@@ -204,11 +206,22 @@ export default function FleetDashboardPage() {
                 <Users className="h-6 w-6 text-accent" />
                 Driver Management
               </CardTitle>
-              <CardDescription>Manage driver profiles and performance.</CardDescription>
+              <CardDescription>Find specific drivers by name or ID, or manage all driver profiles.</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="mb-2 text-sm text-muted-foreground">Onboard new drivers, track certifications, and view performance.</p>
-              <Button variant="outline">Manage Drivers</Button>
+              <div className="flex items-center space-x-2 mb-4">
+                <Input 
+                  type="text" 
+                  placeholder="Search driver by name or ID..." 
+                  className="bg-input border-border focus:ring-primary flex-grow"
+                />
+                <Button variant="default">
+                  <SearchIcon className="h-4 w-4 mr-2 sm:hidden md:inline-block" /> {/* Icon hidden on small, shown on md+ */}
+                  Search
+                </Button>
+              </div>
+              <p className="mb-2 text-sm text-muted-foreground">Onboard new drivers, track certifications, and view overall performance.</p>
+              <Button variant="outline" className="w-full sm:w-auto">Manage All Drivers</Button>
             </CardContent>
           </Card>
 
