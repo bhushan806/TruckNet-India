@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, Truck } from "lucide-react"; // Added Truck
+import { LogIn, Truck } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { useToast } from "@/hooks/use-toast"; 
@@ -16,17 +16,47 @@ export default function LoginPage() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Placeholder for login logic. In a real app, you'd check credentials.
-    // For this prototype, we'll assume the login "fails" for a new user
-    // and guide them to sign up.
-    console.log("Login attempt submitted");
-    toast({
-      title: "Are you a new user?",
-      description: "If you don't have an account yet, please use the 'Sign up' link below to register.",
-      duration: 7000, // Increased duration for better readability
-    });
-    // In a real app, you'd handle authentication here and redirect on success,
-    // or show specific error messages from the backend.
+    
+    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null;
+    const enteredEmail = emailInput?.value;
+
+    if (!enteredEmail) {
+      toast({
+        variant: "destructive",
+        title: "Email is required",
+        description: "Please enter your email address.",
+        duration: 5000,
+      });
+      return;
+    }
+
+    try {
+      const registeredUsersRaw = localStorage.getItem('registeredUsers');
+      const registeredUsers: string[] = registeredUsersRaw ? JSON.parse(registeredUsersRaw) : [];
+
+      if (registeredUsers.includes(enteredEmail)) {
+        toast({
+          title: "Login Successful!",
+          description: "Welcome back!", // You could add a redirect here in a real app.
+          duration: 5000,
+        });
+      } else {
+        toast({
+          title: "Are you a new user?",
+          description: "If you don't have an account yet, please use the 'Sign up' link below to register.",
+          duration: 7000, 
+        });
+      }
+    } catch (e) {
+      console.error("Could not access localStorage", e);
+      // Fallback if localStorage is unavailable
+       toast({
+        variant: "destructive",
+        title: "Login Error",
+        description: "Could not verify your account status. Please try again later.",
+        duration: 7000,
+      });
+    }
   };
 
   return (
@@ -48,6 +78,7 @@ export default function LoginPage() {
               <Label htmlFor="email">Email Address</Label>
               <Input
                 id="email"
+                name="email" // Added name attribute to access it in handleSubmit
                 type="email"
                 placeholder="you@example.com"
                 required
@@ -66,7 +97,7 @@ export default function LoginPage() {
             </div>
              <div className="flex items-center justify-between text-sm">
               <Link
-                href="/forgot-password" // Placeholder link
+                href="/forgot-password" 
                 className="text-muted-foreground hover:text-primary hover:underline"
               >
                 Forgot password?

@@ -1,3 +1,4 @@
+
 // src/app/signup/page.tsx
 "use client";
 
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, Truck, UserPlus } from "lucide-react";
+import { Truck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -27,13 +28,30 @@ export default function SignupPage() {
       });
       return;
     }
-    // Placeholder for signup logic.
-    console.log("Signup attempt submitted:", { email, password });
-    toast({
-      title: "Signup Successful!",
-      description: "You can now try logging in with your new account.",
-      duration: 7000,
-    });
+
+    // Simulate storing user in localStorage for prototype
+    try {
+      const registeredUsersRaw = localStorage.getItem('registeredUsers');
+      let registeredUsers: string[] = registeredUsersRaw ? JSON.parse(registeredUsersRaw) : [];
+      if (!registeredUsers.includes(email)) {
+        registeredUsers.push(email);
+        localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+      }
+      toast({
+        title: "Signup Successful!",
+        description: "You can now try logging in with your new account.",
+        duration: 7000,
+      });
+    } catch (e) {
+      // localStorage might be unavailable (e.g., private browsing) or full.
+      console.error("Could not save to localStorage", e);
+      toast({
+        variant: "destructive",
+        title: "Signup Error",
+        description: "Could not save your registration. Please try again later.",
+        duration: 7000,
+      });
+    }
     // In a real app, you'd redirect or clear the form.
     // For prototype, form remains as is.
   };
