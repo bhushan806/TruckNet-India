@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import Image from "next/image"; // Added Image
+import Image from "next/image"; 
 import { 
   CheckSquare, 
   DollarSign, 
@@ -153,7 +153,7 @@ export default function DriverPortalPage() {
                 data-ai-hint="performance chart"
               />
             </div>
-            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Detailed breakdown of your on-road metrics (simulated chart).</p>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Detailed breakdown of your on-road metrics: fuel efficiency, on-time delivery rate, and safety events (simulated chart).</p>
           </CardContent>
         </Card>
 
