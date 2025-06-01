@@ -4,12 +4,28 @@
 
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { buttonVariants } from "@/components/ui/button";
-import { LogIn, Truck } from "lucide-react"; // Added Truck
+import { Button, buttonVariants } from "@/components/ui/button";
+import { LogIn, LogOut, Truck } from "lucide-react"; // Added LogOut and Truck
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useToast } from "@/hooks/use-toast";
 
 export function Header() {
+  const { toast } = useToast();
+
+  const handleLogout = () => {
+    // In a real app, you'd clear auth state, tokens, etc.
+    // For this prototype, we'll just show a toast and simulate logging out.
+    localStorage.removeItem('loggedInUser'); // Example: clear a simulated logged-in user
+    toast({
+      title: "Logged Out",
+      description: "You have been successfully logged out.",
+    });
+    // Optionally, redirect to login page:
+    // router.push('/login');
+    console.log("Logout action triggered");
+  };
+
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur md:px-6">
       <div className="flex items-center gap-2 md:hidden">
@@ -34,10 +50,16 @@ export function Header() {
           </h1>
         </Link>
 
-        <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-          <LogIn className="mr-2 h-4 w-4" />
-          Login
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+            <LogIn className="mr-2 h-4 w-4" />
+            Login
+          </Link>
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </div>
       </div>
     </header>
   );
