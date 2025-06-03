@@ -4,7 +4,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input"; 
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import {
   Table,
@@ -16,16 +16,16 @@ import {
 } from "@/components/ui/table";
 import {
   Truck,
-  PieChart, 
-  DollarSign, 
-  Wrench, 
-  ListChecks, 
-  Sparkles, 
+  PieChart,
+  DollarSign,
+  Wrench,
+  ListChecks,
+  Sparkles,
   ExternalLink,
-  FileText, 
-  Users, 
-  ShieldCheck, 
-  BarChart3, 
+  FileText,
+  Users,
+  ShieldCheck,
+  BarChart3,
   Warehouse,
   Map,
   Search as SearchIcon,
@@ -116,7 +116,7 @@ export default function FleetDashboardPage() {
       <p className="text-muted-foreground">
         Oversee your fleet operations, track financials, manage drivers and vehicles, and leverage AI for optimization.
       </p>
-      
+
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -237,9 +237,9 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center space-x-2 mb-4">
-                <Input 
-                  type="text" 
-                  placeholder="Search driver by name or ID..." 
+                <Input
+                  type="text"
+                  placeholder="Search driver by name or ID..."
                   className="bg-input border-border focus:ring-primary flex-grow"
                   value={driverSearchQuery}
                   onChange={(e) => setDriverSearchQuery(e.target.value)}
@@ -250,7 +250,9 @@ export default function FleetDashboardPage() {
                 </Button>
               </div>
               <p className="mb-2 text-sm text-muted-foreground">Onboard new drivers, track certifications, and view overall performance.</p>
-              <Button variant="outline" className="w-full sm:w-auto" onClick={() => handlePlaceholderClick("Manage All Drivers")}>Manage All Drivers</Button>
+              <Link href="/fleet-dashboard/drivers" passHref>
+                <Button variant="outline" className="w-full sm:w-auto">Manage All Drivers</Button>
+              </Link>
             </CardContent>
           </Card>
 
@@ -267,7 +269,7 @@ export default function FleetDashboardPage() {
               <Button variant="outline" onClick={() => handlePlaceholderClick("Manage Vehicles")}>Manage Vehicles</Button>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -301,9 +303,9 @@ export default function FleetDashboardPage() {
             </CardContent>
           </Card>
         </div>
-        
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card> 
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="h-6 w-6 text-accent"/>
@@ -322,7 +324,7 @@ export default function FleetDashboardPage() {
                     axisLine={false}
                     tickFormatter={(value) => value.slice(0, 3)}
                   />
-                  <YAxis 
+                  <YAxis
                     tickFormatter={(value) => `₹${value/100000}L`}
                     tickLine={false}
                     axisLine={false}
@@ -353,7 +355,7 @@ export default function FleetDashboardPage() {
               <iframe
                 src="https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed"
                 width="100%"
-                height="450" 
+                height="450"
                 style={{ border:0 }}
                 allowFullScreen={true}
                 loading="lazy"
@@ -370,5 +372,3 @@ export default function FleetDashboardPage() {
     </div>
   );
 }
-
-    
