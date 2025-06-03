@@ -1,7 +1,44 @@
 // src/app/admin/page.tsx
+'use client'; // Required for Recharts/ShadCN charts
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { UserCog, Settings2, BarChart3, FileSpreadsheet } from "lucide-react";
+
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+
+// Sample data for System Overview Chart
+const systemOverviewChartData = [
+  { month: "Jan", activeUsers: 120, apiCalls: 2.5, storageTB: 1.2 },
+  { month: "Feb", activeUsers: 135, apiCalls: 2.8, storageTB: 1.3 },
+  { month: "Mar", activeUsers: 150, apiCalls: 3.1, storageTB: 1.5 },
+  { month: "Apr", activeUsers: 140, apiCalls: 2.9, storageTB: 1.6 },
+  { month: "May", activeUsers: 160, apiCalls: 3.5, storageTB: 1.7 },
+];
+
+const systemOverviewChartConfig = {
+  activeUsers: {
+    label: "Active Users",
+    color: "hsl(var(--chart-1))",
+  },
+  apiCalls: {
+    label: "API Calls (M)",
+    color: "hsl(var(--chart-2))",
+  },
+  storageTB: {
+    label: "Storage (TB)",
+    color: "hsl(var(--chart-4))", // Using chart-4 for variety
+  },
+} satisfies ChartConfig;
+
 
 export default function AdminPanelPage() {
   return (
@@ -72,12 +109,52 @@ export default function AdminPanelPage() {
       <Card>
         <CardHeader>
           <CardTitle>System Overview Chart</CardTitle>
+          <CardDescription>Monthly trends for key system metrics.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="aspect-video w-full bg-muted rounded-md flex items-center justify-center">
-             <p className="text-lg text-foreground">Admin Dashboard Chart (Placeholder)</p>
-          </div>
-           <p className="text-sm text-muted-foreground mt-2 text-center">Overall system health and usage statistics (Placeholder)</p>
+        <CardContent className="pr-0 pt-4">
+          <ChartContainer config={systemOverviewChartConfig} className="h-[350px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart accessibilityLayer data={systemOverviewChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="month"
+                  tickLine={false}
+                  tickMargin={10}
+                  axisLine={false}
+                  tickFormatter={(value) => value.slice(0, 3)}
+                />
+                <YAxis
+                  yAxisId="left"
+                  orientation="left"
+                  stroke="hsl(var(--foreground))"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                  tickFormatter={(value) => `${value}`}
+                />
+                <YAxis
+                  yAxisId="right"
+                  orientation="right"
+                  stroke="hsl(var(--foreground))"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                  tickFormatter={(value) => `${value}`}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dashed" />}
+                />
+                <ChartLegend content={<ChartLegendContent />} />
+                <Bar yAxisId="left" dataKey="activeUsers" fill="var(--color-activeUsers)" radius={[4, 4, 0, 0]} name="Active Users" />
+                <Bar yAxisId="right" dataKey="apiCalls" fill="var(--color-apiCalls)" radius={[4, 4, 0, 0]} name="API Calls (M)" />
+                <Bar yAxisId="right" dataKey="storageTB" fill="var(--color-storageTB)" radius={[4, 4, 0, 0]} name="Storage (TB)" />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+           <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
+             Overall system health and usage statistics (Sample Data).
+           </p>
         </CardContent>
       </Card>
     </div>
