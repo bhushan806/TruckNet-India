@@ -1,10 +1,10 @@
 // src/app/fleet-dashboard/page.tsx
-"use client"; // Required for Recharts/ShadCN charts
+"use client"; // Required for Recharts/ShadCN charts & state
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input"; // Added Input import
+import { Input } from "@/components/ui/input"; 
 import { Progress } from "@/components/ui/progress";
 import {
   Table,
@@ -28,9 +28,11 @@ import {
   BarChart3, 
   Warehouse,
   Map,
-  Search as SearchIcon, // Added SearchIcon for consistency if needed, but button text is fine
+  Search as SearchIcon,
 } from "lucide-react";
 import Link from "next/link";
+import React, { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -83,6 +85,31 @@ const chartConfig = {
 
 
 export default function FleetDashboardPage() {
+  const { toast } = useToast();
+  const [driverSearchQuery, setDriverSearchQuery] = useState("");
+
+  const handleSearchDriver = () => {
+    if (!driverSearchQuery.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Search Error",
+        description: "Please enter a driver name or ID.",
+      });
+      return;
+    }
+    toast({
+      title: "Driver Search",
+      description: `Searching for driver: "${driverSearchQuery}"`,
+    });
+  };
+
+  const handlePlaceholderClick = (featureName: string) => {
+    toast({
+      title: `${featureName}`,
+      description: "This feature is coming soon!",
+    });
+  };
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold text-primary">Owner Dashboard</h1>
@@ -196,7 +223,7 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Generate and download detailed financial statements.</p>
-              <Button variant="outline">View Reports</Button>
+              <Button variant="outline" onClick={() => handlePlaceholderClick("View Reports")}>View Reports</Button>
             </CardContent>
           </Card>
 
@@ -214,14 +241,16 @@ export default function FleetDashboardPage() {
                   type="text" 
                   placeholder="Search driver by name or ID..." 
                   className="bg-input border-border focus:ring-primary flex-grow"
+                  value={driverSearchQuery}
+                  onChange={(e) => setDriverSearchQuery(e.target.value)}
                 />
-                <Button variant="default">
-                  <SearchIcon className="h-4 w-4 mr-2 sm:hidden md:inline-block" /> {/* Icon hidden on small, shown on md+ */}
+                <Button variant="default" onClick={handleSearchDriver}>
+                  <SearchIcon className="h-4 w-4 mr-2 sm:hidden md:inline-block" />
                   Search
                 </Button>
               </div>
               <p className="mb-2 text-sm text-muted-foreground">Onboard new drivers, track certifications, and view overall performance.</p>
-              <Button variant="outline" className="w-full sm:w-auto">Manage All Drivers</Button>
+              <Button variant="outline" className="w-full sm:w-auto" onClick={() => handlePlaceholderClick("Manage All Drivers")}>Manage All Drivers</Button>
             </CardContent>
           </Card>
 
@@ -235,7 +264,7 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Track maintenance schedules, service history, and vehicle documentation.</p>
-              <Button variant="outline">Manage Vehicles</Button>
+              <Button variant="outline" onClick={() => handlePlaceholderClick("Manage Vehicles")}>Manage Vehicles</Button>
             </CardContent>
           </Card>
           
@@ -249,7 +278,7 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Track permit renewals, insurance, and other essential documents.</p>
-              <Button variant="outline">View Compliance</Button>
+              <Button variant="outline" onClick={() => handlePlaceholderClick("View Compliance")}>View Compliance</Button>
             </CardContent>
           </Card>
 
@@ -282,7 +311,7 @@ export default function FleetDashboardPage() {
               </CardTitle>
               <CardDescription>Key performance indicators for your business.</CardDescription>
             </CardHeader>
-            <CardContent className="pr-0"> {/* Adjusted padding for better chart fit */}
+            <CardContent className="pr-0">
               <ChartContainer config={chartConfig} className="aspect-auto h-[350px] w-full">
                 <BarChart accessibilityLayer data={kpiChartData} margin={{ top: 20, right: 20, bottom: 5, left: 5 }}>
                   <CartesianGrid vertical={false} />
@@ -342,3 +371,4 @@ export default function FleetDashboardPage() {
   );
 }
 
+    

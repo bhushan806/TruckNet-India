@@ -1,9 +1,10 @@
 // src/app/admin/page.tsx
-'use client'; // Required for Recharts/ShadCN charts
+'use client'; // Required for Recharts/ShadCN charts & state
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { UserCog, Settings2, BarChart3, FileSpreadsheet } from "lucide-react";
+import { useToast } from "@/hooks/use-toast"; 
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import {
@@ -35,12 +36,21 @@ const systemOverviewChartConfig = {
   },
   storageTB: {
     label: "Storage (TB)",
-    color: "hsl(var(--chart-4))", // Using chart-4 for variety
+    color: "hsl(var(--chart-4))", 
   },
 } satisfies ChartConfig;
 
 
 export default function AdminPanelPage() {
+  const { toast } = useToast();
+
+  const handlePlaceholderClick = (featureName: string) => {
+    toast({
+      title: `${featureName}`,
+      description: "This feature is coming soon!",
+    });
+  };
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold text-primary">Admin Panel</h1>
@@ -59,7 +69,7 @@ export default function AdminPanelPage() {
           </CardHeader>
           <CardContent>
             <p className="text-lg font-semibold">150 Active Users</p>
-            <Button variant="outline" size="sm" className="mt-2">Manage Users</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("Manage Users")}>Manage Users</Button>
           </CardContent>
         </Card>
 
@@ -73,7 +83,7 @@ export default function AdminPanelPage() {
           </CardHeader>
           <CardContent>
             <p className="text-lg font-semibold">API Keys & Integrations</p>
-            <Button variant="outline" size="sm" className="mt-2">Configure Settings</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("Configure Settings")}>Configure Settings</Button>
           </CardContent>
         </Card>
         
@@ -87,7 +97,7 @@ export default function AdminPanelPage() {
           </CardHeader>
           <CardContent>
             <p className="text-lg font-semibold">Monthly Growth: +15%</p>
-            <Button variant="outline" size="sm" className="mt-2">View Reports</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("View Reports")}>View Reports</Button>
           </CardContent>
         </Card>
 
@@ -101,7 +111,7 @@ export default function AdminPanelPage() {
           </CardHeader>
           <CardContent>
             <p className="text-lg font-semibold">Export User Data</p>
-            <Button variant="outline" size="sm" className="mt-2">Export as CSV</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("Export as CSV")}>Export as CSV</Button>
           </CardContent>
         </Card>
       </div>
@@ -160,3 +170,5 @@ export default function AdminPanelPage() {
     </div>
   );
 }
+
+    

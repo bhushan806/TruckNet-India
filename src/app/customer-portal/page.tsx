@@ -1,4 +1,6 @@
 // src/app/customer-portal/page.tsx
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -13,6 +15,8 @@ import {
   Star, // For Rating
   UserSquare2 // For Account Manager
 } from "lucide-react";
+import React, { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 // Placeholder customer data
 const customerData = {
@@ -27,6 +31,31 @@ const customerData = {
 };
 
 export default function CustomerPortalPage() {
+  const { toast } = useToast();
+  const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
+
+  const handleSearchShipment = () => {
+    if (!shipmentSearchQuery.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Search Error",
+        description: "Please enter a search term.",
+      });
+      return;
+    }
+    toast({
+      title: "Shipment Search",
+      description: `Searching for: "${shipmentSearchQuery}"`,
+    });
+  };
+
+  const handlePlaceholderClick = (featureName: string) => {
+    toast({
+      title: `${featureName}`,
+      description: "This feature is coming soon!",
+    });
+  };
+
   return (
     <div className="space-y-8">
       <header className="mb-8">
@@ -67,9 +96,7 @@ export default function CustomerPortalPage() {
                   <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                 ))}
                 {customerData.rating % 1 !== 0 && (
-                  // Half-filled star (approximated by filling half and then overlaying an empty half if precise control needed)
-                  // For simplicity, showing a star that looks partially filled
-                  <Star key="half" className="h-5 w-5 text-yellow-400 fill-yellow-200" /> // Adjust fill if needed
+                  <Star key="half" className="h-5 w-5 text-yellow-400 fill-yellow-200" />
                 )}
                 {[...Array(5 - Math.ceil(customerData.rating))].map((_, i) => (
                   <Star key={`empty-${i}`} className="h-5 w-5 text-muted-foreground" />
@@ -99,9 +126,11 @@ export default function CustomerPortalPage() {
                 <input 
                   type="text" 
                   placeholder="Search Order ID, Origin, Destination..." 
-                  className="p-2 rounded-md border border-border bg-input flex-grow focus:ring-2 focus:ring-primary focus:border-primary outline-none text-sm" 
+                  className="p-2 rounded-md border border-border bg-input flex-grow focus:ring-2 focus:ring-primary focus:border-primary outline-none text-sm"
+                  value={shipmentSearchQuery}
+                  onChange={(e) => setShipmentSearchQuery(e.target.value)}
                 />
-                <Button variant="default">Search</Button>
+                <Button variant="default" onClick={handleSearchShipment}>Search</Button>
             </div>
           </CardContent>
         </Card>
@@ -117,7 +146,7 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">INV-2024-07-001</p>
             <p className="text-sm text-muted-foreground">Due: 30 July 2024</p>
-            <Button variant="outline" size="sm" className="mt-2">View All Invoices</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("View All Invoices")}>View All Invoices</Button>
           </CardContent>
         </Card>
 
@@ -132,7 +161,7 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">52 Completed Orders</p>
              <p className="text-sm text-muted-foreground">Last order: #ORD-2024-06-150</p>
-            <Button variant="outline" size="sm" className="mt-2">View History</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("View History")}>View History</Button>
           </CardContent>
         </Card>
 
@@ -147,7 +176,7 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">Available 24/7</p>
             <p className="text-sm text-muted-foreground">Get instant quotes for standard routes.</p>
-            <Button variant="default" size="sm" className="mt-2">Book Now</Button>
+            <Button variant="default" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("Book Now")}>Book Now</Button>
           </CardContent>
         </Card>
         
@@ -162,7 +191,7 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">Contact Us</p>
             <p className="text-sm text-muted-foreground">support@trucknet.india</p>
-            <Button variant="outline" size="sm" className="mt-2">Open Support Ticket</Button>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("Open Support Ticket")}>Open Support Ticket</Button>
           </CardContent>
         </Card>
       </div>
@@ -194,3 +223,5 @@ export default function CustomerPortalPage() {
     </div>
   );
 }
+
+    

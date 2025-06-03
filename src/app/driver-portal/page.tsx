@@ -1,11 +1,10 @@
 
 // src/app/driver-portal/page.tsx
-'use client'; // Required for Recharts/ShadCN charts
+'use client'; // Required for Recharts/ShadCN charts & state
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-// Image import removed as it's no longer used directly on this page after replacing the chart placeholder
 import { 
   CheckSquare, 
   DollarSign, 
@@ -19,6 +18,7 @@ import {
   ClipboardList, 
   Power 
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast"; 
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -70,6 +70,15 @@ const performanceChartConfig = {
 } satisfies ChartConfig;
 
 export default function DriverPortalPage() {
+  const { toast } = useToast();
+
+  const handlePlaceholderClick = (featureName: string) => {
+    toast({
+      title: `${featureName}`,
+      description: "This feature is coming soon!",
+    });
+  };
+
   return (
     <div className="space-y-8">
       <header className="mb-8">
@@ -135,7 +144,7 @@ export default function DriverPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">Next: {driverData.nextTrip}</p>
             <p className="text-sm text-muted-foreground">Starts: {driverData.nextTripStartTime}</p>
-            <Button variant="outline" size="sm" className="mt-3">View All Trips</Button>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => handlePlaceholderClick("View All Trips")}>View All Trips</Button>
           </CardContent>
         </Card>
 
@@ -150,7 +159,7 @@ export default function DriverPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">This Month: {driverData.monthlyEarnings}</p>
             <p className="text-sm text-muted-foreground">Last Payment: {driverData.lastPayment}</p>
-            <Button variant="outline" size="sm" className="mt-3">View Earnings Details</Button>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => handlePlaceholderClick("View Earnings Details")}>View Earnings Details</Button>
           </CardContent>
         </Card>
 
@@ -238,3 +247,5 @@ export default function DriverPortalPage() {
     </div>
   );
 }
+
+    
