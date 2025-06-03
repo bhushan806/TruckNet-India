@@ -6,19 +6,35 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Truck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from 'next/navigation';
+
+type UserRole = "owner" | "driver" | "customer";
 
 export default function SignupPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRole | "">("");
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!role) {
+      toast({
+        variant: "destructive",
+        title: "Role Required",
+        description: "Please select a user type.",
+        duration: 5000,
+      });
+      return;
+    }
+
     if (password !== confirmPassword) {
       toast({
         variant: "destructive",
@@ -30,10 +46,10 @@ export default function SignupPage() {
     }
 
     try {
-      const registeredUsersRaw = localStorage.getItem('registeredUsers');
-      let registeredUsers: string[] = registeredUsersRaw ? JSON.parse(registeredUsersRaw) : [];
+      const usersRaw = localStorage.getItem('truckNetUsers');
+      let users: Array<{ email: string, password: string, role: UserRole }> = usersRaw ? JSON.parse(usersRaw) : [];
       
-      if (registeredUsers.includes(email)) {
+      if (users.find(user => user.email === email)) {
         toast({
           variant: "destructive",
           title: "Account Already Exists",
@@ -41,18 +57,20 @@ export default function SignupPage() {
           duration: 7000,
         });
       } else {
-        registeredUsers.push(email);
-        localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+        users.push({ email, password, role });
+        localStorage.setItem('truckNetUsers', JSON.stringify(users));
         toast({
           title: "Signup Successful!",
           description: "Your account has been created. You can now log in.",
-          duration: 7000,
+          duration: 5000,
         });
-        // Optionally clear the form after successful signup
-        // setEmail(""); 
-        // setPassword("");
-        // setConfirmPassword("");
-        // event.currentTarget.reset();
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setRole("");
+        // Consider redirecting to login or clearing select field if it's a controlled component
+        // For now, just clear basic fields
+        router.push('/login');
       }
     } catch (e) {
       console.error("Could not save to localStorage", e);
@@ -115,6 +133,19 @@ export default function SignupPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="role">User Type</Label>
+              <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
+                <SelectTrigger id="role" className="w-full bg-input border-border focus:ring-primary">
+                  <SelectValue placeholder="Select your role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="owner">Owner (Fleet Manager)</SelectItem>
+                  <SelectItem value="driver">Driver</SelectItem>
+                  <SelectItem value="customer">Customer (Company)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">

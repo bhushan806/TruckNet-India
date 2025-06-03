@@ -6,23 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LogIn, Truck } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { useToast } from "@/hooks/use-toast"; 
-import { useRouter } from 'next/navigation'; // Import useRouter
+import { useRouter } from 'next/navigation';
+
+type UserRole = "owner" | "driver" | "customer";
 
 export default function LoginPage() {
   const { toast } = useToast(); 
-  const router = useRouter(); // Initialize router
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<UserRole | "">("");
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null;
-    const enteredEmail = emailInput?.value;
-
-    if (!enteredEmail) {
+    if (!email) {
       toast({
         variant: "destructive",
         title: "Email is required",
@@ -31,29 +34,78 @@ export default function LoginPage() {
       });
       return;
     }
-
-    try {
-      const registeredUsersRaw = localStorage.getItem('registeredUsers');
-      const registeredUsers: string[] = registeredUsersRaw ? JSON.parse(registeredUsersRaw) : [];
-
-      if (registeredUsers.includes(enteredEmail)) {
-        toast({
-          title: "Login Successful!",
-          description: "Welcome back! Redirecting...", 
-          duration: 3000, // Shorter duration as redirect will happen
-        });
-        event.currentTarget.reset(); // Clear form
-        router.push('/homepage'); // Redirect to homepage
-      } else {
+    if (!password) {
         toast({
           variant: "destructive",
-          title: "Account Not Found",
-          description: "No account found with this email. Please sign up if you're a new user.",
-          duration: 7000, 
+          title: "Password is required",
+          description: "Please enter your password.",
+          duration: 5000,
         });
+        return;
+      }
+    if (!role) {
+      toast({
+        variant: "destructive",
+        title: "Role Required",
+        description: "Please select your user type.",
+        duration: 5000,
+      });
+      return;
+    }
+
+    try {
+      const usersRaw = localStorage.getItem('truckNetUsers');
+      const users: Array<{ email: string, password: string, role: UserRole }> = usersRaw ? JSON.parse(usersRaw) : [];
+
+      const foundUser = users.find(user => user.email === email && user.password === password && user.role === role);
+
+      if (foundUser) {
+        localStorage.setItem('truckNetCurrentUser', JSON.stringify({ email: foundUser.email, role: foundUser.role }));
+        toast({
+          title: "Login Successful!",
+          description: "Welcome back! Redirecting to your portal...", 
+          duration: 3000,
+        });
+        
+        setEmail("");
+        setPassword("");
+        setRole("");
+        event.currentTarget.reset();
+
+        switch (foundUser.role) {
+          case "owner":
+            router.push('/fleet-dashboard');
+            break;
+          case "driver":
+            router.push('/driver-portal');
+            break;
+          case "customer":
+            router.push('/customer-portal');
+            break;
+          default:
+            router.push('/homepage'); // Fallback
+        }
+      } else {
+        // Check if email exists but role or password is wrong
+        const emailExists = users.find(user => user.email === email);
+        if (emailExists) {
+            toast({
+                variant: "destructive",
+                title: "Login Failed",
+                description: "Incorrect password or role for this email. Please check your credentials and selected user type.",
+                duration: 7000,
+              });
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Account Not Found",
+                description: "No account found with this email. Please sign up if you're a new user.",
+                duration: 7000, 
+              });
+        }
       }
     } catch (e) {
-      console.error("Could not access localStorage", e);
+      console.error("Could not access localStorage or parse users", e);
        toast({
         variant: "destructive",
         title: "Login Error",
@@ -73,7 +125,7 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-3xl font-bold">Login</CardTitle>
           <CardDescription>
-            Access your dashboard for Drivers, Owners, or Industrial clients.
+            Access your dashboard. Select your user type.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -86,6 +138,8 @@ export default function LoginPage() {
                 type="email"
                 placeholder="you@example.com"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
               />
             </div>
@@ -96,8 +150,23 @@ export default function LoginPage() {
                 type="password"
                 placeholder="••••••••"
                 required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="role">User Type</Label>
+              <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
+                <SelectTrigger id="role" className="w-full bg-input border-border focus:ring-primary">
+                  <SelectValue placeholder="Select your role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="owner">Owner (Fleet Manager)</SelectItem>
+                  <SelectItem value="driver">Driver</SelectItem>
+                  <SelectItem value="customer">Customer (Company)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
              <div className="flex items-center justify-between text-sm">
               <Link

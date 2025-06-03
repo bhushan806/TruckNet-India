@@ -5,25 +5,23 @@
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { LogIn, LogOut, Truck } from "lucide-react"; // Added LogOut and Truck
+import { LogIn, LogOut, Truck } from "lucide-react";
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from 'next/navigation'; // Import useRouter
 
 export function Header() {
   const { toast } = useToast();
+  const router = useRouter(); // Initialize router
 
   const handleLogout = () => {
-    // In a real app, you'd clear auth state, tokens, etc.
-    // For this prototype, we'll just show a toast and simulate logging out.
-    localStorage.removeItem('loggedInUser'); // Example: clear a simulated logged-in user
+    localStorage.removeItem('truckNetCurrentUser'); 
     toast({
       title: "Logged Out",
       description: "You have been successfully logged out.",
     });
-    // Optionally, redirect to login page:
-    // router.push('/login');
-    console.log("Logout action triggered");
+    router.push('/login'); // Redirect to login page
   };
 
   return (
