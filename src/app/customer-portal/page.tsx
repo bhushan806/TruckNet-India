@@ -200,13 +200,13 @@ export default function CustomerPortalPage() {
         <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <MapPin className="h-5 w-5 text-accent" /> 
-              Live Shipment Location
+              Live Shipment Route
             </CardTitle>
-            <CardDescription>Real-time map view of your active shipments (simulated).</CardDescription>
+            <CardDescription>Real-time map view of your active shipment's route (simulated).</CardDescription>
         </CardHeader>
         <CardContent className="p-0"> 
              <iframe
-                src="https://maps.google.com/maps?q=Mumbai%20Port%2C%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                src="https://maps.google.com/maps?saddr=Mumbai%20Port%2C%20India&daddr=Delhi%20Warehouse%2C%20India&output=embed"
                 width="100%"
                 height="600" 
                 style={{ border:0 }}
@@ -214,14 +214,12 @@ export default function CustomerPortalPage() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="rounded-b-md"
-                title="Customer Shipment Location Map"
-                data-ai-hint="route map"
+                title="Customer Shipment Route Map"
+                data-ai-hint="route map logistics"
              ></iframe>
-             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Live map for currently tracked shipment (simulated: Mumbai Port).</p>
+             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Live map for currently tracked shipment route (simulated: Mumbai Port to Delhi Warehouse).</p>
         </CardContent>
       </Card>
     </div>
   );
 }
-
-    
