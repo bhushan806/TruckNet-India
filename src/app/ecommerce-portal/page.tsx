@@ -11,44 +11,44 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 
 const sampleTrucksForSale = [
-  { 
-    id: "TRK001", 
-    name: "BharatBenz 5528TT", 
-    year: 2022, 
-    price: "35,00,000", 
-    mileage: "50,000 km", 
-    image: "https://placehold.co/600x400.png", 
-    dataAiHint: "truck trailer",
+  {
+    id: "TRK001",
+    name: "BharatBenz 5528TT",
+    year: 2022,
+    price: "35,00,000",
+    mileage: "50,000 km",
+    image: "https://placehold.co/600x400.png",
+    dataAiHint: "blue semi-trailer truck", // More specific
     tags: ["Heavy Duty", "Long Haul", "BS6"]
   },
-  { 
-    id: "TRK002", 
-    name: "Tata Signa 4825.TK", 
-    year: 2021, 
-    price: "32,50,000", 
-    mileage: "75,000 km", 
-    image: "https://placehold.co/600x400.png", 
-    dataAiHint: "dump truck",
+  {
+    id: "TRK002",
+    name: "Tata Signa 4825.TK",
+    year: 2021,
+    price: "32,50,000",
+    mileage: "75,000 km",
+    image: "https://placehold.co/600x400.png",
+    dataAiHint: "red tipper truck", // More specific
     tags: ["Tipper", "Construction", "Reliable"]
   },
-  { 
-    id: "TRK003", 
-    name: "Ashok Leyland Ecomet 1615HE", 
-    year: 2023, 
-    price: "22,00,000", 
-    mileage: "20,000 km", 
-    image: "https://placehold.co/600x400.png", 
-    dataAiHint: "cargo truck",
+  {
+    id: "TRK003",
+    name: "Ashok Leyland Ecomet 1615HE",
+    year: 2023,
+    price: "22,00,000",
+    mileage: "20,000 km",
+    image: "https://placehold.co/600x400.png",
+    dataAiHint: "white cargo truck", // More specific
     tags: ["City Logistics", "Fuel Efficient", "New Model"]
   },
-  { 
-    id: "TRK004", 
-    name: "Mahindra Blazo X 28", 
-    year: 2020, 
-    price: "28,00,000", 
-    mileage: "1,10,000 km", 
-    image: "https://placehold.co/600x400.png", 
-    dataAiHint: "semi truck",
+  {
+    id: "TRK004",
+    name: "Mahindra Blazo X 28",
+    year: 2020,
+    price: "28,00,000",
+    mileage: "1,10,000 km",
+    image: "https://placehold.co/600x400.png",
+    dataAiHint: "orange semi truck", // More specific
     tags: ["Fleet Favorite", "High Mileage", "Durable"]
   },
 ];
