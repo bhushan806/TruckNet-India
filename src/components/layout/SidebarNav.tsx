@@ -23,7 +23,8 @@ import {
   Settings,
   HomeIcon,
   LogOut,
-  Truck, // Added Truck icon
+  Truck, 
+  ShoppingCart, // Added ShoppingCart icon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ const navItems = [
   { href: "/fleet-dashboard", label: "Owner", icon: LayoutDashboard },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
   { href: "/customer-portal", label: "Customer Portal", icon: Users },
+  { href: "/ecommerce-portal", label: "Marketplace", icon: ShoppingCart }, // New E-commerce item
   { href: "/admin", label: "Admin Panel", icon: Settings },
 ];
 
