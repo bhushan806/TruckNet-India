@@ -6,7 +6,7 @@ import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Tag, Eye, PlusCircle, IndianRupee } from "lucide-react";
+import { ShoppingCart, Tag, Eye, PlusCircle, IndianRupee, Search } from "lucide-react"; // Added Search
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 
@@ -18,7 +18,7 @@ const sampleTrucksForSale = [
     price: "35,00,000",
     mileage: "50,000 km",
     image: "https://placehold.co/600x400.png",
-    dataAiHint: "blue semi-trailer truck", // More specific
+    dataAiHint: "blue semi-trailer truck",
     tags: ["Heavy Duty", "Long Haul", "BS6"]
   },
   {
@@ -28,7 +28,7 @@ const sampleTrucksForSale = [
     price: "32,50,000",
     mileage: "75,000 km",
     image: "https://placehold.co/600x400.png",
-    dataAiHint: "red tipper truck", // More specific
+    dataAiHint: "red tipper truck",
     tags: ["Tipper", "Construction", "Reliable"]
   },
   {
@@ -38,7 +38,7 @@ const sampleTrucksForSale = [
     price: "22,00,000",
     mileage: "20,000 km",
     image: "https://placehold.co/600x400.png",
-    dataAiHint: "white cargo truck", // More specific
+    dataAiHint: "white cargo truck",
     tags: ["City Logistics", "Fuel Efficient", "New Model"]
   },
   {
@@ -48,7 +48,7 @@ const sampleTrucksForSale = [
     price: "28,00,000",
     mileage: "1,10,000 km",
     image: "https://placehold.co/600x400.png",
-    dataAiHint: "orange semi truck", // More specific
+    dataAiHint: "orange semi truck",
     tags: ["Fleet Favorite", "High Mileage", "Durable"]
   },
 ];
@@ -65,8 +65,8 @@ export default function EcommercePortalPage() {
 
   const handleListTruck = () => {
     toast({
-      title: "List Your Truck",
-      description: "The 'List Your Truck' feature is coming soon!",
+      title: "List Your Vehicle",
+      description: "The 'List Your Vehicle' feature is coming soon!",
     });
   };
 
@@ -74,11 +74,11 @@ export default function EcommercePortalPage() {
     <div className="space-y-8">
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
-          <ShoppingCart className="h-8 w-8" />
-          Truck Marketplace
+          <Search className="h-8 w-8" /> {/* Updated Icon */}
+          Find Your Vehicle
         </h1>
         <p className="text-muted-foreground mt-1">
-          Buy and sell new or used trucks. Find the perfect vehicle for your fleet.
+          Buy and sell new or used trucks. Discover the perfect vehicle for your needs.
         </p>
       </header>
 
@@ -86,24 +86,24 @@ export default function EcommercePortalPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-accent">
             <PlusCircle className="h-6 w-6" />
-            Sell Your Truck
+            Sell Your Vehicle
           </CardTitle>
           <CardDescription>
-            Have a truck to sell? List it on our marketplace and reach thousands of potential buyers.
+            Have a truck or vehicle to sell? List it here and reach thousands of potential buyers.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground mb-4">
-            Our platform makes it easy to list your truck, set your price, and connect with interested parties.
+            Our platform makes it easy to list your vehicle, set your price, and connect with interested parties.
           </p>
           <Button onClick={handleListTruck} size="lg">
-            <Tag className="mr-2 h-5 w-5" /> List Your Truck
+            <Tag className="mr-2 h-5 w-5" /> List Your Vehicle
           </Button>
         </CardContent>
       </Card>
 
       <div>
-        <h2 className="text-2xl font-semibold text-foreground mb-6">Trucks For Sale</h2>
+        <h2 className="text-2xl font-semibold text-foreground mb-6">Vehicles For Sale</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {sampleTrucksForSale.map((truck) => (
             <Card key={truck.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-xl border-border hover:border-primary/50">
