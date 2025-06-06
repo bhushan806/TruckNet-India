@@ -2,26 +2,19 @@
 // src/app/homepage/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react"; // useEffect might be used for other features
+// Removed: import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck, Loader2 } from "lucide-react";
+import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck /* Removed: Loader2 */ } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function HomePage() {
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter();
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-    } else {
-      setIsLoadingAuth(false);
-    }
-  }, [router]);
+  // Removed: useEffect for auth check
   
   const features = [
     {
@@ -54,14 +47,7 @@ export default function HomePage() {
     },
   ];
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Homepage...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

@@ -1,14 +1,15 @@
 // src/app/fleet-dashboard/drivers/page.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react'; // useEffect might be used for other features
+// Removed: import { useRouter } from 'next/navigation'; // useRouter might be used by Link
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { UserPlus, Edit3, Eye, ArrowLeft, Loader2 } from "lucide-react";
+import { UserPlus, Edit3, Eye, ArrowLeft /* Removed: Loader2 */ } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from 'next/navigation'; // Kept as Link uses it
 
 const sampleDrivers = [
   { id: "DRV001", name: "Ramesh Kumar", licenceId: "MH1420230012345", contact: "+91 9876543210", status: "Active", assignedTruck: "TN-001" },
@@ -20,28 +21,10 @@ const sampleDrivers = [
 
 export default function ManageDriversPage() {
   const { toast } = useToast();
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter(); // Kept as Link uses it
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-      return;
-    }
-    try {
-      const currentUser = JSON.parse(currentUserString);
-      if (currentUser.role !== 'owner') {
-        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this page." });
-        router.push('/login'); 
-      } else {
-        setIsLoadingAuth(false);
-      }
-    } catch (error) {
-      console.error("Error parsing current user from localStorage", error);
-      router.push('/login'); 
-    }
-  }, [router, toast]);
+  // Removed: useEffect for auth check
 
 
   const handleActionClick = (action: string, driverName: string) => {
@@ -58,14 +41,7 @@ export default function ManageDriversPage() {
     });
   }
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Driver Management...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">

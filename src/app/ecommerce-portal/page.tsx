@@ -2,12 +2,12 @@
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react"; // useEffect might be used for other features
+// Removed: import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Tag, Eye, PlusCircle, IndianRupee, Search, Loader2 } from "lucide-react"; 
+import { ShoppingCart, Tag, Eye, PlusCircle, IndianRupee, Search /* Removed: Loader2 */ } from "lucide-react"; 
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 
@@ -56,18 +56,10 @@ const sampleTrucksForSale = [
 
 export default function EcommercePortalPage() {
   const { toast } = useToast();
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter();
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-    } else {
-      // Any logged-in user can access this portal
-      setIsLoadingAuth(false);
-    }
-  }, [router]);
+  // Removed: useEffect for auth check
 
   const handleViewDetails = (truckName: string) => {
     toast({
@@ -83,14 +75,7 @@ export default function EcommercePortalPage() {
     });
   };
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Vehicle Finder...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">

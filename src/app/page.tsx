@@ -2,7 +2,7 @@
 "use client"; 
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+// Removed: import { useRouter } from 'next/navigation';
 import { OptimizeRouteForm } from '@/app/optimize-route-components/OptimizeRouteForm';
 import { RouteSuggestionDisplay } from '@/app/optimize-route-components/RouteSuggestionDisplay';
 import type { OptimizeRouteOutput } from '@/ai/flows/optimize-route';
@@ -11,25 +11,18 @@ import { GenerateTripSummaryForm } from '@/app/trip-summary-components/GenerateT
 import { TripSummaryDisplay } from '@/app/trip-summary-components/TripSummaryDisplay';
 import type { GenerateTripSummaryOutput } from '@/ai/flows/generate-trip-summary-flow';
 import { Separator } from '@/components/ui/separator';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react'; // Still used for form loading
 
 export default function AIPoweredAssistantPage() {
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter();
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
 
   const [tripSummary, setTripSummary] = useState<GenerateTripSummaryOutput | null>(null);
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-    } else {
-      setIsLoadingAuth(false);
-    }
-  }, [router]);
+  // Removed: useEffect for auth check
 
   const handleRouteOptimized = (data: OptimizeRouteOutput) => {
     setOptimizedRoute(data);
@@ -39,14 +32,7 @@ export default function AIPoweredAssistantPage() {
     setTripSummary(data);
   };
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Assistant...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="container mx-auto py-8 px-4 flex flex-col items-center space-y-10">

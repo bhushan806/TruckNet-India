@@ -1,8 +1,8 @@
 // src/app/fleet-dashboard/page.tsx
 "use client"; 
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react"; // useEffect might still be used by chart or other components
+// Removed: import { useRouter } from 'next/navigation'; // useRouter might still be used for Link components
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,12 +31,13 @@ import {
   Warehouse,
   Map,
   Search as SearchIcon,
-  Loader2,
+  // Removed: Loader2, // If only used for auth loading
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from 'next/navigation'; // Kept if Link uses it or other navigation
 
-import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; // Aliased BarChart to RechartsBarChart
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
   ChartTooltip,
@@ -88,29 +89,11 @@ const chartConfig = {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter(); // Kept if Link needs it or other nav
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-      return;
-    }
-    try {
-      const currentUser = JSON.parse(currentUserString);
-      if (currentUser.role !== 'owner') {
-        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this portal." });
-        router.push('/login'); 
-      } else {
-        setIsLoadingAuth(false);
-      }
-    } catch (error) {
-      console.error("Error parsing current user from localStorage", error);
-      router.push('/login'); 
-    }
-  }, [router, toast]);
+  // Removed: useEffect for auth check
 
   const handleSearchDriver = () => {
     if (!driverSearchQuery.trim()) {
@@ -134,14 +117,7 @@ export default function FleetDashboardPage() {
     });
   };
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Dashboard...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">

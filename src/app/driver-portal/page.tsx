@@ -2,8 +2,8 @@
 // src/app/driver-portal/page.tsx
 'use client'; 
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react"; // useEffect might be used by chart
+// Removed: import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import {
   Truck, 
   ClipboardList, 
   Power,
-  Loader2,
+  // Removed: Loader2, // If only used for auth loading
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
 
@@ -72,30 +72,10 @@ const performanceChartConfig = {
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter();
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-      return;
-    }
-    try {
-      const currentUser = JSON.parse(currentUserString);
-      if (currentUser.role !== 'driver') {
-        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this portal." });
-        router.push('/login');
-      } else {
-        // Update driverData with logged-in user's details if needed, or fetch dynamically
-        // For prototype, we can assume driverData is for the logged-in driver
-        setIsLoadingAuth(false);
-      }
-    } catch (error) {
-      console.error("Error parsing current user from localStorage", error);
-      router.push('/login');
-    }
-  }, [router, toast]);
+  // Removed: useEffect for auth check
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
@@ -104,14 +84,7 @@ export default function DriverPortalPage() {
     });
   };
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Driver Portal...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">

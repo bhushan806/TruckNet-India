@@ -1,8 +1,8 @@
 // src/app/customer-portal/page.tsx
 'use client';
 
-import React, { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react"; // useEffect might be used for other features
+// Removed: import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -16,7 +16,7 @@ import {
   Fingerprint, 
   Star, 
   UserSquare2,
-  Loader2,
+  // Removed: Loader2, // If only used for auth loading
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -33,30 +33,11 @@ const customerData = {
 
 export default function CustomerPortalPage() {
   const { toast } = useToast();
-  const router = useRouter();
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter();
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      router.push('/login');
-      return;
-    }
-    try {
-      const currentUser = JSON.parse(currentUserString);
-      if (currentUser.role !== 'customer') {
-        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this portal." });
-        router.push('/login');
-      } else {
-        // Update customerData with logged-in user's details if needed
-        setIsLoadingAuth(false);
-      }
-    } catch (error) {
-      console.error("Error parsing current user from localStorage", error);
-      router.push('/login');
-    }
-  }, [router, toast]);
+  // Removed: useEffect for auth check
 
   const handleSearchShipment = () => {
     if (!shipmentSearchQuery.trim()) {
@@ -80,14 +61,7 @@ export default function CustomerPortalPage() {
     });
   };
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-2">Loading Customer Portal...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">
@@ -129,7 +103,6 @@ export default function CustomerPortalPage() {
                   <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                 ))}
                 {customerData.rating % 1 !== 0 && (
-                  // Use a half-filled star or a different style for partial ratings
                   <Star key="half" className="h-5 w-5 text-yellow-400" style={{ clipPath: 'inset(0 50% 0 0)' }} />
                 )}
                 {[...Array(5 - Math.ceil(customerData.rating))].map((_, i) => (
