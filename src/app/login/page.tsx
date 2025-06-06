@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LogIn, Truck } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react"; // Added useEffect
 import { useToast } from "@/hooks/use-toast"; 
 import { useRouter } from 'next/navigation';
 
@@ -21,6 +21,38 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole | "">("");
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (currentUserString) {
+      try {
+        const currentUser = JSON.parse(currentUserString);
+        if (currentUser && currentUser.role) {
+          toast({
+            title: "Already Logged In",
+            description: "Redirecting to your portal...",
+            duration: 2500,
+          });
+          switch (currentUser.role) {
+            case "owner":
+              router.push('/fleet-dashboard');
+              break;
+            case "driver":
+              router.push('/driver-portal');
+              break;
+            case "customer":
+              router.push('/customer-portal');
+              break;
+            default:
+              router.push('/homepage'); // Fallback if role is unexpected
+          }
+        }
+      } catch (error) {
+        console.error("Error processing current user from localStorage on login page:", error);
+        // If there's an error (e.g., corrupted localStorage), let the user try to log in normally.
+      }
+    }
+  }, [router, toast]); // Added router and toast to dependency array
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,7 +96,7 @@ export default function LoginPage() {
         toast({
           title: "Login Successful!",
           description: "Welcome back! Redirecting to your portal...", 
-          duration: 3000,
+          duration: 2000, // Shortened duration as redirect happens fast
         });
         
         setEmail("");
@@ -86,7 +118,6 @@ export default function LoginPage() {
             router.push('/homepage'); // Fallback
         }
       } else {
-        // Check if email exists but role or password is wrong
         const emailExists = users.find(user => user.email === email);
         if (emailExists) {
             toast({
