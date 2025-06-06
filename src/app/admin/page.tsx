@@ -1,12 +1,14 @@
 // src/app/admin/page.tsx
-'use client'; // Required for Recharts/ShadCN charts & state
+'use client'; 
 
+import React, { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserCog, Settings2, BarChart3, FileSpreadsheet } from "lucide-react";
+import { UserCog, Settings2, BarChart3, FileSpreadsheet, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"; // Aliased BarChart
 import {
   ChartContainer,
   ChartTooltip,
@@ -16,7 +18,6 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
-// Sample data for System Overview Chart
 const systemOverviewChartData = [
   { month: "Jan", activeUsers: 120, apiCalls: 2.5, storageTB: 1.2 },
   { month: "Feb", activeUsers: 135, apiCalls: 2.8, storageTB: 1.3 },
@@ -43,6 +44,29 @@ const systemOverviewChartConfig = {
 
 export default function AdminPanelPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+      return;
+    }
+    try {
+      const currentUser = JSON.parse(currentUserString);
+      // Assuming only 'owner' role can access Admin Panel
+      if (currentUser.role !== 'owner') { 
+        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to the Admin Panel." });
+        router.push('/login'); 
+      } else {
+        setIsLoadingAuth(false);
+      }
+    } catch (error) {
+      console.error("Error parsing current user from localStorage", error);
+      router.push('/login'); 
+    }
+  }, [router, toast]);
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
@@ -50,6 +74,15 @@ export default function AdminPanelPage() {
       description: "This feature is coming soon!",
     });
   };
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Admin Panel...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -124,7 +157,7 @@ export default function AdminPanelPage() {
         <CardContent className="pr-0 pt-4">
           <ChartContainer config={systemOverviewChartConfig} className="h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart accessibilityLayer data={systemOverviewChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+              <RechartsBarChart accessibilityLayer data={systemOverviewChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis
                   dataKey="month"
@@ -159,7 +192,7 @@ export default function AdminPanelPage() {
                 <Bar yAxisId="left" dataKey="activeUsers" fill="var(--color-activeUsers)" radius={[4, 4, 0, 0]} name="Active Users" />
                 <Bar yAxisId="right" dataKey="apiCalls" fill="var(--color-apiCalls)" radius={[4, 4, 0, 0]} name="API Calls (M)" />
                 <Bar yAxisId="right" dataKey="storageTB" fill="var(--color-storageTB)" radius={[4, 4, 0, 0]} name="Storage (TB)" />
-              </BarChart>
+              </RechartsBarChart>
             </ResponsiveContainer>
           </ChartContainer>
            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
@@ -170,5 +203,3 @@ export default function AdminPanelPage() {
     </div>
   );
 }
-
-    

@@ -2,11 +2,12 @@
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Tag, Eye, PlusCircle, IndianRupee, Search } from "lucide-react"; // Added Search
+import { ShoppingCart, Tag, Eye, PlusCircle, IndianRupee, Search, Loader2 } from "lucide-react"; 
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 
@@ -55,6 +56,18 @@ const sampleTrucksForSale = [
 
 export default function EcommercePortalPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+    } else {
+      // Any logged-in user can access this portal
+      setIsLoadingAuth(false);
+    }
+  }, [router]);
 
   const handleViewDetails = (truckName: string) => {
     toast({
@@ -70,11 +83,20 @@ export default function EcommercePortalPage() {
     });
   };
 
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Vehicle Finder...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
-          <Search className="h-8 w-8" /> {/* Updated Icon */}
+          <Search className="h-8 w-8" /> 
           Find Your Vehicle
         </h1>
         <p className="text-muted-foreground mt-1">

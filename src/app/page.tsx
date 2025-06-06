@@ -1,7 +1,8 @@
 // src/app/page.tsx
 "use client"; 
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { OptimizeRouteForm } from '@/app/optimize-route-components/OptimizeRouteForm';
 import { RouteSuggestionDisplay } from '@/app/optimize-route-components/RouteSuggestionDisplay';
 import type { OptimizeRouteOutput } from '@/ai/flows/optimize-route';
@@ -10,14 +11,25 @@ import { GenerateTripSummaryForm } from '@/app/trip-summary-components/GenerateT
 import { TripSummaryDisplay } from '@/app/trip-summary-components/TripSummaryDisplay';
 import type { GenerateTripSummaryOutput } from '@/ai/flows/generate-trip-summary-flow';
 import { Separator } from '@/components/ui/separator';
-
+import { Loader2 } from 'lucide-react';
 
 export default function AIPoweredAssistantPage() {
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
 
   const [tripSummary, setTripSummary] = useState<GenerateTripSummaryOutput | null>(null);
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+    } else {
+      setIsLoadingAuth(false);
+    }
+  }, [router]);
 
   const handleRouteOptimized = (data: OptimizeRouteOutput) => {
     setOptimizedRoute(data);
@@ -26,6 +38,15 @@ export default function AIPoweredAssistantPage() {
   const handleSummaryGenerated = (data: GenerateTripSummaryOutput) => {
     setTripSummary(data);
   };
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Assistant...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto py-8 px-4 flex flex-col items-center space-y-10">
@@ -38,7 +59,6 @@ export default function AIPoweredAssistantPage() {
         </p>
       </div>
       
-      {/* Optimize Route Section */}
       <OptimizeRouteForm 
         onRouteOptimized={handleRouteOptimized} 
         setIsLoading={setIsLoadingRoute}
@@ -48,10 +68,7 @@ export default function AIPoweredAssistantPage() {
       {isLoadingRoute && (
         <div className="mt-8 text-center">
           <div className="inline-flex items-center px-4 py-2 font-semibold leading-6 text-sm shadow rounded-md text-foreground bg-card transition ease-in-out duration-150 cursor-not-allowed">
-            <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+            <Loader2 className="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" />
             Optimizing route...
           </div>
         </div>
@@ -63,7 +80,6 @@ export default function AIPoweredAssistantPage() {
 
       <Separator className="my-12 w-full max-w-3xl" />
 
-      {/* Generate Trip Summary Section */}
       <GenerateTripSummaryForm
         onSummaryGenerated={handleSummaryGenerated}
         setIsLoading={setIsLoadingSummary}
@@ -73,10 +89,7 @@ export default function AIPoweredAssistantPage() {
       {isLoadingSummary && (
         <div className="mt-8 text-center">
           <div className="inline-flex items-center px-4 py-2 font-semibold leading-6 text-sm shadow rounded-md text-foreground bg-card transition ease-in-out duration-150 cursor-not-allowed">
-            <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+            <Loader2 className="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" />
             Generating summary...
           </div>
         </div>

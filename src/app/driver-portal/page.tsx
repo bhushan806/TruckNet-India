@@ -1,7 +1,9 @@
 
 // src/app/driver-portal/page.tsx
-'use client'; // Required for Recharts/ShadCN charts & state
+'use client'; 
 
+import React, { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,11 +18,12 @@ import {
   Award, 
   Truck, 
   ClipboardList, 
-  Power 
+  Power,
+  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; // Aliased BarChart
 import {
   ChartContainer,
   ChartTooltip,
@@ -30,7 +33,6 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
-// Placeholder driver data
 const driverData = {
   name: "Ramesh Kumar",
   licenceId: "MH1420230012345",
@@ -46,7 +48,6 @@ const driverData = {
   currentLocationQuery: "New Delhi, India", 
 };
 
-// Sample data and config for Performance Analytics Chart
 const performanceChartData = [
   { month: "April", onTimeDelivery: 95, fuelEfficiency: 4.5, safetyScore: 92 },
   { month: "May", onTimeDelivery: 97, fuelEfficiency: 4.7, safetyScore: 94 },
@@ -71,6 +72,30 @@ const performanceChartConfig = {
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+      return;
+    }
+    try {
+      const currentUser = JSON.parse(currentUserString);
+      if (currentUser.role !== 'driver') {
+        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this portal." });
+        router.push('/login');
+      } else {
+        // Update driverData with logged-in user's details if needed, or fetch dynamically
+        // For prototype, we can assume driverData is for the logged-in driver
+        setIsLoadingAuth(false);
+      }
+    } catch (error) {
+      console.error("Error parsing current user from localStorage", error);
+      router.push('/login');
+    }
+  }, [router, toast]);
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
@@ -78,6 +103,15 @@ export default function DriverPortalPage() {
       description: "This feature is coming soon!",
     });
   };
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Driver Portal...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -91,7 +125,6 @@ export default function DriverPortalPage() {
         </p>
       </header>
 
-      {/* Driver Profile Card */}
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2 text-accent">
@@ -189,7 +222,7 @@ export default function DriverPortalPage() {
           </CardHeader>
           <CardContent className="pr-0 pt-4">
             <ChartContainer config={performanceChartConfig} className="h-[350px] w-full">
-              <BarChart accessibilityLayer data={performanceChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+              <RechartsBarChart accessibilityLayer data={performanceChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis
                   dataKey="month"
@@ -211,7 +244,7 @@ export default function DriverPortalPage() {
                 <Bar dataKey="onTimeDelivery" fill="var(--color-onTimeDelivery)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="fuelEfficiency" fill="var(--color-fuelEfficiency)" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="safetyScore" fill="var(--color-safetyScore)" radius={[4, 4, 0, 0]} />
-              </BarChart>
+              </RechartsBarChart>
             </ChartContainer>
             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
               Monthly breakdown of your on-time delivery, fuel efficiency, and safety score (Sample Data).
@@ -247,5 +280,3 @@ export default function DriverPortalPage() {
     </div>
   );
 }
-
-    

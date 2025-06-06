@@ -1,6 +1,8 @@
 // src/app/fleet-dashboard/page.tsx
-"use client"; // Required for Recharts/ShadCN charts & state
+"use client"; 
 
+import React, { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,12 +31,12 @@ import {
   Warehouse,
   Map,
   Search as SearchIcon,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; // Aliased BarChart to RechartsBarChart
 import {
   ChartContainer,
   ChartTooltip,
@@ -86,7 +88,29 @@ const chartConfig = {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+      return;
+    }
+    try {
+      const currentUser = JSON.parse(currentUserString);
+      if (currentUser.role !== 'owner') {
+        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this portal." });
+        router.push('/login'); 
+      } else {
+        setIsLoadingAuth(false);
+      }
+    } catch (error) {
+      console.error("Error parsing current user from localStorage", error);
+      router.push('/login'); 
+    }
+  }, [router, toast]);
 
   const handleSearchDriver = () => {
     if (!driverSearchQuery.trim()) {
@@ -109,6 +133,15 @@ export default function FleetDashboardPage() {
       description: "This feature is coming soon!",
     });
   };
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Dashboard...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -315,7 +348,7 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent className="pr-0">
               <ChartContainer config={chartConfig} className="aspect-auto h-[350px] w-full">
-                <BarChart accessibilityLayer data={kpiChartData} margin={{ top: 20, right: 20, bottom: 5, left: 5 }}>
+                <RechartsBarChart accessibilityLayer data={kpiChartData} margin={{ top: 20, right: 20, bottom: 5, left: 5 }}>
                   <CartesianGrid vertical={false} />
                   <XAxis
                     dataKey="month"
@@ -338,7 +371,7 @@ export default function FleetDashboardPage() {
                   <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="costs" fill="var(--color-costs)" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="profit" fill="var(--color-profit)" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                </RechartsBarChart>
               </ChartContainer>
               <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Monthly revenue, costs, and profit trends (Sample Data).</p>
             </CardContent>

@@ -1,12 +1,28 @@
 
 // src/app/homepage/page.tsx
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck } from "lucide-react";
+import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function HomePage() {
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+    } else {
+      setIsLoadingAuth(false);
+    }
+  }, [router]);
+  
   const features = [
     {
       title: "AI Assistant",
@@ -38,6 +54,15 @@ export default function HomePage() {
     },
   ];
 
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Homepage...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Hero Section */}
@@ -54,10 +79,10 @@ export default function HomePage() {
           </p>
           <div className="flex justify-center items-center gap-4 mb-12">
             <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-shadow">
-              <Link href="/login">Get Started</Link>
+              <Link href="/">Explore AI</Link>
             </Button>
              <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-shadow">
-              <Link href="/#features">Learn More</Link>
+              <Link href="#features">Learn More</Link>
             </Button>
           </div>
            <div className="group relative aspect-[16/7] w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl border border-border">

@@ -1,15 +1,15 @@
 // src/app/fleet-dashboard/drivers/page.tsx
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { UserPlus, Edit3, Eye, ArrowLeft } from "lucide-react";
+import { UserPlus, Edit3, Eye, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
-// Sample driver data (can be expanded or fetched from an API later)
 const sampleDrivers = [
   { id: "DRV001", name: "Ramesh Kumar", licenceId: "MH1420230012345", contact: "+91 9876543210", status: "Active", assignedTruck: "TN-001" },
   { id: "DRV002", name: "Suresh Singh", licenceId: "DL0120220054321", contact: "+91 9123456789", status: "Active", assignedTruck: "TN-002" },
@@ -20,6 +20,29 @@ const sampleDrivers = [
 
 export default function ManageDriversPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      router.push('/login');
+      return;
+    }
+    try {
+      const currentUser = JSON.parse(currentUserString);
+      if (currentUser.role !== 'owner') {
+        toast({ variant: "destructive", title: "Unauthorized Access", description: "You do not have access to this page." });
+        router.push('/login'); 
+      } else {
+        setIsLoadingAuth(false);
+      }
+    } catch (error) {
+      console.error("Error parsing current user from localStorage", error);
+      router.push('/login'); 
+    }
+  }, [router, toast]);
+
 
   const handleActionClick = (action: string, driverName: string) => {
     toast({
@@ -33,6 +56,15 @@ export default function ManageDriversPage() {
       title: "Add New Driver",
       description: "The 'Add New Driver' form/modal will be implemented soon!",
     });
+  }
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-2">Loading Driver Management...</p>
+      </div>
+    );
   }
 
   return (
