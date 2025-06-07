@@ -104,12 +104,32 @@ const listTruckSchema = z.object({
   year: z.coerce.number().min(1980, "Year must be 1980 or newer").max(new Date().getFullYear() + 1, `Year cannot be in the far future`),
   price: z.string().min(1, "Price is required"),
   mileage: z.string().min(1, "Mileage is required"),
-  image: z.string().url("Must be a valid URL").optional().or(z.literal('')),
+  image: z.string().url("Must be a valid URL (e.g., https://example.com/image.png)").optional().or(z.literal('')),
   dataAiHint: z.string().optional(),
   tags: z.string().optional(), // Comma-separated
 });
 
 type ListTruckFormValues = z.infer<typeof listTruckSchema>;
+
+const isValidImageUrl = (urlInput: any): string | null => {
+  if (typeof urlInput !== 'string' || urlInput.trim() === '') {
+    return null;
+  }
+  const url = urlInput.trim();
+  try {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      return null;
+    }
+    if (!parsedUrl.hostname) { // Ensure hostname is present
+        return null;
+    }
+    return url; // Return the original valid, trimmed URL
+  } catch (e) {
+    // URL constructor throws if malformed (e.g., "htttps: \image.jpg")
+    return null;
+  }
+};
 
 export default function EcommercePortalPage() {
   const { toast } = useToast();
@@ -137,41 +157,66 @@ export default function EcommercePortalPage() {
   useEffect(() => {
     const storedTrucks = localStorage.getItem(TRUCK_STORAGE_KEY);
     let loadedTrucks: Truck[] = [];
+    const placeholderImage = "https://placehold.co/600x400.png";
+
     if (storedTrucks) {
       try {
         const parsedItems = JSON.parse(storedTrucks);
         if (Array.isArray(parsedItems)) {
           loadedTrucks = parsedItems.reduce((acc: Truck[], item: any) => {
             if (item && typeof item.id === 'string' && typeof item.name === 'string') {
+              const validatedImage = isValidImageUrl(item.image);
               acc.push({
                 id: item.id,
                 name: item.name,
                 year: typeof item.year === 'number' ? item.year : new Date().getFullYear(),
                 price: typeof item.price === 'string' ? item.price : "0",
                 mileage: typeof item.mileage === 'string' ? item.mileage : "0 km",
-                image: (typeof item.image === 'string' && item.image.trim() !== '') ? item.image : "https://placehold.co/600x400.png",
+                image: validatedImage || placeholderImage,
                 dataAiHint: typeof item.dataAiHint === 'string' ? item.dataAiHint : "truck vehicle",
                 tags: Array.isArray(item.tags) ? item.tags.filter((tag: any) => typeof tag === 'string') : [],
               });
             }
             return acc;
           }, []);
-           if (loadedTrucks.length === 0 && initialSampleTrucks.length > 0) { // If parsing resulted in empty but initial had items
-            loadedTrucks = initialSampleTrucks;
-            localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(initialSampleTrucks));
+
+          // If all items from localStorage were invalid and initial samples exist, use initial samples.
+          if (parsedItems.length > 0 && loadedTrucks.length === 0 && initialSampleTrucks.length > 0) {
+            loadedTrucks = initialSampleTrucks.map(truck => ({
+              ...truck,
+              image: isValidImageUrl(truck.image) || placeholderImage
+            }));
+            localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(loadedTrucks));
+          } else if (loadedTrucks.length === 0 && initialSampleTrucks.length > 0) {
+            // If localStorage was empty or contained nothing valid, and we have initial samples.
+            loadedTrucks = initialSampleTrucks.map(truck => ({
+              ...truck,
+              image: isValidImageUrl(truck.image) || placeholderImage
+            }));
+            localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(loadedTrucks));
           }
-        } else {
-          loadedTrucks = initialSampleTrucks;
-          localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(initialSampleTrucks));
+
+        } else { // storedTrucks content was not an array
+          loadedTrucks = initialSampleTrucks.map(truck => ({
+            ...truck,
+            image: isValidImageUrl(truck.image) || placeholderImage
+          }));
+          localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(loadedTrucks));
         }
-      } catch (e) {
-        console.error("Failed to parse trucks from localStorage, resetting to defaults.", e);
-        loadedTrucks = initialSampleTrucks;
-        localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(initialSampleTrucks));
+      } catch (e) { // JSON.parse failed or other error during processing
+        console.error("Failed to parse or process trucks from localStorage, resetting to defaults.", e);
+        loadedTrucks = initialSampleTrucks.map(truck => ({
+            ...truck,
+            image: isValidImageUrl(truck.image) || placeholderImage
+          }));
+        localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(loadedTrucks));
       }
-    } else {
-      loadedTrucks = initialSampleTrucks;
-      localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(initialSampleTrucks));
+    } else { // No storedTrucks in localStorage
+      loadedTrucks = initialSampleTrucks.map(truck => ({
+            ...truck,
+            image: isValidImageUrl(truck.image) || placeholderImage
+          }));
+      localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(loadedTrucks));
     }
     setTrucks(loadedTrucks);
   }, []);
@@ -184,13 +229,14 @@ export default function EcommercePortalPage() {
   };
 
   const onListTruckSubmit: SubmitHandler<ListTruckFormValues> = (data) => {
+    const validatedImage = isValidImageUrl(data.image);
     const newTruck: Truck = {
       id: `TRK${Date.now()}`,
       name: data.name,
       year: data.year,
       price: data.price,
       mileage: data.mileage,
-      image: data.image || "https://placehold.co/600x400.png",
+      image: validatedImage || "https://placehold.co/600x400.png",
       dataAiHint: data.dataAiHint || "truck vehicle",
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(tag => tag) : [],
     };
@@ -323,9 +369,11 @@ export default function EcommercePortalPage() {
                     data-ai-hint={truck.dataAiHint}
                     className="rounded-t-xl"
                     onError={(e) => {
-                      if (e.currentTarget.src !== "https://placehold.co/600x400.png") {
-                        e.currentTarget.src = "https://placehold.co/600x400.png";
-                        e.currentTarget.srcset = ""; // Clear srcset as well if it was generated
+                      // Ensure target is an HTMLImageElement and src is writable
+                      const target = e.currentTarget as HTMLImageElement;
+                      if (target.src !== "https://placehold.co/600x400.png") {
+                        target.src = "https://placehold.co/600x400.png";
+                        target.srcset = ""; 
                       }
                     }}
                   />
