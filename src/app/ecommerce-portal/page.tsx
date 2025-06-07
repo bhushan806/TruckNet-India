@@ -18,13 +18,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  ShoppingCart,
-  Tag,
   Eye,
   PlusCircle,
   IndianRupee,
   Search,
-  Truck as TruckIcon
+  Truck as TruckIcon,
+  Tag
 } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
@@ -163,9 +162,9 @@ export default function EcommercePortalPage() {
       id: `TRK${Date.now()}`,
       name: data.name,
       year: data.year,
-      price: data.price, // Assuming price is entered as a string with currency
+      price: data.price,
       mileage: data.mileage,
-      image: data.image || "https://placehold.co/600x400.png", // Default placeholder if empty
+      image: data.image || "https://placehold.co/600x400.png",
       dataAiHint: data.dataAiHint || "truck vehicle",
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(tag => tag) : [],
     };
@@ -194,27 +193,27 @@ export default function EcommercePortalPage() {
       </header>
 
       <Dialog open={isListVehicleDialogOpen} onOpenChange={setIsListVehicleDialogOpen}>
-        <DialogTrigger asChild>
-          <Card className="shadow-lg cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setIsListVehicleDialogOpen(true)}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-accent">
-                <PlusCircle className="h-6 w-6" />
-                Sell Your Vehicle
-              </CardTitle>
-              <CardDescription>
-                Have a truck or vehicle to sell? List it here and reach thousands of potential buyers.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Our platform makes it easy to list your vehicle, set your price, and connect with interested parties.
-              </p>
+        <Card className="shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-accent">
+              <PlusCircle className="h-6 w-6" />
+              Sell Your Vehicle
+            </CardTitle>
+            <CardDescription>
+              Have a truck or vehicle to sell? List it here and reach thousands of potential buyers.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground mb-4">
+              Our platform makes it easy to list your vehicle, set your price, and connect with interested parties.
+            </p>
+            <DialogTrigger asChild>
               <Button size="lg" className="w-full sm:w-auto">
                 <Tag className="mr-2 h-5 w-5" /> List Your Vehicle
               </Button>
-            </CardContent>
-          </Card>
-        </DialogTrigger>
+            </DialogTrigger>
+          </CardContent>
+        </Card>
         <DialogContent className="sm:max-w-[525px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><TruckIcon className="h-6 w-6"/>List Your Vehicle</DialogTitle>
@@ -297,14 +296,14 @@ export default function EcommercePortalPage() {
                     objectFit="cover"
                     data-ai-hint={truck.dataAiHint}
                     className="rounded-t-xl"
-                    onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400.png"; }} // Fallback for broken image URLs
+                    onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400.png"; }}
                   />
                 </CardHeader>
                 <CardContent className="p-4 flex-grow">
                   <CardTitle className="text-lg mb-1 text-primary">{truck.name}</CardTitle>
                   <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p>
                   <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
-                  <div className="mb-3 min-h-[20px]"> {/* Ensure consistent height for tags area */}
+                  <div className="mb-3 min-h-[20px]">
                     {truck.tags && truck.tags.length > 0 ? truck.tags.map(tag => (
                       <Badge key={tag} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
                     )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
@@ -326,6 +325,3 @@ export default function EcommercePortalPage() {
     </div>
   );
 }
-
-
-    
