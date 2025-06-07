@@ -20,17 +20,20 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Truck, CircleDollarSign } from "lucide-react";
 
-// Re-define schema here for client-side validation based on the one in optimize-route.ts
+
 const OptimizeRouteFormSchema = z.object({
   origin: z.string().min(3, { message: "Origin must be at least 3 characters." }),
   destination: z.string().min(3, { message: "Destination must be at least 3 characters." }),
   truckloadWeightTons: z.coerce.number().positive({ message: "Truckload weight must be a positive number." }),
   currentTrafficConditions: z.string().min(5, { message: "Traffic conditions must be at least 5 characters." }),
   weatherConditions: z.string().min(5, { message: "Weather conditions must be at least 5 characters." }),
+  vehicleType: z.string().optional(),
+  avoidTolls: z.boolean().default(false).optional(),
 });
 
 type OptimizeRouteFormValues = z.infer<typeof OptimizeRouteFormSchema>;
@@ -48,17 +51,23 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
     defaultValues: {
       origin: "",
       destination: "",
-      truckloadWeightTons: 10, // Default to 10 tons
+      truckloadWeightTons: 10, 
       currentTrafficConditions: "Moderate traffic with some congestion on main highways.",
       weatherConditions: "Clear skies, good visibility.",
+      vehicleType: "Standard 18-wheeler",
+      avoidTolls: false,
     },
   });
 
   async function onSubmit(data: OptimizeRouteFormValues) {
     setIsLoading(true);
     try {
-      // The data structure from the form now matches OptimizeRouteInput
-      const result = await optimizeRoute(data); 
+      const inputForAI: OptimizeRouteInput = {
+        ...data,
+        vehicleType: data.vehicleType || undefined, // Ensure empty string becomes undefined for AI
+        avoidTolls: data.avoidTolls || false,
+      };
+      const result = await optimizeRoute(inputForAI); 
       onRouteOptimized(result);
       toast({
         title: "Suggestion Ready!",
@@ -80,7 +89,7 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
     <Card className="w-full max-w-2xl shadow-2xl">
       <CardHeader>
         <CardTitle className="text-2xl font-bold text-center text-primary flex items-center justify-center gap-2">
-          <Sparkles className="h-7 w-7" /> AI Assistant
+          <Sparkles className="h-7 w-7" /> AI Route Optimizer
         </CardTitle>
       </CardHeader>
       <Form {...form}>
@@ -114,20 +123,39 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="truckloadWeightTons"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Truckload Weight (tons)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 15" {...field} />
-                  </FormControl>
-                  <FormDescription>Enter the total weight of the truckload in tons.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="truckloadWeightTons"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Truckload Weight (tons)</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 15" {...field} />
+                    </FormControl>
+                    <FormDescription>Total weight of the cargo.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="vehicleType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                      <Truck className="h-4 w-4 text-muted-foreground" />
+                      Vehicle Type (Optional)
+                    </FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Refrigerated Van" {...field} />
+                    </FormControl>
+                    <FormDescription>Specify if route depends on vehicle capabilities.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="currentTrafficConditions"
@@ -162,6 +190,30 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
                 </FormItem>
               )}
             />
+             <FormField
+                control={form.control}
+                name="avoidTolls"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4 shadow-sm bg-input/50">
+                     <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel className="flex items-center gap-1.5">
+                       <CircleDollarSign className="h-4 w-4 text-muted-foreground"/>
+                        Avoid Toll Roads
+                      </FormLabel>
+                      <FormDescription>
+                        Prioritize routes that minimize or exclude toll roads.
+                      </FormDescription>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
           </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full" disabled={isLoading}>
@@ -171,7 +223,7 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
                   Consulting AI Assistant...
                 </>
               ) : (
-                "Get Suggestion from AI Assistant"
+                "Get Optimized Route from AI"
               )}
             </Button>
           </CardFooter>

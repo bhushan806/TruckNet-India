@@ -17,6 +17,8 @@ const OptimizeRouteInputSchema = z.object({
   truckloadWeightTons: z.number().describe('The weight of the truckload in tons.'),
   currentTrafficConditions: z.string().describe('A description of current traffic conditions.'),
   weatherConditions: z.string().describe('A description of current weather conditions.'),
+  vehicleType: z.string().optional().describe('The type of vehicle (e.g., "Standard 18-wheeler", "Refrigerated Van", "Flatbed"). This can influence route selection due to restrictions or capabilities.'),
+  avoidTolls: z.boolean().optional().default(false).describe('Whether to prioritize routes that avoid toll roads. Defaults to false.'),
 });
 export type OptimizeRouteInput = z.infer<typeof OptimizeRouteInputSchema>;
 
@@ -51,9 +53,18 @@ const routeOptimizationPrompt = ai.definePrompt({
   Truckload Weight (tons): {{{truckloadWeightTons}}}
   Current Traffic Conditions: {{{currentTrafficConditions}}}
   Weather Conditions: {{{weatherConditions}}}
+  {{#if vehicleType}}
+  Vehicle Type: {{{vehicleType}}}
+  {{/if}}
+  {{#if avoidTolls}}
+  Preference: Avoid Toll Roads
+  {{/if}}
 
-  Consider factors such as fuel efficiency, travel time, and safety when generating the route.  Suggest specific waypoints (street addresses) as applicable.
-  Explain why the suggested route is optimal. Provide all values as precise numbers.`,
+  Consider factors such as fuel efficiency, travel time, and safety when generating the route.
+  If a 'Vehicle Type' is specified, consider any specific route restrictions (e.g., height, weight limits on certain roads) or advantages for that type.
+  If 'Avoid Toll Roads' is preferred, prioritize routes that minimize or exclude toll roads, even if this might slightly increase travel time or distance. If not specified or false, balance tolls with other factors.
+  Suggest specific waypoints (street addresses) as applicable.
+  Explain why the suggested route is optimal, taking into account all provided parameters including vehicle type and toll preference if given. Provide all values as precise numbers.`,
 });
 
 const optimizeRouteFlow = ai.defineFlow(
