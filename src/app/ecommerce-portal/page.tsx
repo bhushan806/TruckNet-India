@@ -23,7 +23,11 @@ import {
   IndianRupee,
   Search,
   Truck as TruckIcon,
-  Tag
+  Tag,
+  X,
+  CalendarDays,
+  Gauge,
+  Info
 } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
@@ -35,6 +39,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +47,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
 
 const TRUCK_STORAGE_KEY = "truckNetMarketplaceVehicles";
 
@@ -102,8 +108,8 @@ interface Truck {
 const listTruckSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   year: z.coerce.number().min(1980, "Year must be 1980 or newer").max(new Date().getFullYear() + 1, `Year cannot be in the far future`),
-  price: z.string().min(1, "Price is required"),
-  mileage: z.string().min(1, "Mileage is required"),
+  price: z.string().min(1, "Price is required").regex(/^\d{1,3}(,\d{3})*(\.\d+)?$|^\d+(\.\d+)?$/, "Enter a valid price format (e.g., 1,23,456 or 123456.78)"),
+  mileage: z.string().min(1, "Mileage is required").regex(/^((\d{1,3}(,\d{3})*|\d+)\s*km)$/i, "Enter mileage like '50,000 km' or '50000 km'"),
   image: z.string().url("Must be a valid URL (e.g., https://example.com/image.png)").optional().or(z.literal('')),
   dataAiHint: z.string().optional(),
   tags: z.string().optional(), // Comma-separated
@@ -121,10 +127,10 @@ const isValidImageUrl = (urlInput: any): string | null => {
     if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
       return null;
     }
-    if (!parsedUrl.hostname) { 
+    if (!parsedUrl.hostname) {
         return null;
     }
-    return url; 
+    return url;
   } catch (e) {
     return null;
   }
@@ -134,6 +140,8 @@ export default function EcommercePortalPage() {
   const { toast } = useToast();
   const [trucks, setTrucks] = useState<Truck[]>([]);
   const [isListVehicleDialogOpen, setIsListVehicleDialogOpen] = useState(false);
+  const [selectedTruck, setSelectedTruck] = useState<Truck | null>(null);
+  const [isViewDetailsDialogOpen, setIsViewDetailsDialogOpen] = useState(false);
 
   const {
     register,
@@ -190,7 +198,7 @@ export default function EcommercePortalPage() {
     if (finalTrucks.length === 0 && initialSampleTrucks.length > 0) {
       finalTrucks = initialSampleTrucks.map(truck => ({
         ...truck,
-        image: isValidImageUrl(truck.image) || placeholderImage, 
+        image: isValidImageUrl(truck.image) || placeholderImage,
       }));
       localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(finalTrucks));
     }
@@ -198,11 +206,9 @@ export default function EcommercePortalPage() {
     setTrucks(finalTrucks);
   }, []);
 
-  const handleViewDetails = (truckName: string) => {
-    toast({
-      title: "View Details",
-      description: `Viewing details for ${truckName}. (Full details view coming soon)`,
-    });
+  const handleViewDetails = (truck: Truck) => {
+    setSelectedTruck(truck);
+    setIsViewDetailsDialogOpen(true);
   };
 
   const onListTruckSubmit: SubmitHandler<ListTruckFormValues> = (data) => {
@@ -257,7 +263,7 @@ export default function EcommercePortalPage() {
               Our platform makes it easy to list your vehicle, set your price, and connect with interested parties.
             </p>
             <DialogTrigger asChild>
-              <Button size="lg" className="w-full sm:w-auto">
+              <Button size="lg" className="w-full sm:w-auto" onClick={() => setIsListVehicleDialogOpen(true)}>
                 <Tag className="mr-2 h-5 w-5" /> List Your Vehicle
               </Button>
             </DialogTrigger>
@@ -329,6 +335,86 @@ export default function EcommercePortalPage() {
         </DialogContent>
       </Dialog>
 
+      {/* View Details Dialog */}
+      {selectedTruck && (
+        <Dialog open={isViewDetailsDialogOpen} onOpenChange={setIsViewDetailsDialogOpen}>
+          <DialogContent className="sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[90vh] flex flex-col">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-primary flex items-center gap-2">
+                <TruckIcon className="h-7 w-7" /> {selectedTruck.name}
+              </DialogTitle>
+              <DialogDescription>
+                Detailed information about the selected vehicle.
+              </DialogDescription>
+            </DialogHeader>
+            <Separator />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 overflow-y-auto flex-grow pr-2">
+              <div className="relative aspect-video w-full rounded-lg overflow-hidden border">
+                <Image
+                  src={isValidImageUrl(selectedTruck.image) || "https://placehold.co/600x400.png"}
+                  alt={`Image of ${selectedTruck.name}`}
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  data-ai-hint={selectedTruck.dataAiHint}
+                  onError={(e) => {
+                    const target = e.currentTarget as HTMLImageElement;
+                    if (target.src !== "https://placehold.co/600x400.png") {
+                      target.src = "https://placehold.co/600x400.png";
+                      target.srcset = "";
+                    }
+                  }}
+                />
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-accent">Vehicle Details</h3>
+                  <div className="mt-2 space-y-2 text-sm">
+                    <p className="flex items-center"><IndianRupee className="h-4 w-4 mr-2 text-muted-foreground" /> Price: <span className="font-semibold ml-1">₹{selectedTruck.price}</span></p>
+                    <p className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /> Year: <span className="font-semibold ml-1">{selectedTruck.year}</span></p>
+                    <p className="flex items-center"><Gauge className="h-4 w-4 mr-2 text-muted-foreground" /> Mileage: <span className="font-semibold ml-1">{selectedTruck.mileage}</span></p>
+                  </div>
+                </div>
+                 <Separator />
+                <div>
+                  <h3 className="text-lg font-semibold text-accent mb-2">Tags</h3>
+                  {selectedTruck.tags && selectedTruck.tags.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {selectedTruck.tags.map(tag => (
+                        <Badge key={tag} variant="secondary">{tag}</Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground italic">No tags provided.</p>
+                  )}
+                </div>
+                 <Separator />
+                 <div>
+                    <h3 className="text-lg font-semibold text-accent mb-2 flex items-center gap-1.5"><Info className="h-5 w-5"/> Additional Notes</h3>
+                    <p className="text-sm text-muted-foreground italic">
+                        This is a placeholder for more detailed descriptions, specifications, or seller notes about the vehicle.
+                        For a real application, this section would contain rich text or structured data.
+                    </p>
+                 </div>
+              </div>
+            </div>
+            <DialogFooter className="mt-auto pt-4 border-t">
+               <Button variant="outline" onClick={() => {
+                toast({
+                    title: "Action Coming Soon",
+                    description: "Contacting seller functionality will be added soon.",
+                  });
+               }}>
+                Contact Seller
+              </Button>
+              <DialogClose asChild>
+                <Button variant="default">Close</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+
       <div>
         <h2 className="text-2xl font-semibold text-foreground mb-6">Vehicles For Sale</h2>
         {trucks.length === 0 ? (
@@ -349,7 +435,7 @@ export default function EcommercePortalPage() {
                       const target = e.currentTarget as HTMLImageElement;
                       if (target.src !== "https://placehold.co/600x400.png") {
                         target.src = "https://placehold.co/600x400.png";
-                        target.srcset = ""; 
+                        target.srcset = "";
                       }
                     }}
                   />
@@ -359,16 +445,19 @@ export default function EcommercePortalPage() {
                   <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p>
                   <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
                   <div className="mb-3 min-h-[20px]">
-                    {truck.tags && truck.tags.length > 0 ? truck.tags.map(tag => (
+                    {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map(tag => (
                       <Badge key={tag} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
                     )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
+                    {truck.tags && truck.tags.length > 3 && (
+                      <Badge variant="outline" className="mr-1 mb-1 text-xs">+{truck.tags.length - 3} more</Badge>
+                    )}
                   </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0 flex flex-col items-start space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
                   <p className="text-xl font-bold text-accent flex items-center">
                     <IndianRupee className="h-5 w-5 mr-1" />{truck.price}
                   </p>
-                  <Button variant="outline" onClick={() => handleViewDetails(truck.name)}>
+                  <Button variant="outline" onClick={() => handleViewDetails(truck)}>
                     <Eye className="mr-2 h-4 w-4" /> View Details
                   </Button>
                 </CardFooter>
@@ -380,3 +469,4 @@ export default function EcommercePortalPage() {
     </div>
   );
 }
+
