@@ -50,6 +50,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 
 const TRUCK_STORAGE_KEY = "truckNetMarketplaceVehicles";
+const DEFAULT_PLACEHOLDER_IMAGE = "https://placehold.co/600x400.png";
 
 const initialSampleTrucks = [
   {
@@ -58,7 +59,7 @@ const initialSampleTrucks = [
     year: 2022,
     price: "35,00,000",
     mileage: "50,000 km",
-    image: "https://placehold.co/600x400.png",
+    image: "https://placehold.co/600x400.png", // Standard
     dataAiHint: "blue semi-trailer truck",
     tags: ["Heavy Duty", "Long Haul", "BS6"]
   },
@@ -68,7 +69,7 @@ const initialSampleTrucks = [
     year: 2021,
     price: "32,50,000",
     mileage: "75,000 km",
-    image: "https://placehold.co/600x400.png",
+    image: "https://placehold.co/601x400.png", // Slightly different width
     dataAiHint: "red tipper truck",
     tags: ["Tipper", "Construction", "Reliable"]
   },
@@ -78,7 +79,7 @@ const initialSampleTrucks = [
     year: 2023,
     price: "22,00,000",
     mileage: "20,000 km",
-    image: "https://placehold.co/600x400.png",
+    image: "https://placehold.co/600x401.png", // Slightly different height
     dataAiHint: "white cargo truck",
     tags: ["City Logistics", "Fuel Efficient", "New Model"]
   },
@@ -88,7 +89,7 @@ const initialSampleTrucks = [
     year: 2020,
     price: "28,00,000",
     mileage: "1,10,000 km",
-    image: "https://placehold.co/600x400.png",
+    image: "https://placehold.co/599x399.png", // Slightly smaller
     dataAiHint: "orange semi truck",
     tags: ["Fleet Favorite", "High Mileage", "Durable"]
   },
@@ -130,7 +131,11 @@ const isValidImageUrl = (urlInput: any): string | null => {
     if (!parsedUrl.hostname) {
         return null;
     }
-    return url;
+    // Basic check for common image extensions, can be expanded
+    // if (/\.(jpeg|jpg|gif|png|webp)$/i.test(parsedUrl.pathname)) {
+    //   return url;
+    // }
+    return url; // For this prototype, accept if it parses as http/https URL
   } catch (e) {
     return null;
   }
@@ -164,7 +169,6 @@ export default function EcommercePortalPage() {
   useEffect(() => {
     const storedTrucksRaw = localStorage.getItem(TRUCK_STORAGE_KEY);
     let finalTrucks: Truck[] = [];
-    const placeholderImage = "https://placehold.co/600x400.png";
 
     if (storedTrucksRaw) {
       try {
@@ -179,8 +183,8 @@ export default function EcommercePortalPage() {
                 year: typeof item.year === 'number' && !isNaN(item.year) ? item.year : new Date().getFullYear(),
                 price: typeof item.price === 'string' ? item.price : "0",
                 mileage: typeof item.mileage === 'string' ? item.mileage : "0 km",
-                image: validatedImage || placeholderImage,
-                dataAiHint: typeof item.dataAiHint === 'string' ? item.dataAiHint : "truck vehicle",
+                image: validatedImage || DEFAULT_PLACEHOLDER_IMAGE,
+                dataAiHint: typeof item.dataAiHint === 'string' && item.dataAiHint.trim() !== '' ? item.dataAiHint : "truck vehicle",
                 tags: Array.isArray(item.tags) ? item.tags.filter((tag: any) => typeof tag === 'string') : [],
               });
             } else {
@@ -198,7 +202,8 @@ export default function EcommercePortalPage() {
     if (finalTrucks.length === 0 && initialSampleTrucks.length > 0) {
       finalTrucks = initialSampleTrucks.map(truck => ({
         ...truck,
-        image: isValidImageUrl(truck.image) || placeholderImage,
+        image: isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE,
+        dataAiHint: truck.dataAiHint || "truck vehicle",
       }));
       localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(finalTrucks));
     }
@@ -219,7 +224,7 @@ export default function EcommercePortalPage() {
       year: data.year,
       price: data.price,
       mileage: data.mileage,
-      image: validatedImage || "https://placehold.co/600x400.png",
+      image: validatedImage || DEFAULT_PLACEHOLDER_IMAGE,
       dataAiHint: data.dataAiHint || "truck vehicle",
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(tag => tag) : [],
     };
@@ -309,7 +314,7 @@ export default function EcommercePortalPage() {
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="image" className="text-right col-span-1">Image URL</Label>
                 <div className="col-span-3">
-                  <Input id="image" {...register("image")} placeholder="https://placehold.co/600x400.png" />
+                  <Input id="image" {...register("image")} placeholder={DEFAULT_PLACEHOLDER_IMAGE} />
                   {errors.image && <p className="text-destructive text-xs mt-1">{errors.image.message}</p>}
                 </div>
               </div>
@@ -335,7 +340,6 @@ export default function EcommercePortalPage() {
         </DialogContent>
       </Dialog>
 
-      {/* View Details Dialog */}
       {selectedTruck && (
         <Dialog open={isViewDetailsDialogOpen} onOpenChange={setIsViewDetailsDialogOpen}>
           <DialogContent className="sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[90vh] flex flex-col">
@@ -351,16 +355,16 @@ export default function EcommercePortalPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 overflow-y-auto flex-grow pr-2">
               <div className="relative aspect-video w-full rounded-lg overflow-hidden border">
                 <Image
-                  src={isValidImageUrl(selectedTruck.image) || "https://placehold.co/600x400.png"}
+                  src={isValidImageUrl(selectedTruck.image) || DEFAULT_PLACEHOLDER_IMAGE}
                   alt={`Image of ${selectedTruck.name}`}
                   fill
                   style={{ objectFit: 'cover' }}
                   data-ai-hint={selectedTruck.dataAiHint}
                   onError={(e) => {
                     const target = e.currentTarget as HTMLImageElement;
-                    if (target.src !== "https://placehold.co/600x400.png") {
-                      target.src = "https://placehold.co/600x400.png";
-                      target.srcset = "";
+                    if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) {
+                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                      target.srcset = ""; 
                     }
                   }}
                 />
@@ -425,7 +429,7 @@ export default function EcommercePortalPage() {
               <Card key={truck.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-xl border-border hover:border-primary/50">
                 <CardHeader className="p-0 relative aspect-video w-full">
                   <Image
-                    src={isValidImageUrl(truck.image) || "https://placehold.co/600x400.png"}
+                    src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE}
                     alt={`Image of ${truck.name}`}
                     fill
                     style={{ objectFit: 'cover' }}
@@ -433,9 +437,9 @@ export default function EcommercePortalPage() {
                     className="rounded-t-xl"
                     onError={(e) => {
                       const target = e.currentTarget as HTMLImageElement;
-                      if (target.src !== "https://placehold.co/600x400.png") {
-                        target.src = "https://placehold.co/600x400.png";
-                        target.srcset = "";
+                      if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) {
+                        target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                        target.srcset = ""; 
                       }
                     }}
                   />
