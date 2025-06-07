@@ -138,7 +138,13 @@ export default function EcommercePortalPage() {
     const storedTrucks = localStorage.getItem(TRUCK_STORAGE_KEY);
     if (storedTrucks) {
       try {
-        setTrucks(JSON.parse(storedTrucks));
+        const parsedTrucks = JSON.parse(storedTrucks);
+        // Ensure all trucks have a valid image URL or fallback
+        const validatedTrucks = parsedTrucks.map((truck: Truck) => ({
+          ...truck,
+          image: truck.image || "https://placehold.co/600x400.png" 
+        }));
+        setTrucks(validatedTrucks);
       } catch (e) {
         console.error("Failed to parse trucks from localStorage", e);
         localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(initialSampleTrucks));
@@ -296,7 +302,12 @@ export default function EcommercePortalPage() {
                     objectFit="cover"
                     data-ai-hint={truck.dataAiHint}
                     className="rounded-t-xl"
-                    onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400.png"; }}
+                    onError={(e) => {
+                      // Prevent infinite loop if placeholder itself fails, though unlikely for placehold.co
+                      if (e.currentTarget.src !== "https://placehold.co/600x400.png") {
+                        e.currentTarget.src = "https://placehold.co/600x400.png";
+                      }
+                    }}
                   />
                 </CardHeader>
                 <CardContent className="p-4 flex-grow">
@@ -325,3 +336,5 @@ export default function EcommercePortalPage() {
     </div>
   );
 }
+
+    
