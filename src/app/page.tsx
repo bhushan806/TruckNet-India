@@ -7,10 +7,10 @@ import { OptimizeRouteForm } from '@/app/optimize-route-components/OptimizeRoute
 import { RouteSuggestionDisplay } from '@/app/optimize-route-components/RouteSuggestionDisplay';
 import type { OptimizeRouteOutput } from '@/ai/flows/optimize-route';
 
-import { GenerateTripSummaryForm } from '@/app/trip-summary-components/GenerateTripSummaryForm';
-import { TripSummaryDisplay } from '@/app/trip-summary-components/TripSummaryDisplay';
-import type { GenerateTripSummaryOutput } from '@/ai/flows/generate-trip-summary-flow';
-import { Separator } from '@/components/ui/separator';
+// Removed: import { GenerateTripSummaryForm } from '@/app/trip-summary-components/GenerateTripSummaryForm';
+// Removed: import { TripSummaryDisplay } from '@/app/trip-summary-components/TripSummaryDisplay';
+// Removed: import type { GenerateTripSummaryOutput } from '@/ai/flows/generate-trip-summary-flow';
+// Removed: import { Separator } from '@/components/ui/separator';
 import { Loader2 } from 'lucide-react'; // Still used for form loading
 
 export default function AIPoweredAssistantPage() {
@@ -19,8 +19,8 @@ export default function AIPoweredAssistantPage() {
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
 
-  const [tripSummary, setTripSummary] = useState<GenerateTripSummaryOutput | null>(null);
-  const [isLoadingSummary, setIsLoadingSummary] = useState(false);
+  // Removed: const [tripSummary, setTripSummary] = useState<GenerateTripSummaryOutput | null>(null);
+  // Removed: const [isLoadingSummary, setIsLoadingSummary] = useState(false);
 
   // Removed: useEffect for auth check
 
@@ -28,9 +28,9 @@ export default function AIPoweredAssistantPage() {
     setOptimizedRoute(data);
   };
 
-  const handleSummaryGenerated = (data: GenerateTripSummaryOutput) => {
-    setTripSummary(data);
-  };
+  // Removed: const handleSummaryGenerated = (data: GenerateTripSummaryOutput) => {
+  // Removed:   setTripSummary(data);
+  // Removed: };
 
   // Removed: if (isLoadingAuth) block
 
@@ -41,7 +41,7 @@ export default function AIPoweredAssistantPage() {
           AI Assistant Hub
         </h1>
         <p className="mt-3 max-w-md mx-auto text-lg text-muted-foreground sm:text-xl md:mt-5 md:max-w-3xl">
-          Leverage artificial intelligence for route optimization, trip summaries, insights, and operational support.
+          Leverage artificial intelligence for route optimization, insights, and operational support.
         </p>
       </div>
       
@@ -64,26 +64,10 @@ export default function AIPoweredAssistantPage() {
         <RouteSuggestionDisplay suggestion={optimizedRoute} />
       )}
 
-      <Separator className="my-12 w-full max-w-3xl" />
-
-      <GenerateTripSummaryForm
-        onSummaryGenerated={handleSummaryGenerated}
-        setIsLoading={setIsLoadingSummary}
-        isLoading={isLoadingSummary}
-      />
-
-      {isLoadingSummary && (
-        <div className="mt-8 text-center">
-          <div className="inline-flex items-center px-4 py-2 font-semibold leading-6 text-sm shadow rounded-md text-foreground bg-card transition ease-in-out duration-150 cursor-not-allowed">
-            <Loader2 className="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" />
-            Generating summary...
-          </div>
-        </div>
-      )}
-
-      {!isLoadingSummary && tripSummary && (
-        <TripSummaryDisplay summaryData={tripSummary} />
-      )}
+      {/* Removed: Separator and Trip Summary Section */}
+      {/* Removed: GenerateTripSummaryForm */}
+      {/* Removed: isLoadingSummary loader */}
+      {/* Removed: TripSummaryDisplay */}
 
     </div>
   );
