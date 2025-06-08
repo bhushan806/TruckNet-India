@@ -2,8 +2,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client"; 
 
-import React, { useState, useEffect } from "react"; // useEffect might still be used by chart or other components
-// Removed: import { useRouter } from 'next/navigation'; // useRouter might still be used for Link components
+import React, { useState } from "react"; 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,9 +29,9 @@ import {
   ShieldCheck,
   BarChart3,
   Warehouse,
-  Map, // Added Map icon
+  Map, 
   Search as SearchIcon,
-  Loader2, 
+  // Removed: Loader2, 
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -90,45 +89,11 @@ const chartConfig = {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  const router = useRouter(); 
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Removed: const router = useRouter(); // router import retained for general use if Link components need it or other actions
+  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
 
-  useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (!currentUserString) {
-      toast({
-        variant: "destructive",
-        title: "Unauthorized Access",
-        description: "Please log in to view the owner dashboard.",
-        duration: 5000,
-      });
-      router.push('/login');
-    } else {
-      try {
-        const currentUser = JSON.parse(currentUserString);
-        if (currentUser.role !== 'owner' && currentUser.role !== 'admin') { // Allow admin too
-           toast({
-            variant: "destructive",
-            title: "Access Denied",
-            description: "You do not have permission to view this page.",
-            duration: 5000,
-          });
-          router.push('/login');
-        } else {
-          setIsLoadingAuth(false);
-        }
-      } catch (error) {
-        toast({
-          variant: "destructive",
-          title: "Session Error",
-          description: "Could not verify your session. Please log in again.",
-          duration: 5000,
-        });
-        router.push('/login');
-      }
-    }
-  }, [router, toast]);
+  // Removed: useEffect for authentication check
 
   const handleSearchDriver = () => {
     if (!driverSearchQuery.trim()) {
@@ -152,14 +117,7 @@ export default function FleetDashboardPage() {
     });
   };
 
-  if (isLoadingAuth) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Verifying access...</p>
-      </div>
-    );
-  }
+  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">
@@ -423,6 +381,4 @@ export default function FleetDashboardPage() {
     </div>
   );
 }
-
-
     
