@@ -1,3 +1,4 @@
+
 // src/app/fleet-dashboard/page.tsx
 "use client"; 
 
@@ -29,13 +30,13 @@ import {
   ShieldCheck,
   BarChart3,
   Warehouse,
-  Map,
+  Map, // Added Map icon
   Search as SearchIcon,
-  // Removed: Loader2, // If only used for auth loading
+  Loader2, 
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation'; // Kept if Link uses it or other navigation
+import { useRouter } from 'next/navigation'; 
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -89,11 +90,45 @@ const chartConfig = {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  // Removed: const router = useRouter(); // Kept if Link needs it or other nav
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const router = useRouter(); 
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
 
-  // Removed: useEffect for auth check
+  useEffect(() => {
+    const currentUserString = localStorage.getItem('truckNetCurrentUser');
+    if (!currentUserString) {
+      toast({
+        variant: "destructive",
+        title: "Unauthorized Access",
+        description: "Please log in to view the owner dashboard.",
+        duration: 5000,
+      });
+      router.push('/login');
+    } else {
+      try {
+        const currentUser = JSON.parse(currentUserString);
+        if (currentUser.role !== 'owner' && currentUser.role !== 'admin') { // Allow admin too
+           toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "You do not have permission to view this page.",
+            duration: 5000,
+          });
+          router.push('/login');
+        } else {
+          setIsLoadingAuth(false);
+        }
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Session Error",
+          description: "Could not verify your session. Please log in again.",
+          duration: 5000,
+        });
+        router.push('/login');
+      }
+    }
+  }, [router, toast]);
 
   const handleSearchDriver = () => {
     if (!driverSearchQuery.trim()) {
@@ -117,7 +152,14 @@ export default function FleetDashboardPage() {
     });
   };
 
-  // Removed: if (isLoadingAuth) block
+  if (isLoadingAuth) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verifying access...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -381,3 +423,6 @@ export default function FleetDashboardPage() {
     </div>
   );
 }
+
+
+    
