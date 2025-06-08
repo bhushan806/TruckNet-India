@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 import {
   SidebarHeader,
   SidebarContent,
-  SidebarFooter,
+  // Removed: SidebarFooter, // No longer needed if logout is removed
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -22,11 +22,14 @@ import {
   Users,
   Settings,
   HomeIcon,
-  LogOut,
+  // Removed: LogOut, // No longer used here
   Truck, 
   ShoppingCart, 
+  Search, // Added Search icon, consistent with ecommerce-portal title
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRouter } from 'next/navigation'; // Added for potential future use, or if other items need it
+import { useToast } from "@/hooks/use-toast"; // Added for potential future use
 
 const navItems = [
   { href: "/homepage", label: "Home", icon: HomeIcon },
@@ -34,18 +37,19 @@ const navItems = [
   { href: "/fleet-dashboard", label: "Owner", icon: LayoutDashboard },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
   { href: "/customer-portal", label: "Customer Portal", icon: Users },
-  { href: "/ecommerce-portal", label: "Find Your Vehicle", icon: ShoppingCart }, // Updated Label
+  { href: "/ecommerce-portal", label: "Find Your Vehicle", icon: Search }, // Changed icon to Search
   { href: "/admin", label: "Admin Panel", icon: Settings },
 ];
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const router = useRouter(); // Initialize router, might be used for other actions
+  const { toast } = useToast(); // Initialize toast, might be used for other actions
 
-  // Placeholder for actual auth logic
-  const handleLogout = () => {
-    console.log("Logout clicked");
-    // router.push('/login'); // Example redirect
-  };
+  // Placeholder for actual auth logic or other actions if needed
+  // const handleSomeAction = () => {
+  //   console.log("Some action clicked");
+  // };
 
   return (
     <>
@@ -92,30 +96,8 @@ export function SidebarNav() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarSeparator />
-      <SidebarFooter className="p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              variant="default"
-              size="default"
-              tooltip={{
-                children: "Logout",
-                className: "group-data-[collapsible=icon]:block hidden",
-              }}
-              className={cn(
-                "justify-start w-full hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              )}
-              onClick={handleLogout}
-            >
-              <LogOut className="h-5 w-5" />
-              <span className="group-data-[collapsible=icon]:hidden">
-                Logout
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
+      {/* Removed SidebarSeparator and SidebarFooter containing the logout button */}
     </>
   );
 }
+
