@@ -29,13 +29,12 @@ import {
   ShieldCheck,
   BarChart3,
   Warehouse,
-  Map, 
+  Map as MapIcon, // Renamed to avoid conflict with Map component
   Search as SearchIcon,
-  // Removed: Loader2, 
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation'; 
+// Removed: import { useRouter } from 'next/navigation'; // Not strictly needed if only Link is used
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -89,11 +88,7 @@ const chartConfig = {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  // Removed: const router = useRouter(); // router import retained for general use if Link components need it or other actions
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
-
-  // Removed: useEffect for authentication check
 
   const handleSearchDriver = () => {
     if (!driverSearchQuery.trim()) {
@@ -117,7 +112,12 @@ export default function FleetDashboardPage() {
     });
   };
 
-  // Removed: if (isLoadingAuth) block
+  const activeTruckForMap = truckData.find(truck => truck.status === "On Route");
+  const mapQueryLocation = activeTruckForMap ? activeTruckForMap.location : "New Delhi, India";
+  const mapDescriptionText = activeTruckForMap
+    ? `Simulated live location of truck ${activeTruckForMap.id} at ${activeTruckForMap.location}.`
+    : "Simulated live location of an active truck (Default: New Delhi).";
+
 
   return (
     <div className="space-y-8">
@@ -355,14 +355,14 @@ export default function FleetDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Map className="h-6 w-6 text-accent"/>
-                Fleet Overview Map
+                <MapIcon className="h-6 w-6 text-accent"/>
+                Live Truck Tracking (Simulated)
               </CardTitle>
-              <CardDescription>General operational area of your fleet (simulated).</CardDescription>
+              <CardDescription>Real-time map view of an active truck's location.</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <iframe
-                src="https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed"
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQueryLocation)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
                 width="100%"
                 height="450"
                 style={{ border:0 }}
@@ -370,10 +370,10 @@ export default function FleetDashboardPage() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="rounded-b-md"
-                title="Fleet Overview Map"
-                data-ai-hint="country map"
+                title="Live Truck Tracking Map"
+                data-ai-hint="street map" 
               ></iframe>
-              <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Map showing general fleet operational area (simulated: India).</p>
+              <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">{mapDescriptionText}</p>
             </CardContent>
           </Card>
         </div>
