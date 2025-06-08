@@ -2,37 +2,18 @@
 "use client"; 
 
 import React, { useState, useEffect } from 'react';
-// Removed: import { useRouter } from 'next/navigation';
 import { OptimizeRouteForm } from '@/app/optimize-route-components/OptimizeRouteForm';
 import { RouteSuggestionDisplay } from '@/app/optimize-route-components/RouteSuggestionDisplay';
 import type { OptimizeRouteOutput } from '@/ai/flows/optimize-route';
-
-// Removed: import { GenerateTripSummaryForm } from '@/app/trip-summary-components/GenerateTripSummaryForm';
-// Removed: import { TripSummaryDisplay } from '@/app/trip-summary-components/TripSummaryDisplay';
-// Removed: import type { GenerateTripSummaryOutput } from '@/ai/flows/generate-trip-summary-flow';
-// Removed: import { Separator } from '@/components/ui/separator';
 import { Loader2 } from 'lucide-react'; // Still used for form loading
 
 export default function AIPoweredAssistantPage() {
-  // Removed: const router = useRouter();
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
-
-  // Removed: const [tripSummary, setTripSummary] = useState<GenerateTripSummaryOutput | null>(null);
-  // Removed: const [isLoadingSummary, setIsLoadingSummary] = useState(false);
-
-  // Removed: useEffect for auth check
 
   const handleRouteOptimized = (data: OptimizeRouteOutput) => {
     setOptimizedRoute(data);
   };
-
-  // Removed: const handleSummaryGenerated = (data: GenerateTripSummaryOutput) => {
-  // Removed:   setTripSummary(data);
-  // Removed: };
-
-  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="container mx-auto py-8 px-4 flex flex-col items-center space-y-10">
@@ -63,12 +44,6 @@ export default function AIPoweredAssistantPage() {
       {!isLoadingRoute && optimizedRoute && (
         <RouteSuggestionDisplay suggestion={optimizedRoute} />
       )}
-
-      {/* Removed: Separator and Trip Summary Section */}
-      {/* Removed: GenerateTripSummaryForm */}
-      {/* Removed: isLoadingSummary loader */}
-      {/* Removed: TripSummaryDisplay */}
-
     </div>
   );
 }

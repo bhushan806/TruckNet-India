@@ -2,19 +2,14 @@
 // src/app/homepage/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react"; // useEffect might be used for other features
-// Removed: import { useRouter } from 'next/navigation';
+import React, { useEffect } from "react"; // useEffect might be used for other features
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck /* Removed: Loader2 */ } from "lucide-react";
+import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function HomePage() {
-  // Removed: const router = useRouter();
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-
-  // Removed: useEffect for auth check
   
   const features = [
     {
@@ -47,8 +42,6 @@ export default function HomePage() {
     },
   ];
 
-  // Removed: if (isLoadingAuth) block
-
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Hero Section */}
@@ -79,6 +72,7 @@ export default function HomePage() {
               objectFit="cover"
               data-ai-hint="trucks logistics"
               className="transform group-hover:scale-105 transition-transform duration-500 ease-in-out"
+              priority 
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
              <div className="absolute bottom-6 left-6 p-4 bg-black/50 backdrop-blur-sm rounded-lg text-white transition-all duration-300 ease-in-out group-hover:bg-black/60 group-hover:backdrop-blur-md group-hover:p-5 group-hover:border-2 group-hover:border-primary">

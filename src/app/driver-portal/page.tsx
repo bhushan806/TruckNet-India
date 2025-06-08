@@ -3,7 +3,6 @@
 'use client'; 
 
 import React, { useState, useEffect } from "react"; // useEffect might be used by chart
-// Removed: import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +18,6 @@ import {
   Truck, 
   ClipboardList, 
   Power,
-  // Removed: Loader2, // If only used for auth loading
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
 
@@ -72,10 +70,6 @@ const performanceChartConfig = {
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
-  // Removed: const router = useRouter();
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-
-  // Removed: useEffect for auth check
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
@@ -83,8 +77,6 @@ export default function DriverPortalPage() {
       description: "This feature is coming soon!",
     });
   };
-
-  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">

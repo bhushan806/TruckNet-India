@@ -1,11 +1,10 @@
 // src/app/admin/page.tsx
 'use client'; 
 
-import React, { useState, useEffect } from "react"; // useEffect might be used by chart
-// Removed: import { useRouter } from 'next/navigation'; 
+import React, { useEffect } from "react"; // useEffect might be used by chart
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserCog, Settings2, BarChart3, FileSpreadsheet /* Removed: Loader2 */ } from "lucide-react";
+import { UserCog, Settings2, BarChart3, FileSpreadsheet } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
@@ -44,10 +43,6 @@ const systemOverviewChartConfig = {
 
 export default function AdminPanelPage() {
   const { toast } = useToast();
-  // Removed: const router = useRouter();
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-
-  // Removed: useEffect for auth check
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
@@ -55,8 +50,6 @@ export default function AdminPanelPage() {
       description: "This feature is coming soon!",
     });
   };
-
-  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">

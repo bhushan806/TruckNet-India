@@ -2,7 +2,6 @@
 'use client';
 
 import React, { useState, useEffect } from "react"; // useEffect might be used for other features
-// Removed: import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -16,7 +15,6 @@ import {
   Fingerprint, 
   Star, 
   UserSquare2,
-  // Removed: Loader2, // If only used for auth loading
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -33,11 +31,7 @@ const customerData = {
 
 export default function CustomerPortalPage() {
   const { toast } = useToast();
-  // Removed: const router = useRouter();
-  // Removed: const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
-
-  // Removed: useEffect for auth check
 
   const handleSearchShipment = () => {
     if (!shipmentSearchQuery.trim()) {
@@ -60,8 +54,6 @@ export default function CustomerPortalPage() {
       description: "This feature is coming soon!",
     });
   };
-
-  // Removed: if (isLoadingAuth) block
 
   return (
     <div className="space-y-8">
