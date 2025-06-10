@@ -29,12 +29,11 @@ import {
   ShieldCheck,
   BarChart3,
   Warehouse,
-  Map as MapIcon, // Renamed to avoid conflict with Map component
+  Map as MapIcon, 
   Search as SearchIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-// Removed: import { useRouter } from 'next/navigation'; // Not strictly needed if only Link is used
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -232,7 +231,9 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Generate and download detailed financial statements.</p>
-              <Button variant="outline" onClick={() => handlePlaceholderClick("View Reports")}>View Reports</Button>
+              <Link href="/fleet-dashboard/financial-reports" passHref>
+                <Button variant="outline" className="w-full sm:w-auto">View Reports</Button>
+              </Link>
             </CardContent>
           </Card>
 
