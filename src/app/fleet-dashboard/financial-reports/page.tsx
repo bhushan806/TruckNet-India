@@ -6,7 +6,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, DollarSign, TrendingUp, TrendingDown, ListFilter, BarChart3 as BarChartIcon, PieChart as PieChartIcon, Info } from "lucide-react";
+import { ArrowLeft, DollarSign, TrendingUp, TrendingDown, ListFilter, BarChart3 as BarChartIcon, PieChart as PieChartIcon } from "lucide-react";
 import Link from "next/link";
 import {
   BarChart,
@@ -77,7 +77,7 @@ const recentTransactionsData = [
   { id: "TXN002", date: "2024-06-27", description: "Payment from Alpha Logistics", type: "Revenue", amount: "₹45,000", status: "Completed" },
   { id: "TXN003", date: "2024-06-26", description: "Driver Salary - Ramesh K.", type: "Expense", amount: "₹22,000", status: "Paid" },
   { id: "TXN004", date: "2024-06-25", description: "Vehicle Maintenance - TN-001", type: "Expense", amount: "₹5,200", status: "Completed" },
-  { id: "TXN005", date: "2024-06-24", description: "Toll Charges - NH48", type: "Expense", amount: "₹1,250", status: "Paid" },
+  { id: "TXN005", date: "2024-06-25", description: "Toll Charges - NH48", type: "Expense", amount: "₹1,250", status: "Paid" },
   { id: "TXN006", date: "2024-06-23", description: "Payment from Beta Corp", type: "Revenue", amount: "₹30,000", status: "Pending" },
 ];
 
@@ -95,7 +95,7 @@ export default function FinancialReportsPage() {
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4">Financial Reports</h1>
           <p className="text-muted-foreground">
-            Detailed overview of your fleet's financial performance. (Sample Data)
+            Detailed overview of your fleet's financial performance.
           </p>
         </div>
         <Button variant="outline">
@@ -179,12 +179,6 @@ export default function FinancialReportsPage() {
               <p className="text-xl font-semibold text-foreground">{value}</p>
             </div>
           ))}
-        </CardContent>
-         <CardContent className="pt-2">
-            <div className="flex items-center p-3 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-sm">
-                <Info className="h-5 w-5 mr-2 shrink-0"/>
-                <p>These metrics are based on sample data for demonstration purposes. Actual financial performance may vary.</p>
-            </div>
         </CardContent>
       </Card>
 
