@@ -1,7 +1,7 @@
 // src/app/customer-portal/page.tsx
 'use client';
 
-import React, { useState, useEffect } from "react"; // useEffect might be used for other features
+import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -17,6 +17,7 @@ import {
   UserSquare2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link"; // Added Link
 
 const customerData = {
   industryName: "Precision Auto Parts Ltd.",
@@ -44,7 +45,7 @@ export default function CustomerPortalPage() {
     }
     toast({
       title: "Shipment Search",
-      description: `Searching for: "${shipmentSearchQuery}"`,
+      description: `Searching for: "${shipmentSearchQuery}" - Actual search API not implemented in prototype.`,
     });
   };
 
@@ -95,6 +96,7 @@ export default function CustomerPortalPage() {
                   <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
                 ))}
                 {customerData.rating % 1 !== 0 && (
+                  // Half star simulation
                   <Star key="half" className="h-5 w-5 text-yellow-400" style={{ clipPath: 'inset(0 50% 0 0)' }} />
                 )}
                 {[...Array(5 - Math.ceil(customerData.rating))].map((_, i) => (
@@ -145,7 +147,9 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">INV-2024-07-001</p>
             <p className="text-sm text-muted-foreground">Due: 30 July 2024</p>
-            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("View All Invoices")}>View All Invoices</Button>
+            <Link href="/customer-portal/invoices" passHref>
+              <Button variant="outline" size="sm" className="mt-2 w-full">View All Invoices</Button>
+            </Link>
           </CardContent>
         </Card>
 
@@ -160,7 +164,9 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">52 Completed Orders</p>
              <p className="text-sm text-muted-foreground">Last order: #ORD-2024-06-150</p>
-            <Button variant="outline" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("View History")}>View History</Button>
+            <Link href="/customer-portal/order-history" passHref>
+              <Button variant="outline" size="sm" className="mt-2 w-full">View History</Button>
+            </Link>
           </CardContent>
         </Card>
 
@@ -175,7 +181,9 @@ export default function CustomerPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">Available 24/7</p>
             <p className="text-sm text-muted-foreground">Get instant quotes for standard routes.</p>
-            <Button variant="default" size="sm" className="mt-2" onClick={() => handlePlaceholderClick("Book Now")}>Book Now</Button>
+            <Link href="/customer-portal/book-shipment" passHref>
+              <Button variant="default" size="sm" className="mt-2 w-full">Book Now</Button>
+            </Link>
           </CardContent>
         </Card>
         
