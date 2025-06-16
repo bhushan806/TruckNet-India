@@ -105,13 +105,6 @@ export default function FleetDashboardPage() {
     });
   };
 
-  const handlePlaceholderClick = (featureName: string) => {
-    toast({
-      title: `${featureName}`,
-      description: "This feature is coming soon!",
-    });
-  };
-
   const activeTruckForMap = truckData.find(truck => truck.status === "On Route");
   const mapQueryLocation = activeTruckForMap ? activeTruckForMap.location : "New Delhi, India";
   const mapDescriptionText = activeTruckForMap
@@ -303,13 +296,15 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-6 w-6 text-accent" />
-                Compliance & Documents
+                Compliance &amp; Documents
               </CardTitle>
               <CardDescription>Ensure all vehicles meet regulatory standards.</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Track permit renewals, insurance, and other essential documents.</p>
-              <Button variant="outline" onClick={() => handlePlaceholderClick("View Compliance")}>View Compliance</Button>
+               <Link href="/fleet-dashboard/compliance" passHref>
+                <Button variant="outline" className="w-full sm:w-auto">View Compliance</Button>
+              </Link>
             </CardContent>
           </Card>
 
