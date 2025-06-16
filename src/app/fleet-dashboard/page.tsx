@@ -31,6 +31,7 @@ import {
   Warehouse,
   Map as MapIcon, 
   Search as SearchIcon,
+  UserSearch, // Added UserSearch
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -269,6 +270,22 @@ export default function FleetDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
+                <UserSearch className="h-6 w-6 text-accent" />
+                Find New Drivers
+              </CardTitle>
+              <CardDescription>Browse and recruit new drivers for your fleet.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-2 text-sm text-muted-foreground">Discover qualified driver candidates to expand your team.</p>
+              <Link href="/fleet-dashboard/find-drivers" passHref>
+                <Button variant="outline" className="w-full sm:w-auto">Browse Candidates</Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
                 <Wrench className="h-6 w-6 text-accent" />
                 Vehicle Management
               </CardTitle>
@@ -383,3 +400,4 @@ export default function FleetDashboardPage() {
   );
 }
     
+
