@@ -2,7 +2,7 @@
 // src/app/driver-portal/page.tsx
 'use client'; 
 
-import React, { useState, useEffect } from "react"; // useEffect might be used by chart
+import React, { useState } from "react"; 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,9 @@ import {
   Power,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
+import Link from "next/link"; // Import Link
 
-import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; // Aliased BarChart
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; 
 import {
   ChartContainer,
   ChartTooltip,
@@ -71,12 +72,13 @@ const performanceChartConfig = {
 export default function DriverPortalPage() {
   const { toast } = useToast();
 
-  const handlePlaceholderClick = (featureName: string) => {
-    toast({
-      title: `${featureName}`,
-      description: "This feature is coming soon!",
-    });
-  };
+  // Placeholder function removed as buttons will now navigate
+  // const handlePlaceholderClick = (featureName: string) => {
+  //   toast({
+  //     title: `${featureName}`,
+  //     description: "This feature is coming soon!",
+  //   });
+  // };
 
   return (
     <div className="space-y-8">
@@ -142,7 +144,9 @@ export default function DriverPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">Next: {driverData.nextTrip}</p>
             <p className="text-sm text-muted-foreground">Starts: {driverData.nextTripStartTime}</p>
-            <Button variant="outline" size="sm" className="mt-3" onClick={() => handlePlaceholderClick("View All Trips")}>View All Trips</Button>
+            <Link href="/driver-portal/my-trips" passHref>
+              <Button variant="outline" size="sm" className="mt-3 w-full">View All Trips</Button>
+            </Link>
           </CardContent>
         </Card>
 
@@ -157,7 +161,9 @@ export default function DriverPortalPage() {
           <CardContent>
             <p className="text-lg font-semibold">This Month: {driverData.monthlyEarnings}</p>
             <p className="text-sm text-muted-foreground">Last Payment: {driverData.lastPayment}</p>
-            <Button variant="outline" size="sm" className="mt-3" onClick={() => handlePlaceholderClick("View Earnings Details")}>View Earnings Details</Button>
+             <Link href="/driver-portal/earnings" passHref>
+              <Button variant="outline" size="sm" className="mt-3 w-full">View Earnings Details</Button>
+            </Link>
           </CardContent>
         </Card>
 
@@ -175,6 +181,7 @@ export default function DriverPortalPage() {
               {driverData.safetyScoreTrend === "Improving" && <TrendingUp className="h-4 w-4 mr-1 text-primary" />}
               <span>{driverData.safetyScoreTrend}</span>
             </div>
+             <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast({ title: "Safety Tips", description:"Access safety tips and training modules - Coming soon!"})}>View Safety Tips</Button>
           </CardContent>
         </Card>
       </div>
