@@ -31,7 +31,7 @@ import {
   Warehouse,
   Map as MapIcon, 
   Search as SearchIcon,
-  UserSearch, // Added UserSearch
+  UserSearch,
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -293,7 +293,9 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Track maintenance schedules, service history, and vehicle documentation.</p>
-              <Button variant="outline" onClick={() => handlePlaceholderClick("Manage Vehicles")}>Manage Vehicles</Button>
+              <Link href="/fleet-dashboard/vehicles" passHref>
+                <Button variant="outline" className="w-full sm:w-auto">Manage Vehicles</Button>
+              </Link>
             </CardContent>
           </Card>
 
@@ -400,4 +402,3 @@ export default function FleetDashboardPage() {
   );
 }
     
-
