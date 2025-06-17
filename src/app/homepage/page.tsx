@@ -45,7 +45,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="py-16 md:py-24 bg-gradient-to-br from-primary/10 via-background to-background">
+      <section className="py-16 md:py-24 bg-gradient-to-br from-accent/5 via-background to-background">
         <div className="container mx-auto px-6 text-center">
           <div className="flex justify-center items-center mb-6">
             <Truck className="h-16 w-16 text-primary" />
@@ -64,7 +64,7 @@ export default function HomePage() {
               <Link href="#features">Learn More</Link>
             </Button>
           </div>
-           <div className="group relative aspect-[16/7] w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl border border-border">
+           <div className="group relative aspect-[16/7] w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl border border-border/50">
             <Image
               src="https://placehold.co/1200x525.png"
               alt="Modern fleet of trucks with digital interface overlay"
@@ -74,8 +74,8 @@ export default function HomePage() {
               className="transform group-hover:scale-105 transition-transform duration-500 ease-in-out"
               priority 
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
-             <div className="absolute bottom-6 left-6 p-4 bg-black/50 backdrop-blur-sm rounded-lg text-white transition-all duration-300 ease-in-out group-hover:bg-black/60 group-hover:backdrop-blur-md group-hover:p-5 group-hover:border-2 group-hover:border-primary">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+             <div className="absolute bottom-6 left-6 p-4 bg-black/60 backdrop-blur-md rounded-lg text-white transition-all duration-300 ease-in-out group-hover:bg-black/70 group-hover:backdrop-blur-lg group-hover:p-5 group-hover:border-2 group-hover:border-accent">
                 <h3 className="text-xl font-semibold">Modern Fleet, Smart Solutions</h3>
                 <p className="text-sm">Driving the future of logistics with cutting-edge technology.</p>
             </div>
@@ -94,9 +94,9 @@ export default function HomePage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((feature) => (
-              <Card key={feature.title} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-xl border-border hover:border-primary/50">
-                <CardHeader className="items-center text-center bg-card p-6">
-                  {feature.icon}
+              <Card key={feature.title} className="flex flex-col overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 rounded-xl border-border hover:border-primary/40 group transform hover:-translate-y-1">
+                <CardHeader className="items-center text-center bg-card p-6 rounded-t-xl">
+                  {React.cloneElement(feature.icon, { className: "h-10 w-10 text-primary mb-4 transition-transform duration-300 group-hover:scale-110" })}
                   <CardTitle className="text-xl text-primary">{feature.title}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow p-6 text-center">
@@ -106,7 +106,7 @@ export default function HomePage() {
                 </CardContent>
                 <div className="p-6 pt-0 mt-auto">
                   <Link href={feature.href} className="flex items-center justify-center w-full">
-                    <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/10 hover:text-primary">
+                    <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-300">
                         {feature.linkText} <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
@@ -136,3 +136,4 @@ export default function HomePage() {
     </div>
   );
 }
+

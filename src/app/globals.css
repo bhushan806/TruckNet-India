@@ -9,52 +9,53 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 98%; /* Near White */
-    --foreground: 0 0% 9%; /* Near Black */
+    /* Sophisticated & Calm Theme */
+    --background: 210 40% 98%; /* Very Light Cool Gray */
+    --foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
 
     --card: 0 0% 100%; /* White */
-    --card-foreground: 0 0% 9%; /* Near Black */
+    --card-foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
 
     --popover: 0 0% 100%; /* White */
-    --popover-foreground: 0 0% 9%; /* Near Black */
+    --popover-foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
 
-    --primary: 225 100% 60%; /* Electric Blue: #3366FF */
-    --primary-foreground: 0 0% 98%; /* White */
+    --primary: 220 70% 55%; /* Vibrant Medium Blue */
+    --primary-foreground: 0 0% 100%; /* White */
 
-    --secondary: 0 0% 94%; /* Light Gray */
-    --secondary-foreground: 0 0% 9%; /* Near Black */
+    --secondary: 210 30% 90%; /* Light Gray */
+    --secondary-foreground: 215 20% 40%; /* Muted Slate Blue */
 
-    --muted: 0 0% 96%; /* Very Light Gray */
-    --muted-foreground: 0 0% 45%; /* Medium Gray */
+    --muted: 210 30% 94%; /* Lighter Gray */
+    --muted-foreground: 215 15% 55%; /* Softer Gray */
 
-    --accent: 225 100% 60%;  /* Electric Blue (same as primary) */
-    --accent-foreground: 0 0% 98%; /* White (to match primary-foreground) */
+    --accent: 170 60% 45%; /* Teal */
+    --accent-foreground: 0 0% 100%; /* White */
 
-    --destructive: 0 84% 60%; /* Clear Red: #FF3B30 */
-    --destructive-foreground: 0 0% 98%; /* White */
+    --destructive: 0 75% 55%; /* Strong Red */
+    --destructive-foreground: 0 0% 100%; /* White */
 
-    --border: 0 0% 89%; /* Light Gray Border */
-    --input: 0 0% 100%; /* White Input Background */
-    --ring: 225 100% 60%; /* Primary Blue for Focus Rings */
+    --border: 210 20% 88%; /* Soft Gray Border */
+    --input: 210 30% 96%; /* Slightly Off-White Input Background */
+    --ring: 220 70% 55%; /* Primary Blue for Focus Rings */
 
-    --radius: 0.5rem;
+    --radius: 0.75rem; /* Slightly rounder corners */
 
-    /* Chart colors - adjusted for light theme visibility */
-    --chart-1: 225 100% 60%; /* Electric Blue (matches new primary) */
-    --chart-2: 225 100% 60%; /* Electric Blue (matches new accent, now same as chart-1) */
-    --chart-3: 350 90% 60%; /* Pink/Red */
-    --chart-4: 40 95% 55%;  /* Orange */
-    --chart-5: 280 70% 60%; /* Purple */
+    /* Chart colors - ensure good contrast and harmony with new theme */
+    --chart-1: 220 70% 55%; /* Primary Blue */
+    --chart-2: 170 60% 45%; /* Accent Teal */
+    --chart-3: 30 80% 60%;  /* Orange/Coral */
+    --chart-4: 260 60% 65%; /* Purple */
+    --chart-5: 350 75% 60%; /* Pink/Rose */
 
-    /* Sidebar specific colors for light theme */
-    --sidebar-background: 0 0% 95%; /* Slightly off-white, distinct from main page */
-    --sidebar-foreground: 0 0% 9%;
-    --sidebar-primary: 225 100% 60%; /* Match new primary */
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 225 100% 60%; /* Match new accent (Electric Blue) */
-    --sidebar-accent-foreground: 0 0% 98%; /* White */
-    --sidebar-border: 0 0% 85%;
-    --sidebar-ring: 225 100% 60%; /* Match new accent for sidebar ring (Electric Blue) */
+    /* Sidebar specific colors - harmonize with the main theme */
+    --sidebar-background: 210 30% 95%; /* Slightly darker than main background for distinction */
+    --sidebar-foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
+    --sidebar-primary: 220 70% 55%; /* Primary Blue */
+    --sidebar-primary-foreground: 0 0% 100%; /* White */
+    --sidebar-accent: 170 60% 45%; /* Accent Teal */
+    --sidebar-accent-foreground: 0 0% 100%; /* White */
+    --sidebar-border: 210 20% 85%; /* Slightly darker border */
+    --sidebar-ring: 220 70% 55%; /* Primary Blue for Focus Rings */
   }
 }
 
