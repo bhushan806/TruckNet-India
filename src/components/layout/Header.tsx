@@ -5,23 +5,34 @@
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { LogIn, LogOut, Truck } from "lucide-react";
+import { LogIn, LogOut, Truck, UserCircle, Loader2 } from "lucide-react"; // Added UserCircle, Loader2
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation'; // Import useRouter
+import { useRouter } from 'next/navigation';
+import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
 
 export function Header() {
   const { toast } = useToast();
-  const router = useRouter(); // Initialize router
+  const router = useRouter();
+  const { currentUser, logout, loading: authLoading } = useAuth(); // Get currentUser, logout, and loading state
 
-  const handleLogout = () => {
-    localStorage.removeItem('truckNetCurrentUser'); 
-    toast({
-      title: "Logged Out",
-      description: "You have been successfully logged out.",
-    });
-    router.push('/login'); // Redirect to login page
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/login'); 
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "Could not log you out. Please try again.",
+      });
+    }
   };
 
   return (
@@ -49,14 +60,27 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-            <LogIn className="mr-2 h-4 w-4" />
-            Login
-          </Link>
-          <Button variant="outline" size="sm" onClick={handleLogout}>
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
+          {authLoading ? (
+            <Button variant="outline" size="sm" disabled>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Loading...
+            </Button>
+          ) : currentUser ? (
+            <>
+              <span className="text-sm text-muted-foreground hidden sm:inline">
+                {currentUser.email}
+              </span>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+              </Button>
+            </>
+          ) : (
+            <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              <LogIn className="mr-2 h-4 w-4" />
+              Login
+            </Link>
+          )}
         </div>
       </div>
     </header>

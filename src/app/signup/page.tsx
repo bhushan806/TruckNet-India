@@ -6,82 +6,99 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Truck, UserPlus } from "lucide-react";
+// Select is removed as role selection is deferred
+import { Truck, UserPlus, Loader2 } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
 
-type UserRole = "owner" | "driver" | "customer";
+// UserRole type removed as it's not used in this simplified phase
 
 export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const { signup, currentUser, loading: authLoading } = useAuth(); // Get signup from useAuth
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState<UserRole | "">("");
+  const [isLoading, setIsLoading] = useState(false); // Local loading state for form submission
+  // Role state removed
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!role) {
-      toast({
-        variant: "destructive",
-        title: "Role Required",
-        description: "Please select a user type.",
-        duration: 5000,
-      });
-      return;
+  useEffect(() => {
+    if (!authLoading && currentUser) {
+      router.push('/fleet-dashboard'); // Redirect if already logged in
     }
+  }, [currentUser, authLoading, router]);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     if (password !== confirmPassword) {
       toast({
         variant: "destructive",
         title: "Passwords do not match",
         description: "Please ensure your passwords match.",
-        duration: 5000,
       });
       return;
     }
+    // Basic password strength (length) check
+    if (password.length < 6) {
+        toast({
+            variant: "destructive",
+            title: "Password Too Short",
+            description: "Password should be at least 6 characters long.",
+        });
+        return;
+    }
 
+    setIsLoading(true);
     try {
-      const usersRaw = localStorage.getItem('truckNetUsers');
-      let users: Array<{ email: string, password: string, role: UserRole }> = usersRaw ? JSON.parse(usersRaw) : [];
-      
-      if (users.find(user => user.email === email)) {
-        toast({
-          variant: "destructive",
-          title: "Account Already Exists",
-          description: "An account with this email already exists. Please log in.",
-          duration: 7000,
-        });
-      } else {
-        users.push({ email, password, role });
-        localStorage.setItem('truckNetUsers', JSON.stringify(users));
-        toast({
-          title: "Signup Successful!",
-          description: "Your account has been created. You can now log in.",
-          duration: 5000,
-        });
-        setEmail("");
-        setPassword("");
-        setConfirmPassword("");
-        setRole("");
-        // Consider redirecting to login or clearing select field if it's a controlled component
-        // For now, just clear basic fields
-        router.push('/login');
+      await signup(email, password);
+      // Upon successful Firebase signup, user is automatically logged in.
+      // We'll create the user profile in Firestore (with role) in a subsequent step.
+      toast({
+        title: "Signup Successful!",
+        description: "Your account has been created. Redirecting...",
+      });
+      router.push('/fleet-dashboard'); // Redirect to a default page after signup
+    } catch (error: any) {
+      console.error("Firebase Signup Error:", error);
+      let errorMessage = "An unknown error occurred during signup.";
+      if (error.code) {
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = "This email is already registered. Try logging in.";
+            break;
+          case 'auth/invalid-email':
+            errorMessage = "The email address is not valid.";
+            break;
+          case 'auth/weak-password':
+            errorMessage = "The password is too weak. Please choose a stronger password.";
+            break;
+          default:
+            errorMessage = "Failed to create account. Please try again.";
+        }
       }
-    } catch (e) {
-      console.error("Could not save to localStorage", e);
       toast({
         variant: "destructive",
         title: "Signup Error",
-        description: "Could not save your registration. Please try again later.",
-        duration: 7000,
+        description: errorMessage,
       });
+    } finally {
+      setIsLoading(false);
     }
   };
+  
+  if (authLoading && !currentUser) { // Show loading only if not already authenticated
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -108,10 +125,11 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
+                disabled={isLoading}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Password (min. 6 characters)</Label>
               <Input
                 id="password"
                 type="password"
@@ -120,6 +138,7 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
+                disabled={isLoading}
               />
             </div>
             <div className="space-y-2">
@@ -132,25 +151,15 @@ export default function SignupPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
+                disabled={isLoading}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="role">User Type</Label>
-              <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
-                <SelectTrigger id="role" className="w-full bg-input border-border focus:ring-primary">
-                  <SelectValue placeholder="Select your role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="owner">Owner (Fleet Manager)</SelectItem>
-                  <SelectItem value="driver">Driver</SelectItem>
-                  <SelectItem value="customer">Customer (Company)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Role selection temporarily removed - will be added back with Firestore user profiles */}
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out">
-              <UserPlus className="mr-2 h-5 w-5" /> Sign Up
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isLoading || authLoading}>
+              {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
+              {isLoading ? 'Creating Account...' : 'Sign Up'}
             </Button>
             <p className="text-xs text-center text-muted-foreground">
               By signing up, you agree to our <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.

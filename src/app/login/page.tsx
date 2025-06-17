@@ -6,55 +6,37 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LogIn, Truck } from "lucide-react";
+// Removed Select as role is not used for login directly with Firebase email/pass
+import { LogIn, Truck, Loader2 } from "lucide-react";
 import Link from "next/link";
-import React, { useState, useEffect } from "react"; // Added useEffect
+import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast"; 
 import { useRouter } from 'next/navigation';
+import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
 
-type UserRole = "owner" | "driver" | "customer";
+// Removed UserRole type
 
 export default function LoginPage() {
   const { toast } = useToast(); 
   const router = useRouter();
+  const { login, currentUser, loading: authLoading } = useAuth(); // Get login function and auth state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole | "">("");
+  const [isLoading, setIsLoading] = useState(false); // Local loading state for form submission
 
   useEffect(() => {
-    const currentUserString = localStorage.getItem('truckNetCurrentUser');
-    if (currentUserString) {
-      try {
-        const currentUser = JSON.parse(currentUserString);
-        if (currentUser && currentUser.role) {
-          toast({
-            title: "Already Logged In",
-            description: "Redirecting to your portal...",
-            duration: 2500,
-          });
-          switch (currentUser.role) {
-            case "owner":
-              router.push('/fleet-dashboard');
-              break;
-            case "driver":
-              router.push('/driver-portal');
-              break;
-            case "customer":
-              router.push('/customer-portal');
-              break;
-            default:
-              router.push('/homepage'); // Fallback if role is unexpected
-          }
-        }
-      } catch (error) {
-        console.error("Error processing current user from localStorage on login page:", error);
-        // If there's an error (e.g., corrupted localStorage), let the user try to log in normally.
-      }
+    if (!authLoading && currentUser) {
+      toast({
+        title: "Already Logged In",
+        description: "Redirecting to your portal...",
+        duration: 2500,
+      });
+      // Basic redirect, role-based redirect will be handled in portals or AppShell later
+      router.push('/fleet-dashboard'); // Default redirect for now
     }
-  }, [router, toast]); // Added router and toast to dependency array
+  }, [currentUser, authLoading, router, toast]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
     if (!email) {
@@ -62,7 +44,6 @@ export default function LoginPage() {
         variant: "destructive",
         title: "Email is required",
         description: "Please enter your email address.",
-        duration: 5000,
       });
       return;
     }
@@ -71,80 +52,57 @@ export default function LoginPage() {
           variant: "destructive",
           title: "Password is required",
           description: "Please enter your password.",
-          duration: 5000,
         });
         return;
       }
-    if (!role) {
-      toast({
-        variant: "destructive",
-        title: "Role Required",
-        description: "Please select your user type.",
-        duration: 5000,
-      });
-      return;
-    }
 
+    setIsLoading(true);
     try {
-      const usersRaw = localStorage.getItem('truckNetUsers');
-      const users: Array<{ email: string, password: string, role: UserRole }> = usersRaw ? JSON.parse(usersRaw) : [];
-
-      const foundUser = users.find(user => user.email === email && user.password === password && user.role === role);
-
-      if (foundUser) {
-        localStorage.setItem('truckNetCurrentUser', JSON.stringify({ email: foundUser.email, role: foundUser.role }));
-        toast({
-          title: "Login Successful!",
-          description: "Welcome back! Redirecting to your portal...", 
-          duration: 2000, // Shortened duration as redirect happens fast
-        });
-        
-        setEmail("");
-        setPassword("");
-        setRole("");
-        event.currentTarget.reset();
-
-        switch (foundUser.role) {
-          case "owner":
-            router.push('/fleet-dashboard');
+      await login(email, password);
+      toast({
+        title: "Login Successful!",
+        description: "Welcome back! Redirecting...", 
+      });
+      // Redirect will be handled by useEffect or specific portal logic after role integration
+      // For now, let's push to a default page, or rely on AppShell for role-based routing
+      // The useEffect above will also catch this state change.
+      router.push('/fleet-dashboard'); // Or another appropriate default
+    } catch (error: any) {
+      console.error("Firebase Login Error:", error);
+      let errorMessage = "An unknown error occurred during login.";
+      if (error.code) {
+        switch (error.code) {
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+            errorMessage = "Invalid email or password. Please try again.";
             break;
-          case "driver":
-            router.push('/driver-portal');
-            break;
-          case "customer":
-            router.push('/customer-portal');
+          case 'auth/invalid-email':
+            errorMessage = "The email address is not valid.";
             break;
           default:
-            router.push('/homepage'); // Fallback
-        }
-      } else {
-        const emailExists = users.find(user => user.email === email);
-        if (emailExists) {
-            toast({
-                variant: "destructive",
-                title: "Login Failed",
-                description: "Incorrect password or role for this email. Please check your credentials and selected user type.",
-                duration: 7000,
-              });
-        } else {
-            toast({
-                variant: "destructive",
-                title: "Account Not Found",
-                description: "No account found with this email. Please sign up if you're a new user.",
-                duration: 7000, 
-              });
+            errorMessage = "Failed to login. Please check your credentials.";
         }
       }
-    } catch (e) {
-      console.error("Could not access localStorage or parse users", e);
-       toast({
+      toast({
         variant: "destructive",
-        title: "Login Error",
-        description: "Could not verify your account status. Please try again later.",
-        duration: 7000,
+        title: "Login Failed",
+        description: errorMessage,
       });
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Loading...</p>
+      </div>
+    );
+  }
+
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -156,7 +114,7 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-3xl font-bold">Login</CardTitle>
           <CardDescription>
-            Access your dashboard. Select your user type.
+            Access your dashboard.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -172,6 +130,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
+                disabled={isLoading}
               />
             </div>
             <div className="space-y-2">
@@ -184,24 +143,13 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
+                disabled={isLoading}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="role">User Type</Label>
-              <Select value={role} onValueChange={(value) => setRole(value as UserRole)}>
-                <SelectTrigger id="role" className="w-full bg-input border-border focus:ring-primary">
-                  <SelectValue placeholder="Select your role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="owner">Owner (Fleet Manager)</SelectItem>
-                  <SelectItem value="driver">Driver</SelectItem>
-                  <SelectItem value="customer">Customer (Company)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Role selection removed for this phase as Firebase Auth doesn't store roles directly */}
              <div className="flex items-center justify-between text-sm">
               <Link
-                href="/forgot-password" 
+                href="/forgot-password" // This page doesn't exist yet but link can remain
                 className="text-muted-foreground hover:text-primary hover:underline"
               >
                 Forgot password?
@@ -209,8 +157,9 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out">
-              <LogIn className="mr-2 h-5 w-5" /> Login
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isLoading || authLoading}>
+              {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
+              {isLoading ? 'Logging in...' : 'Login'}
             </Button>
             <p className="text-xs text-center text-muted-foreground">
               By logging in, you agree to our <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
