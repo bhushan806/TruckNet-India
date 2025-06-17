@@ -6,39 +6,47 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-// Removed Select as role is not used for login directly with Firebase email/pass
-import { LogIn, Truck, Loader2 } from "lucide-react";
+import { LogIn, Truck, Loader2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast"; 
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
+import { useAuth } from "@/contexts/AuthContext"; 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-// Removed UserRole type
 
 export default function LoginPage() {
   const { toast } = useToast(); 
   const router = useRouter();
-  const { login, currentUser, loading: authLoading } = useAuth(); // Get login function and auth state
+  const { login, currentUser, loading: authLoading, isFirebaseError } = useAuth(); 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false); // Local loading state for form submission
+  const [isLoading, setIsLoading] = useState(false); 
 
   useEffect(() => {
-    if (!authLoading && currentUser) {
+    if (!authLoading && currentUser && !isFirebaseError) { // Only redirect if no error and logged in
       toast({
         title: "Already Logged In",
         description: "Redirecting to your portal...",
         duration: 2500,
       });
-      // Basic redirect, role-based redirect will be handled in portals or AppShell later
-      router.push('/fleet-dashboard'); // Default redirect for now
+      router.push('/fleet-dashboard'); 
     }
-  }, [currentUser, authLoading, router, toast]);
+  }, [currentUser, authLoading, router, toast, isFirebaseError]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
+    if (isFirebaseError) {
+      toast({
+        variant: "destructive",
+        title: "System Error",
+        description: "Cannot log in due to a Firebase configuration issue. Please contact support or check console.",
+        duration: 7000,
+      });
+      return;
+    }
+
     if (!email) {
       toast({
         variant: "destructive",
@@ -63,10 +71,7 @@ export default function LoginPage() {
         title: "Login Successful!",
         description: "Welcome back! Redirecting...", 
       });
-      // Redirect will be handled by useEffect or specific portal logic after role integration
-      // For now, let's push to a default page, or rely on AppShell for role-based routing
-      // The useEffect above will also catch this state change.
-      router.push('/fleet-dashboard'); // Or another appropriate default
+      router.push('/fleet-dashboard'); 
     } catch (error: any) {
       console.error("Firebase Login Error:", error);
       let errorMessage = "An unknown error occurred during login.";
@@ -81,8 +86,10 @@ export default function LoginPage() {
             errorMessage = "The email address is not valid.";
             break;
           default:
-            errorMessage = "Failed to login. Please check your credentials.";
+            errorMessage = "Failed to login. Please check your credentials or contact support if the issue persists.";
         }
+      } else if (error.message.includes("Firebase is not configured")) {
+        errorMessage = error.message; // Use the specific message from AuthContext
       }
       toast({
         variant: "destructive",
@@ -94,7 +101,7 @@ export default function LoginPage() {
     }
   };
 
-  if (authLoading) {
+  if (authLoading && !isFirebaseError) { // Show loading only if not a Firebase error state
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -117,6 +124,19 @@ export default function LoginPage() {
             Access your dashboard.
           </CardDescription>
         </CardHeader>
+        
+        {isFirebaseError && (
+          <div className="px-6 pb-4">
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Firebase Configuration Error!</AlertTitle>
+              <AlertDescription>
+                The application cannot connect to Firebase. Authentication is disabled. Please check the browser console for detailed instructions on how to fix your <code>.env.local</code> file and restart the server.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-6">
             <div className="space-y-2">
@@ -130,7 +150,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isLoading}
+                disabled={isLoading || isFirebaseError}
               />
             </div>
             <div className="space-y-2">
@@ -143,21 +163,25 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isLoading}
+                disabled={isLoading || isFirebaseError}
               />
             </div>
-            {/* Role selection removed for this phase as Firebase Auth doesn't store roles directly */}
              <div className="flex items-center justify-between text-sm">
               <Link
-                href="/forgot-password" // This page doesn't exist yet but link can remain
-                className="text-muted-foreground hover:text-primary hover:underline"
+                href="/forgot-password" 
+                className={cn(
+                  "text-muted-foreground hover:text-primary hover:underline",
+                  isFirebaseError && "pointer-events-none opacity-50"
+                )}
+                aria-disabled={isFirebaseError}
+                tabIndex={isFirebaseError ? -1 : undefined}
               >
                 Forgot password?
               </Link>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isLoading || authLoading}>
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isLoading || authLoading || isFirebaseError}>
               {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
               {isLoading ? 'Logging in...' : 'Login'}
             </Button>
@@ -169,7 +193,15 @@ export default function LoginPage() {
       </Card>
        <p className="mt-8 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="font-semibold text-primary hover:underline">
+        <Link 
+          href="/signup" 
+          className={cn(
+            "font-semibold text-primary hover:underline",
+            isFirebaseError && "pointer-events-none opacity-50"
+          )}
+          aria-disabled={isFirebaseError}
+          tabIndex={isFirebaseError ? -1 : undefined}
+        >
           Sign up
         </Link>
       </p>

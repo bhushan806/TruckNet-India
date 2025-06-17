@@ -4,7 +4,6 @@
 
 import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { 
-  Auth, 
   User, 
   onAuthStateChanged, 
   createUserWithEmailAndPassword, 
@@ -12,7 +11,8 @@ import {
   signOut as firebaseSignOut,
   type UserCredential
 } from 'firebase/auth';
-import { auth as firebaseAuth } from '@/lib/firebase'; // Assuming auth is exported from firebase.ts
+import { app as firebaseApp, auth as firebaseAuth, firebaseServiceError } from '@/lib/firebase'; // Import new error state
+import { useToast } from "@/hooks/use-toast"; 
 
 interface AuthContextType {
   currentUser: User | null;
@@ -20,6 +20,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<UserCredential>;
   signup: (email: string, password: string) => Promise<UserCredential>;
   logout: () => Promise<void>;
+  isFirebaseError: boolean; // Expose error state
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -39,25 +40,64 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast(); 
+  const [isFirebaseError, setIsFirebaseError] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
-      setCurrentUser(user);
+    if (firebaseServiceError) {
+      setIsFirebaseError(true);
+      toast({
+        variant: "destructive",
+        title: "Firebase Configuration Error",
+        description: firebaseServiceError + " Authentication features are disabled. Please check your browser console for detailed instructions. You MUST fix the '.env.local' file in your PROJECT ROOT and RESTART the server.",
+        duration: Infinity, 
+      });
       setLoading(false);
-    });
-    return unsubscribe; // Cleanup subscription on unmount
-  }, []);
+      return; 
+    }
 
-  const login = (email: string, password: string) => {
+    setIsFirebaseError(false);
+    if (firebaseAuth) { 
+      const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
+        setCurrentUser(user);
+        setLoading(false);
+      });
+      return unsubscribe;
+    } else {
+      // This case implies firebaseAuth itself is null from firebase.ts, which means a config error happened.
+      // The firebaseServiceError check above should catch most of these.
+      console.warn("[AuthContext] Firebase Auth service is not available. Authentication will be disabled.");
+      setLoading(false); 
+      return;
+    }
+  }, [toast]);
+
+  const login = async (email: string, password: string): Promise<UserCredential> => {
+    if (!firebaseAuth || firebaseServiceError) {
+      const message = firebaseServiceError || "Firebase is not configured. Cannot log in.";
+      toast({ variant: "destructive", title: "Login Error", description: message });
+      throw new Error(message);
+    }
     return signInWithEmailAndPassword(firebaseAuth, email, password);
   };
 
-  const signup = (email: string, password: string) => {
+  const signup = async (email: string, password: string): Promise<UserCredential> => {
+    if (!firebaseAuth || firebaseServiceError) {
+      const message = firebaseServiceError || "Firebase is not configured. Cannot sign up.";
+      toast({ variant: "destructive", title: "Signup Error", description: message });
+      throw new Error(message);
+    }
     return createUserWithEmailAndPassword(firebaseAuth, email, password);
-    // In a later phase, we'll add user profile creation in Firestore here, including roles.
   };
 
-  const logout = () => {
+  const logout = async (): Promise<void> => {
+    if (!firebaseAuth || firebaseServiceError) {
+      if (firebaseServiceError) { // Only show toast if there was an actual config error
+        toast({ variant: "destructive", title: "Logout Unavailable", description: "Firebase is not configured correctly." });
+      }
+      // If no actual error but auth is somehow still null, logout is a no-op
+      return Promise.resolve(); 
+    }
     return firebaseSignOut(firebaseAuth);
   };
 
@@ -67,7 +107,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     login,
     signup,
     logout,
+    isFirebaseError,
   };
 
-  return <AuthContext.Provider value={value}>{!loading && children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

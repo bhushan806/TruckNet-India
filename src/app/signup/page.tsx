@@ -6,34 +6,43 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-// Select is removed as role selection is deferred
-import { Truck, UserPlus, Loader2 } from "lucide-react";
+import { Truck, UserPlus, Loader2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
+import { useAuth } from "@/contexts/AuthContext"; 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
-// UserRole type removed as it's not used in this simplified phase
 
 export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { signup, currentUser, loading: authLoading } = useAuth(); // Get signup from useAuth
+  const { signup, currentUser, loading: authLoading, isFirebaseError } = useAuth(); 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false); // Local loading state for form submission
-  // Role state removed
+  const [isLoading, setIsLoading] = useState(false); 
 
   useEffect(() => {
-    if (!authLoading && currentUser) {
-      router.push('/fleet-dashboard'); // Redirect if already logged in
+    if (!authLoading && currentUser && !isFirebaseError) {
+      router.push('/fleet-dashboard'); 
     }
-  }, [currentUser, authLoading, router]);
+  }, [currentUser, authLoading, router, isFirebaseError]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isFirebaseError) {
+      toast({
+        variant: "destructive",
+        title: "System Error",
+        description: "Cannot sign up due to a Firebase configuration issue. Please contact support or check console.",
+        duration: 7000,
+      });
+      return;
+    }
 
     if (password !== confirmPassword) {
       toast({
@@ -43,7 +52,6 @@ export default function SignupPage() {
       });
       return;
     }
-    // Basic password strength (length) check
     if (password.length < 6) {
         toast({
             variant: "destructive",
@@ -56,13 +64,11 @@ export default function SignupPage() {
     setIsLoading(true);
     try {
       await signup(email, password);
-      // Upon successful Firebase signup, user is automatically logged in.
-      // We'll create the user profile in Firestore (with role) in a subsequent step.
       toast({
         title: "Signup Successful!",
         description: "Your account has been created. Redirecting...",
       });
-      router.push('/fleet-dashboard'); // Redirect to a default page after signup
+      router.push('/fleet-dashboard'); 
     } catch (error: any) {
       console.error("Firebase Signup Error:", error);
       let errorMessage = "An unknown error occurred during signup.";
@@ -78,8 +84,10 @@ export default function SignupPage() {
             errorMessage = "The password is too weak. Please choose a stronger password.";
             break;
           default:
-            errorMessage = "Failed to create account. Please try again.";
+            errorMessage = "Failed to create account. Please try again or contact support.";
         }
+      } else if (error.message.includes("Firebase is not configured")) {
+        errorMessage = error.message; // Use the specific message from AuthContext
       }
       toast({
         variant: "destructive",
@@ -91,7 +99,7 @@ export default function SignupPage() {
     }
   };
   
-  if (authLoading && !currentUser) { // Show loading only if not already authenticated
+  if (authLoading && !isFirebaseError) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -113,6 +121,19 @@ export default function SignupPage() {
             Join TruckNet India to manage your transportation needs.
           </CardDescription>
         </CardHeader>
+
+        {isFirebaseError && (
+          <div className="px-6 pb-4">
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Firebase Configuration Error!</AlertTitle>
+              <AlertDescription>
+                The application cannot connect to Firebase. Account creation is disabled. Please check the browser console for detailed instructions on how to fix your <code>.env.local</code> file and restart the server.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-6">
             <div className="space-y-2">
@@ -125,7 +146,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isLoading}
+                disabled={isLoading || isFirebaseError}
               />
             </div>
             <div className="space-y-2">
@@ -138,7 +159,7 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isLoading}
+                disabled={isLoading || isFirebaseError}
               />
             </div>
             <div className="space-y-2">
@@ -151,13 +172,12 @@ export default function SignupPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isLoading}
+                disabled={isLoading || isFirebaseError}
               />
             </div>
-            {/* Role selection temporarily removed - will be added back with Firestore user profiles */}
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isLoading || authLoading}>
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isLoading || authLoading || isFirebaseError}>
               {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
               {isLoading ? 'Creating Account...' : 'Sign Up'}
             </Button>
@@ -169,7 +189,15 @@ export default function SignupPage() {
       </Card>
       <p className="mt-8 text-center text-sm text-muted-foreground">
         Already have an account?{' '}
-        <Link href="/login" className="font-semibold text-primary hover:underline">
+        <Link 
+            href="/login" 
+            className={cn(
+                "font-semibold text-primary hover:underline",
+                isFirebaseError && "pointer-events-none opacity-50"
+            )}
+            aria-disabled={isFirebaseError}
+            tabIndex={isFirebaseError ? -1 : undefined}
+        >
           Log in
         </Link>
       </p>
