@@ -1,43 +1,118 @@
-
 // src/app/fleet-dashboard/vehicles/page.tsx
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, PlusCircle, Eye, Edit3, Truck } from "lucide-react";
+import { ArrowLeft, PlusCircle, Eye, Edit3, Truck as TruckIcon, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useForm, SubmitHandler, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
-const sampleVehicles = [
-  { id: "TN-001", model: "BharatBenz 5528TT", type: "18-Wheeler", status: "Active", driver: "Ramesh Kumar", lastService: "2024-05-15" },
-  { id: "TN-002", model: "Tata Signa 4825.TK", type: "Tipper", status: "Active", driver: "Suresh Singh", lastService: "2024-06-01" },
-  { id: "TN-003", model: "Ashok Leyland Ecomet", type: "16-Ton Rigid", status: "Maintenance", driver: "N/A", lastService: "2024-07-20" },
-  { id: "TN-004", model: "Mahindra Blazo X 28", type: "18-Wheeler", status: "Idle", driver: "N/A", lastService: "2024-04-10" },
-  { id: "TN-005", model: "Eicher Pro 3015", type: "14-Ton Rigid", status: "Active", driver: "Amit Patel", lastService: "2024-07-05" },
-];
+const VEHICLES_STORAGE_KEY = "truckNetFleetVehicles";
 
 type VehicleStatus = "Active" | "Maintenance" | "Idle" | "Sold";
 
+interface Vehicle {
+  id: string;
+  model: string;
+  type: string;
+  status: VehicleStatus;
+  assignedDriverName: string; // Changed from 'driver'
+  lastService: string;
+}
+
+const initialSampleVehicles: Vehicle[] = [
+  { id: "TN-001", model: "BharatBenz 5528TT", type: "18-Wheeler", status: "Active", assignedDriverName: "Ramesh Kumar", lastService: "2024-05-15" },
+  { id: "TN-002", model: "Tata Signa 4825.TK", type: "Tipper", status: "Active", assignedDriverName: "Suresh Singh", lastService: "2024-06-01" },
+  { id: "TN-003", model: "Ashok Leyland Ecomet", type: "16-Ton Rigid", status: "Maintenance", assignedDriverName: "N/A", lastService: "2024-07-20" },
+  { id: "TN-004", model: "Mahindra Blazo X 28", type: "18-Wheeler", status: "Idle", assignedDriverName: "N/A", lastService: "2024-04-10" },
+  { id: "TN-005", model: "Eicher Pro 3015", type: "14-Ton Rigid", status: "Active", assignedDriverName: "Amit Patel", lastService: "2024-07-05" },
+];
+
 const getStatusBadgeVariant = (status: VehicleStatus) => {
   switch (status) {
-    case "Active":
-      return "bg-green-100 text-green-700";
-    case "Maintenance":
-      return "bg-yellow-100 text-yellow-700";
-    case "Idle":
-      return "bg-blue-100 text-blue-700";
-    case "Sold":
-      return "bg-gray-100 text-gray-700";
-    default:
-      return "bg-secondary text-secondary-foreground";
+    case "Active": return "bg-green-100 text-green-700";
+    case "Maintenance": return "bg-yellow-100 text-yellow-700";
+    case "Idle": return "bg-blue-100 text-blue-700";
+    case "Sold": return "bg-gray-100 text-gray-700";
+    default: return "bg-secondary text-secondary-foreground";
   }
 };
 
+const vehicleFormSchema = z.object({
+  model: z.string().min(3, "Model must be at least 3 characters"),
+  type: z.string().min(3, "Type must be at least 3 characters"),
+  status: z.enum(["Active", "Maintenance", "Idle", "Sold"]),
+  assignedDriverName: z.string().optional(),
+  lastService: z.string().refine((val) => !isNaN(Date.parse(val)) && val.length > 0, { // Ensure it's a valid date string
+    message: "Valid service date is required (YYYY-MM-DD)",
+  }),
+});
+
+type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
+
 export default function ManageVehiclesPage() {
   const { toast } = useToast();
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isAddVehicleDialogOpen, setIsAddVehicleDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors },
+  } = useForm<VehicleFormValues>({
+    resolver: zodResolver(vehicleFormSchema),
+    defaultValues: {
+      model: "",
+      type: "",
+      status: "Active",
+      assignedDriverName: "",
+      lastService: new Date().toISOString().split('T')[0], // Default to today
+    }
+  });
+
+  useEffect(() => {
+    setIsLoading(true);
+    try {
+        const storedVehicles = localStorage.getItem(VEHICLES_STORAGE_KEY);
+        if (storedVehicles) {
+            setVehicles(JSON.parse(storedVehicles));
+        } else {
+            setVehicles(initialSampleVehicles);
+            localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(initialSampleVehicles));
+        }
+    } catch (error) {
+        console.error("Error accessing localStorage for vehicles:", error);
+        setVehicles(initialSampleVehicles); // Fallback
+        toast({
+            variant: "destructive",
+            title: "Storage Error",
+            description: "Could not load vehicle data from local storage. Displaying sample data."
+        });
+    }
+    setIsLoading(false);
+  }, [toast]);
 
   const handleActionClick = (action: string, vehicleId: string) => {
     toast({
@@ -46,12 +121,32 @@ export default function ManageVehiclesPage() {
     });
   };
 
-  const handleAddNewVehicle = () => {
-     toast({
-      title: "Add New Vehicle",
-      description: "The 'Add New Vehicle' form/modal will be implemented soon!",
+  const onAddVehicleSubmit: SubmitHandler<VehicleFormValues> = (data) => {
+    const newVehicle: Vehicle = {
+      id: `TRK${Date.now()}`,
+      ...data,
+      status: data.status as VehicleStatus,
+      assignedDriverName: data.assignedDriverName || "N/A",
+    };
+    const updatedVehicles = [...vehicles, newVehicle];
+    setVehicles(updatedVehicles);
+    localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(updatedVehicles));
+    toast({
+      title: "Vehicle Added!",
+      description: `${data.model} has been successfully added to the fleet.`,
     });
+    reset();
+    setIsAddVehicleDialogOpen(false);
   };
+  
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Loading vehicle data...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -64,22 +159,84 @@ export default function ManageVehiclesPage() {
             </Link>
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2">
-            <Truck className="h-8 w-8" /> Manage Vehicles
+            <TruckIcon className="h-8 w-8" /> Manage Vehicles
           </h1>
           <p className="text-muted-foreground">
             View, add, edit, and manage all vehicles in your fleet.
           </p>
         </div>
-        <Button onClick={handleAddNewVehicle}>
-          <PlusCircle className="mr-2 h-5 w-5" /> Add New Vehicle
-        </Button>
+        <Dialog open={isAddVehicleDialogOpen} onOpenChange={setIsAddVehicleDialogOpen}>
+          <DialogTrigger asChild>
+            <Button onClick={() => setIsAddVehicleDialogOpen(true)}>
+              <PlusCircle className="mr-2 h-5 w-5" /> Add New Vehicle
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[480px]">
+            <DialogHeader>
+              <DialogTitle>Add New Vehicle</DialogTitle>
+              <DialogDescription>
+                Fill in the details for the new vehicle.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit(onAddVehicleSubmit)}>
+              <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="model">Vehicle Model</Label>
+                  <Input id="model" {...register("model")} placeholder="e.g., BharatBenz 5528TT" />
+                  {errors.model && <p className="text-destructive text-xs mt-1">{errors.model.message}</p>}
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="type">Vehicle Type</Label>
+                  <Input id="type" {...register("type")} placeholder="e.g., 18-Wheeler" />
+                  {errors.type && <p className="text-destructive text-xs mt-1">{errors.type.message}</p>}
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="status">Status</Label>
+                     <Controller
+                        name="status"
+                        control={control}
+                        render={({ field }) => (
+                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <SelectTrigger id="status">
+                                    <SelectValue placeholder="Select status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Active">Active</SelectItem>
+                                    <SelectItem value="Maintenance">Maintenance</SelectItem>
+                                    <SelectItem value="Idle">Idle</SelectItem>
+                                    <SelectItem value="Sold">Sold</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        )}
+                    />
+                    {errors.status && <p className="text-destructive text-xs mt-1">{errors.status.message}</p>}
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="assignedDriverName">Assigned Driver Name (Optional)</Label>
+                  <Input id="assignedDriverName" {...register("assignedDriverName")} placeholder="e.g., Ramesh Kumar" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="lastService">Last Service Date</Label>
+                  <Input id="lastService" type="date" {...register("lastService")} />
+                  {errors.lastService && <p className="text-destructive text-xs mt-1">{errors.lastService.message}</p>}
+                </div>
+              </div>
+              <DialogFooter className="mt-4 pt-4 border-t">
+                 <DialogClose asChild>
+                    <Button type="button" variant="outline">Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Add Vehicle</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Vehicle Fleet Overview</CardTitle>
           <CardDescription>
-            A complete list of all vehicles registered in your fleet.
+            A complete list of all vehicles registered in your fleet. ({vehicles.length} vehicles)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -96,7 +253,7 @@ export default function ManageVehiclesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sampleVehicles.map((vehicle) => (
+              {vehicles.map((vehicle) => (
                 <TableRow key={vehicle.id}>
                   <TableCell className="font-medium">{vehicle.id}</TableCell>
                   <TableCell>{vehicle.model}</TableCell>
@@ -109,9 +266,9 @@ export default function ManageVehiclesPage() {
                       {vehicle.status}
                     </Badge>
                   </TableCell>
-                  <TableCell>{vehicle.driver}</TableCell>
+                  <TableCell>{vehicle.assignedDriverName}</TableCell>
                   <TableCell>{vehicle.lastService}</TableCell>
-                  <TableCell className="text-right space-x-2">
+                  <TableCell className="text-right space-x-1">
                     <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", vehicle.id)} title="View Details">
                       <Eye className="h-4 w-4" />
                     </Button>
@@ -121,6 +278,13 @@ export default function ManageVehiclesPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              {vehicles.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
+                        No vehicles found. Click "Add New Vehicle" to get started.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
