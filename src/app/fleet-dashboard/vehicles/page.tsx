@@ -20,11 +20,12 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+// import { Label } from "@/components/ui/label"; // Radix Label not needed if using FormLabel
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"; // Import Form and other context-dependent components
 
 const VEHICLES_STORAGE_KEY = "truckNetFleetVehicles";
 
@@ -35,7 +36,7 @@ interface Vehicle {
   model: string;
   type: string;
   status: VehicleStatus;
-  assignedDriverName: string; // Changed from 'driver'
+  assignedDriverName: string; 
   lastService: string;
 }
 
@@ -62,7 +63,7 @@ const vehicleFormSchema = z.object({
   type: z.string().min(3, "Type must be at least 3 characters"),
   status: z.enum(["Active", "Maintenance", "Idle", "Sold"]),
   assignedDriverName: z.string().optional(),
-  lastService: z.string().refine((val) => !isNaN(Date.parse(val)) && val.length > 0, { // Ensure it's a valid date string
+  lastService: z.string().refine((val) => !isNaN(Date.parse(val)) && val.length > 0, {
     message: "Valid service date is required (YYYY-MM-DD)",
   }),
 });
@@ -75,20 +76,14 @@ export default function ManageVehiclesPage() {
   const [isAddVehicleDialogOpen, setIsAddVehicleDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<VehicleFormValues>({
+  const form = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
     defaultValues: {
       model: "",
       type: "",
       status: "Active",
       assignedDriverName: "",
-      lastService: new Date().toISOString().split('T')[0], // Default to today
+      lastService: new Date().toISOString().split('T')[0],
     }
   });
 
@@ -135,7 +130,7 @@ export default function ManageVehiclesPage() {
       title: "Vehicle Added!",
       description: `${data.model} has been successfully added to the fleet.`,
     });
-    reset();
+    form.reset();
     setIsAddVehicleDialogOpen(false);
   };
   
@@ -178,56 +173,93 @@ export default function ManageVehiclesPage() {
                 Fill in the details for the new vehicle.
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleSubmit(onAddVehicleSubmit)}>
-              <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="model">Vehicle Model</Label>
-                  <Input id="model" {...register("model")} placeholder="e.g., BharatBenz 5528TT" />
-                  {errors.model && <p className="text-destructive text-xs mt-1">{errors.model.message}</p>}
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onAddVehicleSubmit)}>
+                <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
+                  <FormField
+                    control={form.control}
+                    name="model"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vehicle Model</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., BharatBenz 5528TT" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vehicle Type</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 18-Wheeler" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Status</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select vehicle status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Active">Active</SelectItem>
+                            <SelectItem value="Maintenance">Maintenance</SelectItem>
+                            <SelectItem value="Idle">Idle</SelectItem>
+                            <SelectItem value="Sold">Sold</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="assignedDriverName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Assigned Driver Name (Optional)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Ramesh Kumar" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastService"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last Service Date</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="type">Vehicle Type</Label>
-                  <Input id="type" {...register("type")} placeholder="e.g., 18-Wheeler" />
-                  {errors.type && <p className="text-destructive text-xs mt-1">{errors.type.message}</p>}
-                </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="status">Status</Label>
-                     <Controller
-                        name="status"
-                        control={control}
-                        render={({ field }) => (
-                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <SelectTrigger id="status">
-                                    <SelectValue placeholder="Select status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Active">Active</SelectItem>
-                                    <SelectItem value="Maintenance">Maintenance</SelectItem>
-                                    <SelectItem value="Idle">Idle</SelectItem>
-                                    <SelectItem value="Sold">Sold</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        )}
-                    />
-                    {errors.status && <p className="text-destructive text-xs mt-1">{errors.status.message}</p>}
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="assignedDriverName">Assigned Driver Name (Optional)</Label>
-                  <Input id="assignedDriverName" {...register("assignedDriverName")} placeholder="e.g., Ramesh Kumar" />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="lastService">Last Service Date</Label>
-                  <Input id="lastService" type="date" {...register("lastService")} />
-                  {errors.lastService && <p className="text-destructive text-xs mt-1">{errors.lastService.message}</p>}
-                </div>
-              </div>
-              <DialogFooter className="mt-4 pt-4 border-t">
-                 <DialogClose asChild>
-                    <Button type="button" variant="outline">Cancel</Button>
-                </DialogClose>
-                <Button type="submit">Add Vehicle</Button>
-              </DialogFooter>
-            </form>
+                <DialogFooter className="mt-4 pt-4 border-t">
+                   <DialogClose asChild>
+                      <Button type="button" variant="outline">Cancel</Button>
+                  </DialogClose>
+                  <Button type="submit">Add Vehicle</Button>
+                </DialogFooter>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
       </div>

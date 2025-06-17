@@ -19,12 +19,12 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui/label"; // This is Radix Label
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { FormControl } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"; // Import Form and other context-dependent components
 
 const DRIVERS_STORAGE_KEY = "truckNetFleetDrivers";
 
@@ -63,13 +63,7 @@ export default function ManageDriversPage() {
   const [isAddDriverDialogOpen, setIsAddDriverDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<DriverFormValues>({
+  const form = useForm<DriverFormValues>({
     resolver: zodResolver(driverFormSchema),
     defaultValues: {
       name: "",
@@ -113,7 +107,7 @@ export default function ManageDriversPage() {
     const newDriver: Driver = {
       id: `DRV${Date.now()}`,
       ...data,
-      status: data.status as DriverStatus, // Ensure type correctness
+      status: data.status as DriverStatus, 
       assignedTruck: data.assignedTruck || "N/A",
     };
     const updatedDrivers = [...drivers, newDriver];
@@ -123,7 +117,7 @@ export default function ManageDriversPage() {
       title: "Driver Added!",
       description: `${data.name} has been successfully added to the roster.`,
     });
-    reset();
+    form.reset();
     setIsAddDriverDialogOpen(false);
   };
 
@@ -164,58 +158,92 @@ export default function ManageDriversPage() {
                 Fill in the details for the new driver.
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleSubmit(onAddDriverSubmit)}>
-              <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" {...register("name")} placeholder="e.g., Rajesh Kumar" />
-                  {errors.name && <p className="text-destructive text-xs mt-1">{errors.name.message}</p>}
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onAddDriverSubmit)}>
+                <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Rajesh Kumar" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="licenceId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Licence ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., MH1220200012345" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="contact"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Contact Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., +919876543210" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Status</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Active">Active</SelectItem>
+                            <SelectItem value="On Leave">On Leave</SelectItem>
+                            <SelectItem value="Inactive">Inactive</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="assignedTruck"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Assigned Truck ID (Optional)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., TN-005" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="licenceId">Licence ID</Label>
-                  <Input id="licenceId" {...register("licenceId")} placeholder="e.g., MH1220200012345" />
-                  {errors.licenceId && <p className="text-destructive text-xs mt-1">{errors.licenceId.message}</p>}
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="contact">Contact Number</Label>
-                  <Input id="contact" {...register("contact")} placeholder="e.g., +919876543210" />
-                  {errors.contact && <p className="text-destructive text-xs mt-1">{errors.contact.message}</p>}
-                </div>
-                 <div className="grid gap-2">
-                    <Label htmlFor="status">Status</Label>
-                    <Controller
-                        name="status"
-                        control={control}
-                        render={({ field }) => (
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger id="status">
-                                    <SelectValue placeholder="Select status" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                <SelectItem value="Active">Active</SelectItem>
-                                <SelectItem value="On Leave">On Leave</SelectItem>
-                                <SelectItem value="Inactive">Inactive</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        )}
-                    />
-                    {errors.status && <p className="text-destructive text-xs mt-1">{errors.status.message}</p>}
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="assignedTruck">Assigned Truck ID (Optional)</Label>
-                  <Input id="assignedTruck" {...register("assignedTruck")} placeholder="e.g., TN-005" />
-                  {errors.assignedTruck && <p className="text-destructive text-xs mt-1">{errors.assignedTruck.message}</p>}
-                </div>
-              </div>
-              <DialogFooter className="mt-4 pt-4 border-t">
-                <DialogClose asChild>
-                    <Button type="button" variant="outline">Cancel</Button>
-                </DialogClose>
-                <Button type="submit">Add Driver</Button>
-              </DialogFooter>
-            </form>
+                <DialogFooter className="mt-4 pt-4 border-t">
+                  <DialogClose asChild>
+                      <Button type="button" variant="outline">Cancel</Button>
+                  </DialogClose>
+                  <Button type="submit">Add Driver</Button>
+                </DialogFooter>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
       </div>
