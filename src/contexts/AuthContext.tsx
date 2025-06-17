@@ -11,7 +11,7 @@ import {
   signOut as firebaseSignOut,
   type UserCredential
 } from 'firebase/auth';
-import { app as firebaseApp, auth as firebaseAuthModule, firebaseServiceError as initialFirebaseServiceError } from '@/lib/firebase'; 
+import { app as firebaseApp, auth as firebaseAuthModule, initialFirebaseServiceError } from '@/lib/firebase'; 
 import { useToast } from "@/hooks/use-toast"; 
 import { AlertTriangle, Loader2 } from 'lucide-react';
 
@@ -68,29 +68,27 @@ function FirebaseErrorFallback({ message }: { message: string }) {
 
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // If firebase.ts reported a critical error during its module evaluation,
-  // immediately render the fallback and do nothing else.
-  if (initialFirebaseServiceError) {
-    console.error("[AuthContext] Firebase critical setup error detected from firebase.ts, rendering fallback immediately. Message:", initialFirebaseServiceError);
-    return <FirebaseErrorFallback message={initialFirebaseServiceError} />;
-  }
-
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isFirebaseErrorState, setIsFirebaseErrorState] = useState(!!initialFirebaseServiceError);
+  const [firebaseErrorMessageState, setFirebaseErrorMessageState] = useState(initialFirebaseServiceError || null);
   const { toast } = useToast(); 
   
   useEffect(() => {
-    // This check is now secondary, primary check is initialFirebaseServiceError above.
-    // This handles cases where firebase.ts didn't report an error, but firebaseAuthModule is still unexpectedly null.
+    if (initialFirebaseServiceError) {
+      console.error("[AuthContext] Firebase critical setup error detected from firebase.ts. Authentication features disabled. Message:", initialFirebaseServiceError);
+      setLoading(false);
+      // No toast here, FirebaseErrorFallback will be rendered.
+      return;
+    }
+    
     if (!firebaseAuthModule) {
       const criticalMsg = "[AuthContext] CRITICAL: Firebase Auth service (firebaseAuthModule) is unexpectedly null after initial checks passed. This indicates a severe problem with Firebase setup or import. Authentication features will be disabled.";
       console.error(criticalMsg);
-      // To ensure UI updates if this rare state occurs, we need to trigger a re-render that shows an error.
-      // This would ideally be handled by enhancing initialFirebaseServiceError to cover this,
-      // or by setting a state here that leads to FirebaseErrorFallback.
-      // For now, AuthProvider will render children but features will fail.
-      // A more robust solution might throw or set a specific error state here.
+      setIsFirebaseErrorState(true);
+      setFirebaseErrorMessageState(criticalMsg);
       setLoading(false);
+      // No toast here, FirebaseErrorFallback will be rendered.
       return;
     }
     
@@ -99,6 +97,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setLoading(false);
     }, (error) => {
       console.error("[AuthContext] onAuthStateChanged error:", error);
+      // This toast is for runtime auth state issues, not initial setup.
       toast({
         variant: "destructive",
         title: "Authentication State Error",
@@ -108,55 +107,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setLoading(false);
     });
 
-    return unsubscribe; // Cleanup subscription on unmount
-  }, [toast]); // toast is a dependency
+    return unsubscribe;
+  }, [toast]);
 
-  const login = async (email: string, password: string): Promise<UserCredential> => {
-    if (initialFirebaseServiceError || !firebaseAuthModule) {
-      const message = initialFirebaseServiceError || "Firebase Auth service is not available. Login failed.";
-      toast({ variant: "destructive", title: "Login Unavailable", description: message, duration: 7000 });
-      throw new Error(message);
-    }
-    return signInWithEmailAndPassword(firebaseAuthModule, email, password);
-  };
-
-  const signup = async (email: string, password: string): Promise<UserCredential> => {
-    if (initialFirebaseServiceError || !firebaseAuthModule) {
-      const message = initialFirebaseServiceError || "Firebase Auth service is not available. Signup failed.";
-      toast({ variant: "destructive", title: "Signup Unavailable", description: message, duration: 7000 });
-      throw new Error(message);
-    }
-    return createUserWithEmailAndPassword(firebaseAuthModule, email, password);
-  };
-
-  const logout = async (): Promise<void> => {
-    if (initialFirebaseServiceError || !firebaseAuthModule) {
-      setCurrentUser(null); // Clear local state regardless
-      const message = initialFirebaseServiceError || "Firebase Auth service is not available. Logout may not fully complete with the server.";
-      // Avoid toasting here if it's a setup error, as the FirebaseErrorFallback should be visible.
-      // Only toast if it's an unexpected !firebaseAuthModule without initialFirebaseServiceError.
-      if (!initialFirebaseServiceError) {
-          toast({ variant: "destructive", title: "Logout Issue", description: message, duration: 7000 });
-      }
-      console.warn("[AuthContext] Logout called, but Firebase is not properly configured. Message:", message);
-      return Promise.resolve(); 
-    }
-    await firebaseSignOut(firebaseAuthModule);
-    setCurrentUser(null); 
-  };
-
-  const value = {
-    currentUser,
-    loading,
-    login,
-    signup,
-    logout,
-    isFirebaseError: !!initialFirebaseServiceError, 
-    firebaseErrorMessage: initialFirebaseServiceError,
-  };
-
-  // This loading state is for the onAuthStateChanged listener,
-  // not for the initialFirebaseServiceError check (which renders fallback immediately).
+  // If there's a critical Firebase setup error, render the fallback UI immediately.
+  if (isFirebaseErrorState && firebaseErrorMessageState) {
+    return <FirebaseErrorFallback message={firebaseErrorMessageState} />;
+  }
+  
+  // Show loading screen while determining auth state, but only if no critical error.
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -165,6 +124,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
       </div>
     );
   }
+
+  const login = async (email: string, password: string): Promise<UserCredential> => {
+    if (isFirebaseErrorState || !firebaseAuthModule) {
+      const message = firebaseErrorMessageState || "Firebase Auth service is not available. Login failed.";
+      toast({ variant: "destructive", title: "Login Unavailable", description: "Firebase is not configured correctly. Please check setup instructions.", duration: 7000 });
+      throw new Error(message);
+    }
+    return signInWithEmailAndPassword(firebaseAuthModule, email, password);
+  };
+
+  const signup = async (email: string, password: string): Promise<UserCredential> => {
+    if (isFirebaseErrorState || !firebaseAuthModule) {
+      const message = firebaseErrorMessageState || "Firebase Auth service is not available. Signup failed.";
+      toast({ variant: "destructive", title: "Signup Unavailable", description: "Firebase is not configured correctly. Please check setup instructions.", duration: 7000 });
+      throw new Error(message);
+    }
+    return createUserWithEmailAndPassword(firebaseAuthModule, email, password);
+  };
+
+  const logout = async (): Promise<void> => {
+    if (isFirebaseErrorState || !firebaseAuthModule) {
+      setCurrentUser(null); 
+      const message = firebaseErrorMessageState || "Firebase Auth service is not available. Logout may not fully complete with the server.";
+      console.warn("[AuthContext] Logout called, but Firebase is not properly configured. Message:", message);
+      // Avoid toasting here if it's a setup error, as the FirebaseErrorFallback should be visible.
+      return Promise.resolve(); 
+    }
+    await firebaseSignOut(firebaseAuthModule);
+    setCurrentUser(null); 
+  };
+
+  const value = {
+    currentUser,
+    loading, // This will be false if we reached here (either successfully or after fallback)
+    login,
+    signup,
+    logout,
+    isFirebaseError: isFirebaseErrorState, 
+    firebaseErrorMessage: firebaseErrorMessageState,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
