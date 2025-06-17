@@ -5,19 +5,23 @@
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { LogIn, LogOut, Truck, UserCircle, Loader2 } from "lucide-react"; // Added UserCircle, Loader2
+import { LogIn, LogOut, Truck, Loader2 } from "lucide-react"; 
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
+import { useAuth } from "@/contexts/AuthContext"; 
 
 export function Header() {
   const { toast } = useToast();
   const router = useRouter();
-  const { currentUser, logout, loading: authLoading } = useAuth(); // Get currentUser, logout, and loading state
+  const { currentUser, logout, loading: authLoading, isAuthServiceAvailable } = useAuth(); 
 
   const handleLogout = async () => {
+    if (!isAuthServiceAvailable) {
+      toast({ variant: "destructive", title: "Logout Failed", description: "Authentication service is currently unavailable."});
+      return;
+    }
     try {
       await logout();
       toast({
@@ -60,12 +64,12 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
-          {authLoading ? (
+          {authLoading && isAuthServiceAvailable ? (
             <Button variant="outline" size="sm" disabled>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Loading...
             </Button>
-          ) : currentUser ? (
+          ) : currentUser && isAuthServiceAvailable ? (
             <>
               <span className="text-sm text-muted-foreground hidden sm:inline">
                 {currentUser.email}
@@ -76,10 +80,25 @@ export function Header() {
               </Button>
             </>
           ) : (
-            <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-              <LogIn className="mr-2 h-4 w-4" />
-              Login
-            </Link>
+            <Button 
+              asChild={isAuthServiceAvailable} 
+              variant="outline" 
+              size="sm"
+              disabled={!isAuthServiceAvailable}
+              className={cn(!isAuthServiceAvailable && "cursor-not-allowed opacity-70")}
+            >
+              {isAuthServiceAvailable ? (
+                <Link href="/login">
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Login
+                </Link>
+              ) : (
+                <span>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Login (Offline)
+                </span>
+              )}
+            </Button>
           )}
         </div>
       </div>

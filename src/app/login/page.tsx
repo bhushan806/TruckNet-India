@@ -18,13 +18,13 @@ import { cn } from "@/lib/utils";
 export default function LoginPage() {
   const { toast } = useToast(); 
   const router = useRouter();
-  const { login, currentUser, loading: authLoading, isFirebaseError, firebaseErrorMessage } = useAuth(); 
+  const { login, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth(); 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false); 
 
   useEffect(() => {
-    if (!authLoading && currentUser && !isFirebaseError) {
+    if (!authLoading && currentUser && isAuthServiceAvailable) {
       toast({
         title: "Already Logged In",
         description: "Redirecting to your portal...",
@@ -32,16 +32,16 @@ export default function LoginPage() {
       });
       router.push('/fleet-dashboard'); 
     }
-  }, [currentUser, authLoading, router, toast, isFirebaseError]);
+  }, [currentUser, authLoading, router, toast, isAuthServiceAvailable]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     
-    if (isFirebaseError) {
+    if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
-        title: "System Error",
-        description: firebaseErrorMessage || "Cannot log in due to a Firebase configuration issue. Please check the detailed message above and browser console.",
+        title: "Login System Unavailable",
+        description: authServiceWarning || "Cannot log in due to a system configuration issue. Please check warnings or contact support.",
         duration: 7000,
       });
       return;
@@ -66,12 +66,15 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await login(email, password);
-      toast({
-        title: "Login Successful!",
-        description: "Welcome back! Redirecting...", 
-      });
-      router.push('/fleet-dashboard'); 
+      const userCredential = await login(email, password);
+      if (userCredential) {
+        toast({
+          title: "Login Successful!",
+          description: "Welcome back! Redirecting...", 
+        });
+        router.push('/fleet-dashboard'); 
+      }
+      // If userCredential is null, it means login was blocked by AuthContext due to config issues, toast already shown.
     } catch (error: any) {
       console.error("Login Page Error:", error);
       let errorMessage = "An unknown error occurred during login.";
@@ -88,7 +91,7 @@ export default function LoginPage() {
           default:
             errorMessage = `Failed to login: ${error.message || "Please check credentials or contact support."}`;
         }
-      } else if (error.message) { // Catch errors thrown from AuthContext (e.g. Firebase not configured)
+      } else if (error.message) { 
          errorMessage = error.message;
       }
       toast({
@@ -100,10 +103,8 @@ export default function LoginPage() {
       setIsSubmitting(false);
     }
   };
-
-  // Show a generic loading screen if auth state is initially loading AND there's no Firebase error.
-  // If there IS a Firebase error, we want to show the login form with the error message.
-  if (authLoading && !isFirebaseError) { 
+  
+  if (authLoading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -126,14 +127,14 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         
-        {isFirebaseError && firebaseErrorMessage && (
+        {!isAuthServiceAvailable && authServiceWarning && (
           <div className="px-6 pb-4">
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Important: Firebase Configuration Error!</AlertTitle>
+              <AlertTitle>Important: Authentication System Offline</AlertTitle>
               <AlertDescription className="text-xs space-y-1">
-                <p className="font-semibold">Authentication features are currently disabled.</p>
-                <pre className="whitespace-pre-wrap bg-red-900/20 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight">{firebaseErrorMessage}</pre>
+                <p className="font-semibold">Login and other Firebase-dependent features are currently disabled.</p>
+                <pre className="whitespace-pre-wrap bg-red-900/20 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight">{authServiceWarning}</pre>
                 <p className="mt-1">Please review the instructions above and in your browser console to resolve this environment setup issue.</p>
               </AlertDescription>
             </Alert>
@@ -153,7 +154,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isSubmitting || isFirebaseError || authLoading}
+                disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
               />
             </div>
             <div className="space-y-2">
@@ -166,7 +167,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
-                disabled={isSubmitting || isFirebaseError || authLoading}
+                disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
               />
             </div>
              <div className="flex items-center justify-between text-sm">
@@ -174,19 +175,19 @@ export default function LoginPage() {
                 href="/forgot-password" 
                 className={cn(
                   "text-muted-foreground hover:text-primary hover:underline",
-                  (isFirebaseError || authLoading) && "pointer-events-none opacity-50"
+                  (!isAuthServiceAvailable || authLoading) && "pointer-events-none opacity-50"
                 )}
-                aria-disabled={isFirebaseError || authLoading}
-                tabIndex={(isFirebaseError || authLoading) ? -1 : undefined}
+                aria-disabled={!isAuthServiceAvailable || authLoading}
+                tabIndex={(!isAuthServiceAvailable || authLoading) ? -1 : undefined}
               >
                 Forgot password?
               </Link>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isSubmitting || isFirebaseError || authLoading}>
-              {(isSubmitting || authLoading) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
-              {(isSubmitting || authLoading) ? 'Processing...' : 'Login'}
+            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isSubmitting || !isAuthServiceAvailable || authLoading}>
+              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
+              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? 'Processing...' : 'Login'}
             </Button>
             <p className="text-xs text-center text-muted-foreground">
               By logging in, you agree to our <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
@@ -200,10 +201,10 @@ export default function LoginPage() {
           href="/signup" 
           className={cn(
             "font-semibold text-primary hover:underline",
-            (isFirebaseError || authLoading) && "pointer-events-none opacity-50"
+            (!isAuthServiceAvailable || authLoading) && "pointer-events-none opacity-50"
           )}
-          aria-disabled={isFirebaseError || authLoading}
-          tabIndex={(isFirebaseError || authLoading) ? -1 : undefined}
+          aria-disabled={!isAuthServiceAvailable || authLoading}
+          tabIndex={(!isAuthServiceAvailable || authLoading) ? -1 : undefined}
         >
           Sign up
         </Link>
