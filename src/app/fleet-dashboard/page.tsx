@@ -32,6 +32,7 @@ import {
   Map as MapIcon, 
   Search as SearchIcon,
   UserSearch,
+  Briefcase,
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -101,7 +102,7 @@ export default function FleetDashboardPage() {
     }
     toast({
       title: "Driver Search",
-      description: `Searching for driver: "${driverSearchQuery}"`,
+      description: `Searching for driver: "${driverSearchQuery}" (Prototype: No actual search)`,
     });
   };
 
@@ -111,13 +112,18 @@ export default function FleetDashboardPage() {
     ? `Simulated live location of truck ${activeTruckForMap.id} at ${activeTruckForMap.location}.`
     : "Simulated live location of an active truck (Default: New Delhi).";
 
-
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold text-primary">Owner Dashboard</h1>
-      <p className="text-muted-foreground">
-        Oversee your fleet operations, track financials, manage drivers and vehicles, and leverage AI for optimization.
-      </p>
+       <Card className="bg-card border-none shadow-none p-0">
+        <CardHeader className="p-0">
+          <CardTitle className="text-3xl font-bold text-primary flex items-center gap-2">
+             <Briefcase className="h-8 w-8"/> Owner Dashboard
+          </CardTitle>
+          <CardDescription className="text-lg text-muted-foreground mt-1">
+            Oversee fleet operations, track financials, manage drivers & vehicles, and leverage AI.
+          </CardDescription>
+        </CardHeader>
+      </Card>
 
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card>

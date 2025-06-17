@@ -20,7 +20,7 @@ import {
   Power,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
-import Link from "next/link"; // Import Link
+import Link from "next/link"; 
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; 
 import {
@@ -72,25 +72,19 @@ const performanceChartConfig = {
 export default function DriverPortalPage() {
   const { toast } = useToast();
 
-  // Placeholder function removed as buttons will now navigate
-  // const handlePlaceholderClick = (featureName: string) => {
-  //   toast({
-  //     title: `${featureName}`,
-  //     description: "This feature is coming soon!",
-  //   });
-  // };
-
   return (
     <div className="space-y-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
-          <UserCircle className="h-8 w-8" />
-          Driver Portal
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Welcome, {driverData.name}! Manage your trips, track earnings, and monitor your performance.
-        </p>
-      </header>
+      <Card className="bg-card border-none shadow-none p-0">
+        <CardHeader className="p-0">
+          <CardTitle className="text-3xl font-bold text-primary flex items-center gap-2">
+            <UserCircle className="h-8 w-8" /> Driver Portal
+          </CardTitle>
+          <CardDescription className="text-lg text-muted-foreground mt-1">
+            Welcome, {driverData.name}! Manage trips, track earnings, and monitor performance.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
 
       <Card className="shadow-lg">
         <CardHeader>

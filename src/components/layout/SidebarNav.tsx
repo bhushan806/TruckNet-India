@@ -8,7 +8,6 @@ import { usePathname } from 'next/navigation';
 import {
   SidebarHeader,
   SidebarContent,
-  // Removed: SidebarFooter, // No longer needed if logout is removed
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -22,14 +21,12 @@ import {
   Users,
   Settings,
   HomeIcon,
-  // Removed: LogOut, // No longer used here
   Truck, 
-  ShoppingCart, 
-  Search, // Added Search icon, consistent with ecommerce-portal title
+  Search, 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useRouter } from 'next/navigation'; // Added for potential future use, or if other items need it
-import { useToast } from "@/hooks/use-toast"; // Added for potential future use
+import { useRouter } from 'next/navigation'; 
+import { useToast } from "@/hooks/use-toast"; 
 
 const navItems = [
   { href: "/homepage", label: "Home", icon: HomeIcon },
@@ -37,19 +34,14 @@ const navItems = [
   { href: "/fleet-dashboard", label: "Owner", icon: LayoutDashboard },
   { href: "/driver-portal", label: "Driver Portal", icon: UserCircle },
   { href: "/customer-portal", label: "Customer Portal", icon: Users },
-  { href: "/ecommerce-portal", label: "Find Your Vehicle", icon: Search }, // Changed icon to Search
+  { href: "/ecommerce-portal", label: "Find Your Vehicle", icon: Search },
   { href: "/admin", label: "Admin Panel", icon: Settings },
 ];
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const router = useRouter(); // Initialize router, might be used for other actions
-  const { toast } = useToast(); // Initialize toast, might be used for other actions
-
-  // Placeholder for actual auth logic or other actions if needed
-  // const handleSomeAction = () => {
-  //   console.log("Some action clicked");
-  // };
+  const router = useRouter(); 
+  const { toast } = useToast(); 
 
   return (
     <>
@@ -83,7 +75,7 @@ export function SidebarNav() {
                   }}
                   className={cn(
                     "justify-start w-full",
-                    pathname === item.href ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    pathname === item.href ? "bg-sidebar-primary text-sidebar-primary-foreground" : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   )}
                 >
                   <item.icon className="h-5 w-5" />
@@ -96,8 +88,6 @@ export function SidebarNav() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      {/* Removed SidebarSeparator and SidebarFooter containing the logout button */}
     </>
   );
 }
-

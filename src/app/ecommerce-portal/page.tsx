@@ -268,15 +268,16 @@ export default function EcommercePortalPage() {
 
   return (
     <div className="space-y-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
-          <Search className="h-8 w-8" />
-          Find Your Vehicle
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Buy and sell new or used trucks. Discover the perfect vehicle for your needs.
-        </p>
-      </header>
+      <Card className="bg-card border-none shadow-none p-0">
+        <CardHeader className="p-0">
+          <CardTitle className="text-3xl font-bold text-primary flex items-center gap-2">
+            <Search className="h-8 w-8" /> Find Your Vehicle
+          </CardTitle>
+          <CardDescription className="text-lg text-muted-foreground mt-1">
+            Buy and sell new or used trucks. Discover the perfect vehicle for your needs.
+          </CardDescription>
+        </CardHeader>
+      </Card>
 
       <Dialog open={isListVehicleDialogOpen} onOpenChange={setIsListVehicleDialogOpen}>
         <Card className="shadow-lg">
@@ -499,4 +500,3 @@ export default function EcommercePortalPage() {
     </div>
   );
 }
-

@@ -1,3 +1,4 @@
+
 // src/app/customer-portal/page.tsx
 'use client';
 
@@ -17,7 +18,7 @@ import {
   UserSquare2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import Link from "next/link"; // Added Link
+import Link from "next/link"; 
 
 const customerData = {
   industryName: "Precision Auto Parts Ltd.",
@@ -58,12 +59,16 @@ export default function CustomerPortalPage() {
 
   return (
     <div className="space-y-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-primary">Customer Portal</h1>
-        <p className="text-muted-foreground mt-1">
-          Welcome, {customerData.industryName}! Manage your shipments, track deliveries, and book new transportation.
-        </p>
-      </header>
+      <Card className="bg-card border-none shadow-none p-0">
+        <CardHeader className="p-0">
+           <CardTitle className="text-3xl font-bold text-primary flex items-center gap-2">
+             <UserSquare2 className="h-8 w-8"/>Customer Portal
+          </CardTitle>
+          <CardDescription className="text-lg text-muted-foreground mt-1">
+            Welcome, {customerData.industryName}! Manage shipments, track deliveries, and book new transportation.
+          </CardDescription>
+        </CardHeader>
+      </Card>
 
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="md:col-span-2 lg:col-span-1">
