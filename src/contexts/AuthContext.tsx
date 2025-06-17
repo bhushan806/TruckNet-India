@@ -49,19 +49,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (firebaseServiceError) {
       setIsFirebaseErrorState(true);
       setFirebaseErrorMessageState(firebaseServiceError);
-      toast({
-        variant: "destructive",
-        title: "Firebase Configuration Error",
-        description: (
-          <div className="space-y-2 text-sm">
-            <p className="font-semibold">Authentication features are disabled.</p>
-            <p>Details:</p>
-            <pre className="whitespace-pre-wrap bg-destructive/10 p-2 rounded-md text-destructive-foreground text-xs">{firebaseServiceError}</pre>
-            <p className="font-semibold mt-2">Please check your browser console for detailed instructions and ensure your '.env.local' file in the PROJECT ROOT is correctly set up, then RESTART your server.</p>
-          </div>
-        ),
-        duration: Infinity, 
-      });
+      // Removed direct toast call from here to prevent potential secondary client-side exceptions.
+      // The login/signup pages will use isFirebaseErrorState and firebaseErrorMessageState
+      // to display an Alert component with detailed instructions.
+      // Console logs from firebase.ts will also guide the user.
+      console.error("[AuthContext] Firebase Service Error Detected:", firebaseServiceError);
       setLoading(false);
       return; 
     }
@@ -74,7 +66,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setCurrentUser(user);
         setLoading(false);
       }, (error) => {
-        // This error callback for onAuthStateChanged might catch other runtime auth errors
         console.error("[AuthContext] onAuthStateChanged error:", error);
         toast({
           variant: "destructive",
@@ -86,18 +77,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return unsubscribe;
     } else {
       // This case should ideally be caught by firebaseServiceError already.
-      console.warn("[AuthContext] Firebase Auth service is not available (firebaseAuth is null). Authentication will be disabled.");
+      // If somehow firebaseAuth is null but firebaseServiceError wasn't set, handle it.
+      const defaultErrorMsg = "Firebase Auth service is not available (firebaseAuth is null). Check Firebase setup.";
+      console.warn("[AuthContext] " + defaultErrorMsg);
       setIsFirebaseErrorState(true);
-      setFirebaseErrorMessageState(firebaseServiceError || "Firebase Auth service is null. Check Firebase setup.");
+      setFirebaseErrorMessageState(firebaseServiceError || defaultErrorMsg);
       setLoading(false); 
       return;
     }
-  }, [toast]);
+  }, [firebaseServiceError]); // Removed toast from dependencies as it's no longer called in this path
 
   const login = async (email: string, password: string): Promise<UserCredential> => {
     if (isFirebaseErrorState || !firebaseAuth) {
       const message = firebaseErrorMessageState || "Firebase is not configured. Cannot log in.";
-      toast({ variant: "destructive", title: "Login Unavailable", description: message });
+      toast({ variant: "destructive", title: "Login Unavailable", description: message, duration: 7000 });
       throw new Error(message);
     }
     return signInWithEmailAndPassword(firebaseAuth, email, password);
@@ -106,7 +99,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const signup = async (email: string, password: string): Promise<UserCredential> => {
     if (isFirebaseErrorState || !firebaseAuth) {
       const message = firebaseErrorMessageState || "Firebase is not configured. Cannot sign up.";
-      toast({ variant: "destructive", title: "Signup Unavailable", description: message });
+      toast({ variant: "destructive", title: "Signup Unavailable", description: message, duration: 7000 });
       throw new Error(message);
     }
     return createUserWithEmailAndPassword(firebaseAuth, email, password);
@@ -114,9 +107,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async (): Promise<void> => {
     if (isFirebaseErrorState || !firebaseAuth) {
-      if (isFirebaseErrorState) { // Only show toast if there was an actual config error
-        toast({ variant: "destructive", title: "Logout Unavailable", description: firebaseErrorMessageState || "Firebase is not configured correctly." });
+      if (isFirebaseErrorState) { 
+        toast({ variant: "destructive", title: "Logout Unavailable", description: firebaseErrorMessageState || "Firebase is not configured correctly.", duration: 7000 });
       }
+      // If no actual firebase config error, but auth is null, just resolve without error toast
+      // as the user might not even be "logged in" to a broken system.
       return Promise.resolve(); 
     }
     return firebaseSignOut(firebaseAuth);
