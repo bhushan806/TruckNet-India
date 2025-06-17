@@ -15,24 +15,25 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let firebaseServiceError: string | null = null;
 
-console.log(
-  "[Firebase Setup Diagnostics] Attempting to read NEXT_PUBLIC_FIREBASE_API_KEY from environment."
-);
+const criticalErrorPrefix = "\n\n" + "!!! Firebase Initialization Failed !!!\n";
+const criticalErrorSuffix = "\nCheck browser console & instructions above carefully.\n\n";
 
+// Perform initial checks for critical environment variables
 if (typeof apiKeyFromEnv === 'undefined') {
   firebaseServiceError = "CRITICAL FIREBASE SETUP ERROR: NEXT_PUBLIC_FIREBASE_API_KEY is UNDEFINED. \n1. Ensure '.env.local' file exists in your PROJECT ROOT directory (not inside 'src'). \n2. Ensure it contains 'NEXT_PUBLIC_FIREBASE_API_KEY=your_actual_key'. \n3. You MUST RESTART your Next.js development server after creating/modifying '.env.local'.";
-  console.error("\n\n" + "!!! Firebase Initialization Failed !!!\n" + firebaseServiceError + "\nCheck browser console & instructions above carefully.\n\n");
+  console.error(criticalErrorPrefix + firebaseServiceError + criticalErrorSuffix);
 } else if (typeof apiKeyFromEnv !== 'string' || apiKeyFromEnv.trim() === "") {
   firebaseServiceError = `CRITICAL FIREBASE SETUP ERROR: NEXT_PUBLIC_FIREBASE_API_KEY is empty or not a string. Value received: "${apiKeyFromEnv}" (type: ${typeof apiKeyFromEnv}). \n1. Please ensure it's correctly set in '.env.local' in your PROJECT ROOT. \n2. RESTART your Next.js development server.`;
-  console.error("\n\n" + "!!! Firebase Initialization Failed !!!\n" + firebaseServiceError + "\nCheck browser console & instructions above carefully.\n\n");
+  console.error(criticalErrorPrefix + firebaseServiceError + criticalErrorSuffix);
 } else if (apiKeyFromEnv.includes("your_") || apiKeyFromEnv.includes("YOUR_") || apiKeyFromEnv.includes("placeholder") || apiKeyFromEnv.length < 10) {
-  firebaseServiceError = `CRITICAL FIREBASE SETUP ERROR: NEXT_PUBLIC_FIREBASE_API_KEY ("${apiKeyFromEnv.substring(0,10)}...") appears to be a PLACEHOLDER or an INVALID key. \n1. Please replace it with your actual Firebase API Key in '.env.local' (in PROJECT ROOT directory). \n2. RESTART your Next.js development server.`;
-  console.error("\n\n" + "!!! Firebase Initialization Failed !!!\n" + firebaseServiceError + "\nCheck browser console & instructions above carefully.\n\n");
-} else {
-  console.log(`[Firebase Setup Diagnostics] Raw NEXT_PUBLIC_FIREBASE_API_KEY from env (partially masked): "${apiKeyFromEnv.substring(0, 5)}...${apiKeyFromEnv.substring(apiKeyFromEnv.length - 4)}" (length ${apiKeyFromEnv.length})`);
+  firebaseServiceError = `CRITICAL FIREBASE SETUP ERROR: NEXT_PUBLIC_FIREBASE_API_KEY ("${apiKeyFromEnv.substring(0,5)}...") appears to be a PLACEHOLDER or an INVALID key. \n1. Please replace it with your actual Firebase API Key in '.env.local' (in PROJECT ROOT directory). \n2. RESTART your Next.js development server.`;
+  console.error(criticalErrorPrefix + firebaseServiceError + criticalErrorSuffix);
+}
 
+// If the API key seems okay, build the config and check other variables
+if (!firebaseServiceError) {
   const firebaseConfig = {
-    apiKey: apiKeyFromEnv,
+    apiKey: apiKeyFromEnv, // Already validated to be a string and not obviously a placeholder
     authDomain: authDomainFromEnv,
     projectId: projectIdFromEnv,
     storageBucket: storageBucketFromEnv,
@@ -40,7 +41,7 @@ if (typeof apiKeyFromEnv === 'undefined') {
     appId: appIdFromEnv,
   };
 
-  const requiredConfigKeys: (keyof typeof firebaseConfig)[] = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+  const requiredConfigKeys: (keyof typeof firebaseConfig)[] = ['authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
   const missingOrPlaceholderConfigs = requiredConfigKeys
     .filter(key => {
       const value = firebaseConfig[key];
@@ -51,11 +52,12 @@ if (typeof apiKeyFromEnv === 'undefined') {
 
   if (missingOrPlaceholderConfigs.length > 0) {
     firebaseServiceError = `CRITICAL FIREBASE SETUP ERROR: One or more Firebase config values are MISSING, EMPTY, or appear to be PLACEHOLDERS: ${missingOrPlaceholderConfigs.join(', ')}. \n1. Please ensure all required NEXT_PUBLIC_FIREBASE_* variables are correctly set with your ACTUAL project values in '.env.local' (located in your PROJECT ROOT directory, NOT '/src'). \n2. After creating or modifying '.env.local', you MUST RESTART your Next.js development server.`;
-    console.error("\n\n" + "!!! Firebase Initialization Failed !!!\n" + firebaseServiceError + "\nCheck browser console & instructions above carefully.\n\n");
+    console.error(criticalErrorPrefix + firebaseServiceError + criticalErrorSuffix);
   } else {
+    // Only attempt to initialize Firebase if all config checks passed
     try {
       if (!getApps().length) {
-        console.log("[Firebase Setup] Initializing Firebase app with config:", {
+        console.log("[Firebase Setup] Initializing Firebase app with config (API key masked):", {
           apiKey: firebaseConfig.apiKey ? firebaseConfig.apiKey.substring(0,5) + "..." : "NOT SET",
           authDomain: firebaseConfig.authDomain,
           projectId: firebaseConfig.projectId,
@@ -71,17 +73,14 @@ if (typeof apiKeyFromEnv === 'undefined') {
         auth = getAuth(app);
         console.log("[Firebase Setup] Firebase app and auth services obtained/initialized successfully.");
       } else {
-        // This case should ideally be caught by earlier checks if API key was the issue.
-        // If app is null for other reasons (e.g. initializeApp itself failed subtly).
-        if (!firebaseServiceError) { // Only set if not already set by a more specific check
-            firebaseServiceError = "Firebase app object is null after initialization attempt. This is unexpected. This typically means the provided configuration in .env.local (PROJECT ROOT) is incorrect or the server was not restarted after changes. Please check previous console errors and ensure all NEXT_PUBLIC_FIREBASE_* variables are correct.";
-            console.error("\n\n" + "!!! Firebase Initialization Failed !!!\n" + firebaseServiceError + "\n\n");
-        }
+        // This case might be redundant if initializeApp throws, but as a fallback:
+        firebaseServiceError = "Firebase app object is null after initialization attempt. This is unexpected. This typically means the provided configuration in .env.local (PROJECT ROOT) is incorrect or the server was not restarted after changes. Please check previous console errors and ensure all NEXT_PUBLIC_FIREBASE_* variables are correct.";
+        console.error(criticalErrorPrefix + firebaseServiceError + criticalErrorSuffix);
       }
     } catch (initError: any) {
       // Catch errors from initializeApp or getAuth itself
       firebaseServiceError = `Firebase SDK Initialization Failed during initializeApp/getAuth: ${initError.message}. Code: ${initError.code || 'N/A'}. \nThis usually means the provided API Key or other configuration values in '.env.local' (PROJECT ROOT) are incorrect, even if present. \n1. Double-check ALL NEXT_PUBLIC_FIREBASE_ environment variables in '.env.local'. \n2. Ensure the values are for the correct Firebase project. \n3. You MUST RESTART your Next.js development server after changes.`;
-      console.error("\n\n" + "!!! Firebase Initialization Failed !!!\n" + firebaseServiceError + "\nFull error object:", initError, "\n\n");
+      console.error(criticalErrorPrefix + firebaseServiceError + "\nFull error object:", initError, criticalErrorSuffix);
       app = null;
       auth = null;
     }
