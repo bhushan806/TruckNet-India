@@ -72,23 +72,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast(); 
   
-  // Use state for Firebase error status and message, initialized from firebase.ts
   const [isFirebaseErrorState, setIsFirebaseErrorState] = useState(!!initialFirebaseServiceError);
   const [firebaseErrorMessageState, setFirebaseErrorMessageState] = useState<string | null>(initialFirebaseServiceError);
 
   useEffect(() => {
-    // If initialFirebaseServiceError was already set by firebase.ts, we honor that.
     if (initialFirebaseServiceError) {
       setIsFirebaseErrorState(true);
       setFirebaseErrorMessageState(initialFirebaseServiceError);
-      // No global toast here; the full-page error or component-level alerts handle UI feedback.
-      console.error("[AuthContext] Firebase Service Error Detected on init from firebase.ts:", initialFirebaseServiceError);
+      console.error("[AuthContext] Firebase Service Error Detected from firebase.ts:", initialFirebaseServiceError);
+      // Removed toast from here to prevent potential secondary client-side exceptions
       setLoading(false);
-      return; // Stop further Firebase initialization if already in error state
+      return; 
     }
 
-    // If firebase.ts didn't report an error, but firebaseAuthModule is still null, 
-    // it's an unexpected critical issue.
     if (!firebaseAuthModule) {
       const criticalMsg = "[AuthContext] CRITICAL: Firebase Auth service (firebaseAuthModule) is unexpectedly null, and no initial error was reported by firebase.ts. This indicates a deeper problem with Firebase setup or import. Authentication features will be disabled.";
       console.error(criticalMsg);
@@ -98,9 +94,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
     
-    // If we reach here, initialFirebaseServiceError was null and firebaseAuthModule is available.
-    // Proceed with onAuthStateChanged.
-    setIsFirebaseErrorState(false); // Explicitly reset error state if we passed initial checks.
+    setIsFirebaseErrorState(false); 
     setFirebaseErrorMessageState(null);
 
     const unsubscribe = onAuthStateChanged(firebaseAuthModule, (user) => {
@@ -108,13 +102,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setLoading(false);
     }, (error) => {
       console.error("[AuthContext] onAuthStateChanged error:", error);
-      // Avoid toasting if it's a Firebase config error to prevent toast storms.
-      // This path is more for transient errors after successful init.
       setLoading(false);
     });
 
     return unsubscribe;
-  }, []); // Intentionally empty: run once on mount to check initialFirebaseServiceError and set up listener.
+  }, []); 
 
   const login = async (email: string, password: string): Promise<UserCredential> => {
     if (isFirebaseErrorState || !firebaseAuthModule) {
@@ -136,16 +128,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async (): Promise<void> => {
     if (isFirebaseErrorState || !firebaseAuthModule) {
-      // Only show specific error if we know Firebase setup is the issue
       if (isFirebaseErrorState) { 
         toast({ variant: "destructive", title: "Logout Unavailable", description: firebaseErrorMessageState || "Firebase is not configured correctly.", duration: 7000 });
       }
-      // Allow logout to "succeed" client-side if Firebase isn't usable
       setCurrentUser(null); 
       return Promise.resolve();
     }
     await firebaseSignOut(firebaseAuthModule);
-    setCurrentUser(null); // Ensure client state is updated immediately
+    setCurrentUser(null); 
   };
 
   const value = {
@@ -158,12 +148,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     firebaseErrorMessage: firebaseErrorMessageState,
   };
 
-  // If Firebase is critically misconfigured, render a full-page error message.
   if (isFirebaseErrorState && firebaseErrorMessageState) {
     return <FirebaseErrorFallback message={firebaseErrorMessageState} />;
   }
 
-  // If still loading initial auth state (and no Firebase error yet), show a loader.
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -173,6 +161,5 @@ export function AuthProvider({ children }: AuthProviderProps) {
     );
   }
 
-  // Otherwise, render the application.
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
