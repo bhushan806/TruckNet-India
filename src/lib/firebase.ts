@@ -20,7 +20,7 @@ let isFirebaseEffectivelyEnabled = false;
 let firebaseConfigurationWarning: string | null = null;
 
 const criticalErrorPrefix = "\n\n!!! Firebase Configuration Incomplete !!!\n";
-const criticalErrorSuffix = "\nFirebase features (like Authentication, Firestore) will be DISABLED.\nCheck .env.local in PROJECT ROOT & RESTART your Next.js server.\n\n";
+const criticalErrorSuffix = "\nFirebase features (like Authentication, Firestore) will be DISABLED.\nThis is a local environment setup issue. Please follow the steps below carefully.\n\n";
 
 const missingOrPlaceholderKeys: string[] = [];
 
@@ -37,7 +37,45 @@ const missingOrPlaceholderKeys: string[] = [];
 });
 
 if (missingOrPlaceholderKeys.length > 0) {
-  firebaseConfigurationWarning = `Firebase is not configured correctly. The following environment variables are missing, empty, or appear to be placeholders in your .env.local file (must be in PROJECT ROOT):\n- ${missingOrPlaceholderKeys.join('\n- ')}\n\nTo enable Firebase features, please ensure all NEXT_PUBLIC_FIREBASE_* variables are correctly set in '.env.local' and RESTART your Next.js development server.`;
+  const detailedInstructions = `
+How to fix this:
+1. Find your Firebase project settings:
+   - Go to the Firebase Console (https://console.firebase.google.com/).
+   - Select your project.
+   - Go to Project Settings (click the gear icon ⚙️ near "Project Overview").
+   - Under the "General" tab, scroll down to "Your apps".
+   - Find your web app (or create one if it doesn't exist).
+   - Look for the "SDK setup and configuration" section and select "Config".
+
+2. Create the '.env.local' file:
+   - In the ROOT DIRECTORY of your project (the same level as 'package.json', NOT inside 'src/'), create a file named exactly: .env.local
+
+3. Add your Firebase credentials to '.env.local':
+   Copy the following lines into your '.env.local' file and replace the placeholder values (e.g., 'YOUR_ACTUAL_API_KEY') with the actual values from your Firebase project settings:
+
+   NEXT_PUBLIC_FIREBASE_API_KEY=YOUR_ACTUAL_API_KEY
+   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=YOUR_ACTUAL_AUTH_DOMAIN
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=YOUR_ACTUAL_PROJECT_ID
+   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=YOUR_ACTUAL_STORAGE_BUCKET
+   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_ACTUAL_MESSAGING_SENDER_ID
+   NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_ACTUAL_APP_ID
+
+   Example:
+   NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSy*******************
+   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
+   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project-id.appspot.com
+   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789012
+   NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789012:web:abcdef1234567890abcdef
+
+4. IMPORTANT: Restart your Next.js development server:
+   - Stop your current server (usually Ctrl+C in the terminal).
+   - Start it again (e.g., 'npm run dev' or 'yarn dev').
+
+The following specific keys were detected as missing or incorrect:
+- ${missingOrPlaceholderKeys.join('\n- ')}
+`;
+  firebaseConfigurationWarning = `Firebase is not configured correctly. ${detailedInstructions}`;
   console.warn(criticalErrorPrefix + firebaseConfigurationWarning + criticalErrorSuffix);
   // app, auth, and db remain null, isFirebaseEffectivelyEnabled remains false
 } else {
@@ -70,15 +108,15 @@ if (missingOrPlaceholderKeys.length > 0) {
       isFirebaseEffectivelyEnabled = true;
       console.log("[Firebase Diagnostics] Firebase app, auth, and Firestore services initialized successfully.");
     } else {
-      firebaseConfigurationWarning = "Firebase app object is null after initialization attempt. This is unexpected. Firebase features will be DISABLED.";
+      firebaseConfigurationWarning = "Firebase app object is null after initialization attempt. This is unexpected. Firebase features will be DISABLED. Ensure your .env.local file in the PROJECT ROOT has the correct values and restart your server.";
       console.warn(criticalErrorPrefix + firebaseConfigurationWarning + criticalErrorSuffix);
-      app = null; 
-      auth = null; 
+      app = null;
+      auth = null;
       db = null;
       isFirebaseEffectivelyEnabled = false;
     }
   } catch (initError: any) {
-    firebaseConfigurationWarning = `Firebase SDK Initialization Failed (initializeApp/getAuth/getFirestore): ${initError.message}. Code: ${initError.code || 'N/A'}.\nThis can happen if config values are present but still incorrect (e.g., wrong API key for the project ID, Firestore not enabled in Firebase console).\nFirebase features will be DISABLED. Double-check ALL NEXT_PUBLIC_FIREBASE_ variables in '.env.local', ensure Firestore is enabled in your Firebase project, and RESTART server.`;
+    firebaseConfigurationWarning = `Firebase SDK Initialization Failed (initializeApp/getAuth/getFirestore): ${initError.message}. Code: ${initError.code || 'N/A'}.\nThis can happen if config values are present but still incorrect (e.g., wrong API key for the project ID, Firestore not enabled in Firebase console).\nFirebase features will be DISABLED. Double-check ALL NEXT_PUBLIC_FIREBASE_* variables in '.env.local', ensure Firestore is enabled in your Firebase project, and RESTART server.`;
     console.warn(criticalErrorPrefix + firebaseConfigurationWarning + "\nFull error object:", initError, criticalErrorSuffix);
     app = null;
     auth = null;
