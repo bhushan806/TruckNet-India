@@ -6,24 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"; // Added Select
 import { Truck, UserPlus, Loader2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext"; 
+import { useAuth, type UserRole } from "@/contexts/AuthContext"; 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
-import { useTranslation } from "@/hooks/useTranslation"; // Import useTranslation
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { signup, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth(); 
-  const { t } = useTranslation(); // Use the translation hook
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState<UserRole>('driver'); // Default role to driver
   const [isSubmitting, setIsSubmitting] = useState(false); 
 
   useEffect(() => {
@@ -53,16 +55,24 @@ export default function SignupPage() {
         toast({ variant: "destructive", title: t('signuppage.passwordTooShortErrorTitle', { defaultValue: "Password Too Short"}), description: t('signuppage.passwordTooShortErrorDesc', { defaultValue: "Password should be at least 6 characters long."}) }); 
         return;
     }
+    if (!role) {
+        toast({ variant: "destructive", title: "Role Required", description: "Please select a role for your account."});
+        return;
+    }
 
     setIsSubmitting(true);
     try {
-      const userCredential = await signup(email, password);
+      const userCredential = await signup(email, password, role); // Pass selected role to signup
       if (userCredential) {
         toast({
           title: t('signuppage.signupSuccessTitle', {defaultValue: "Signup Successful!"}), 
           description: t('signuppage.accountCreatedDesc', {defaultValue: "Your account has been created. Redirecting..."}), 
         });
-        router.push('/fleet-dashboard'); 
+        // Redirect based on role or to a generic dashboard
+        if (role === 'driver') router.push('/driver-portal');
+        else if (role === 'operator') router.push('/fleet-dashboard');
+        else if (role === 'admin') router.push('/admin');
+        else router.push('/homepage'); // Fallback
       }
     } catch (error: any) {
       console.error("Signup Page Error:", error);
@@ -173,6 +183,24 @@ export default function SignupPage() {
                 className="bg-input border-border focus:ring-primary"
                 disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="role">Select Role</Label>
+              <Select 
+                value={role || ''} 
+                onValueChange={(value) => setRole(value as UserRole)}
+                disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+              >
+                <SelectTrigger id="role" className="bg-input border-border focus:ring-primary">
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="driver">Driver</SelectItem>
+                  <SelectItem value="operator">Operator (Fleet Manager)</SelectItem>
+                  {/* <SelectItem value="admin">Admin</SelectItem> */} 
+                  {/* Admin role might be assigned manually for a pilot */}
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">

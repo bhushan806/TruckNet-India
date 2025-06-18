@@ -2,7 +2,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client"; 
 
-import React, { useState } from "react"; 
+import React, { useState, useEffect, useCallback } from "react"; 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,13 @@ import {
   Search as SearchIcon,
   UserSearch,
   Briefcase,
+  Bell,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "@/hooks/useTranslation"; // Import useTranslation
-
+import { useTranslation } from "@/hooks/useTranslation";
+import { useAuth, type UserRole } from "@/contexts/AuthContext";
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
@@ -47,23 +49,23 @@ import {
   ChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { db as firestoreDb, isFirebaseEffectivelyEnabled } from '@/lib/firebase';
+import { collection, onSnapshot, query, orderBy, limit, Timestamp, where, getDocs } from 'firebase/firestore';
+import type { Vehicle } from './vehicles/page'; // Assuming Vehicle type is exported
 
-const truckData = [
-  { id: "TN-001", driver: "Ramesh Kumar", location: "Mumbai Port", status: "On Route", eta: "2h 30m", statusVariant: "default" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
-  { id: "TN-002", driver: "Suresh Singh", location: "Delhi Warehouse", status: "Idle", eta: "-", statusVariant: "secondary" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
-  { id: "TN-003", driver: "Amit Patel", location: "NH48, Near Jaipur", status: "On Route", eta: "4h 15m", statusVariant: "default" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
-  { id: "TN-004", driver: "Vijay Sharma", location: "Pune Service Center", status: "Maintenance", eta: "N/A", statusVariant: "destructive" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
-  { id: "TN-005", driver: "Anil Yadav", location: "Bangalore Hub", status: "On Route", eta: "1h 5m", statusVariant: "default" as "default" | "secondary" | "destructive" | "outline" | null | undefined},
-];
+interface LiveTruckData extends Vehicle {
+  eta?: string; // Add ETA if available from your data source
+  statusVariant: "default" | "secondary" | "destructive" | "outline" | null | undefined;
+}
 
-const totalFleetSize = 50;
-const trucksOnRoad = 35;
-const maintenanceFleetSize = 5;
-const availableTrucks = totalFleetSize - trucksOnRoad - maintenanceFleetSize;
-
-const utilizationPercentage = Math.round((trucksOnRoad / totalFleetSize) * 100);
-const maintenancePercentage = Math.round((maintenanceFleetSize / totalFleetSize) * 100);
-const availablePercentage = Math.round((availableTrucks / totalFleetSize) * 100);
+interface FleetAlert {
+  id: string;
+  message: string;
+  type: 'info' | 'warning' | 'critical';
+  timestamp: Timestamp;
+  vehicleId?: string;
+  driverId?: string;
+}
 
 const kpiChartData = [
   { month: "April", revenue: 1050000, costs: 700000, profit: 350000 },
@@ -73,46 +75,168 @@ const kpiChartData = [
 ];
 
 const chartConfig = {
-  revenue: {
-    label: "Revenue (₹)",
-    color: "hsl(var(--chart-1))",
-  },
-  costs: {
-    label: "Costs (₹)",
-    color: "hsl(var(--chart-2))",
-  },
-  profit: {
-    label: "Profit (₹)",
-    color: "hsl(var(--chart-3))",
-  },
+  revenue: { label: "Revenue (₹)", color: "hsl(var(--chart-1))", },
+  costs: { label: "Costs (₹)", color: "hsl(var(--chart-2))", },
+  profit: { label: "Profit (₹)", color: "hsl(var(--chart-3))", },
 } satisfies ChartConfig;
 
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  const { t } = useTranslation(); // Use translation
+  const { t } = useTranslation();
+  const { currentUser, userProfile, loading: authLoading } = useAuth();
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
+  
+  const [liveTrucks, setLiveTrucks] = useState<LiveTruckData[]>([]);
+  const [fleetStats, setFleetStats] = useState({
+    totalFleetSize: 0,
+    trucksOnRoad: 0,
+    maintenanceFleetSize: 0,
+    availableTrucks: 0,
+    utilizationPercentage: 0,
+    maintenancePercentage: 0,
+    availablePercentage: 0,
+  });
+  const [alerts, setAlerts] = useState<FleetAlert[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
-  const handleSearchDriver = () => {
-    if (!driverSearchQuery.trim()) {
-      toast({
-        variant: "destructive",
-        title: "Search Error",
-        description: "Please enter a driver name or ID.",
-      });
+  const fetchFleetData = useCallback(async () => {
+    if (!isFirebaseEffectivelyEnabled || !firestoreDb) {
+      toast({ variant: "destructive", title: "Service Unavailable", description: "Cannot fetch fleet data."});
+      setIsLoadingData(false);
       return;
     }
+    setIsLoadingData(true);
+    const vehiclesCollection = collection(firestoreDb, 'vehicles');
+    const q = query(vehiclesCollection, orderBy("createdAt", "desc"));
+
+    const unsubscribeVehicles = onSnapshot(q, (querySnapshot) => {
+      const fetchedVehicles: LiveTruckData[] = [];
+      let onRoad = 0;
+      let inMaintenance = 0;
+      
+      querySnapshot.forEach((doc) => {
+        const data = doc.data() as Vehicle;
+        if (data.status === 'Active') onRoad++;
+        if (data.status === 'Maintenance') inMaintenance++;
+        
+        let statusVariant: LiveTruckData["statusVariant"] = "secondary";
+        if (data.status === "Active") statusVariant = "default";
+        else if (data.status === "Maintenance") statusVariant = "destructive";
+        
+        fetchedVehicles.push({ 
+            ...data, 
+            id: doc.id, 
+            eta: data.status === "Active" ? "Calculating..." : "N/A", // Placeholder ETA
+            statusVariant 
+        });
+      });
+      
+      setLiveTrucks(fetchedVehicles.slice(0, 5)); // Display top 5 in table
+
+      const total = fetchedVehicles.length;
+      const available = total - onRoad - inMaintenance;
+      setFleetStats({
+        totalFleetSize: total,
+        trucksOnRoad: onRoad,
+        maintenanceFleetSize: inMaintenance,
+        availableTrucks: available > 0 ? available : 0,
+        utilizationPercentage: total > 0 ? Math.round((onRoad / total) * 100) : 0,
+        maintenancePercentage: total > 0 ? Math.round((inMaintenance / total) * 100) : 0,
+        availablePercentage: total > 0 ? Math.round((Math.max(0, available) / total) * 100) : 0,
+      });
+      setIsLoadingData(false);
+    }, (error) => {
+      console.error("Error fetching live vehicle data:", error);
+      toast({ variant: "destructive", title: "Data Error", description: "Could not load live vehicle data." });
+      setIsLoadingData(false);
+    });
+
+    // Fetch Alerts (example: recent 5 alerts)
+    const alertsCollection = collection(firestoreDb, 'alerts');
+    const alertsQuery = query(alertsCollection, orderBy("timestamp", "desc"), limit(5));
+    const unsubscribeAlerts = onSnapshot(alertsQuery, (querySnapshot) => {
+        const fetchedAlerts: FleetAlert[] = [];
+        querySnapshot.forEach((doc) => {
+            fetchedAlerts.push({ id: doc.id, ...doc.data() } as FleetAlert);
+        });
+        setAlerts(fetchedAlerts);
+    }, (error) => {
+        console.error("Error fetching alerts:", error);
+        // Optional: toast for alert fetching error
+    });
+
+
+    return () => {
+        unsubscribeVehicles();
+        unsubscribeAlerts();
+    };
+  }, [toast]);
+
+  useEffect(() => {
+    if(isFirebaseEffectivelyEnabled && firestoreDb) {
+      const unsubscribe = fetchFleetData();
+      return () => {
+        unsubscribe.then(fn => fn && fn()).catch(e => console.error("Error unsubscribing fleet data", e));
+      }
+    } else {
+        setIsLoadingData(false);
+    }
+  }, [fetchFleetData]);
+
+
+  const handleSearchDriver = async () => {
+    if (!driverSearchQuery.trim()) {
+      toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
+      return;
+    }
+    if (!isFirebaseEffectivelyEnabled || !firestoreDb) {
+      toast({ variant: "destructive", title: "Service Unavailable", description: "Cannot search drivers."});
+      return;
+    }
+    // This is a placeholder search. A real implementation would query Firestore.
+    // For now, it just shows a toast.
     toast({
       title: "Driver Search",
-      description: `Searching for driver: "${driverSearchQuery}" (Prototype: No actual search)`,
+      description: `Searching for driver: "${driverSearchQuery}" (Prototype: Query Firestore for '${driverSearchQuery}')`,
     });
+    // Example query (replace with actual search logic if needed for pilot):
+    // const driversRef = collection(firestoreDb, "drivers");
+    // const q = query(driversRef, where("name", "==", driverSearchQuery));
+    // const querySnapshot = await getDocs(q);
+    // if (!querySnapshot.empty) {
+    //   querySnapshot.forEach((doc) => console.log("Found driver:", doc.data()));
+    // } else {
+    //   console.log("No driver found with that name.");
+    // }
   };
-
-  const activeTruckForMap = truckData.find(truck => truck.status === "On Route");
-  const mapQueryLocation = activeTruckForMap ? activeTruckForMap.location : "New Delhi, India";
+  
+  const activeTruckForMap = liveTrucks.find(truck => truck.status === "Active" && truck.currentLat && truck.currentLng);
+  const mapQueryLocation = activeTruckForMap ? `${activeTruckForMap.currentLat},${activeTruckForMap.currentLng}` : "New Delhi, India";
   const mapDescriptionText = activeTruckForMap
-    ? `Simulated live location of truck ${activeTruckForMap.id} at ${activeTruckForMap.location}.`
-    : "Simulated live location of an active truck (Default: New Delhi).";
+    ? `Simulated live location of truck ${activeTruckForMap.vehiclePlate} near given coordinates.`
+    : "Simulated live location of an active truck (Default: New Delhi). Data updates from Firestore.";
+
+
+  if (authLoading || isLoadingData) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">{t('loading')}...</p>
+      </div>
+    );
+  }
+
+  if (!currentUser || !userProfile || (userProfile.role !== 'admin' && userProfile.role !== 'operator')) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <p className="text-muted-foreground">Access Denied. You do not have permission to view this dashboard.</p>
+         <Button asChild variant="link" className="mt-4">
+            <Link href="/login">Login</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -134,7 +258,7 @@ export default function FleetDashboardPage() {
             <Truck className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{totalFleetSize}</div>
+            <div className="text-3xl font-bold">{fleetStats.totalFleetSize}</div>
             <p className="text-xs text-muted-foreground">{t('fleetDashboard.totalTrucksDesc')}</p>
           </CardContent>
         </Card>
@@ -144,9 +268,9 @@ export default function FleetDashboardPage() {
             <PieChart className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{trucksOnRoad}</div>
-            <p className="text-xs text-muted-foreground">{t('fleetDashboard.onRoadDesc', { utilizationPercentage })}</p>
-            <Progress value={utilizationPercentage} className="mt-2 h-2" />
+            <div className="text-3xl font-bold">{fleetStats.trucksOnRoad}</div>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.onRoadDesc', { utilizationPercentage: fleetStats.utilizationPercentage.toString() })}</p>
+            <Progress value={fleetStats.utilizationPercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
          <Card>
@@ -155,9 +279,9 @@ export default function FleetDashboardPage() {
             <Warehouse className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{availableTrucks}</div>
-            <p className="text-xs text-muted-foreground">{t('fleetDashboard.availableTrucksDesc', { availablePercentage })}</p>
-            <Progress value={availablePercentage} className="mt-2 h-2" />
+            <div className="text-3xl font-bold">{fleetStats.availableTrucks}</div>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.availableTrucksDesc', { availablePercentage: fleetStats.availablePercentage.toString() })}</p>
+            <Progress value={fleetStats.availablePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
@@ -166,9 +290,9 @@ export default function FleetDashboardPage() {
             <Wrench className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{maintenanceFleetSize}</div>
-            <p className="text-xs text-muted-foreground">{t('fleetDashboard.maintenanceDesc', { maintenancePercentage })}</p>
-            <Progress value={maintenancePercentage} className="mt-2 h-2" />
+            <div className="text-3xl font-bold">{fleetStats.maintenanceFleetSize}</div>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.maintenanceDesc', { maintenancePercentage: fleetStats.maintenancePercentage.toString() })}</p>
+            <Progress value={fleetStats.maintenancePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
@@ -177,18 +301,47 @@ export default function FleetDashboardPage() {
             <DollarSign className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">₹12,50,000</div> {/* This could be dynamic/translated if needed */}
+            <div className="text-3xl font-bold">₹{kpiChartData[kpiChartData.length - 1].revenue.toLocaleString('en-IN')}</div>
             <p className="text-xs text-muted-foreground">{t('fleetDashboard.monthlyRevenueDesc')}</p>
           </CardContent>
         </Card>
       </div>
+      
+      {/* Alerts Section */}
+      {alerts.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-6 w-6 text-destructive" />
+              Recent Alerts
+            </CardTitle>
+            <CardDescription>Important notifications for your fleet.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {alerts.map(alert => (
+                <li key={alert.id} className={`p-3 rounded-md border ${alert.type === 'critical' ? 'border-destructive bg-destructive/10' : alert.type === 'warning' ? 'border-yellow-400 bg-yellow-50' : 'border-blue-400 bg-blue-50'}`}>
+                  <p className={`font-semibold ${alert.type === 'critical' ? 'text-destructive' : alert.type === 'warning' ? 'text-yellow-700' : 'text-blue-700'}`}>
+                    {alert.message}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(alert.timestamp.seconds * 1000).toLocaleString()}
+                    {alert.vehicleId && ` - Vehicle: ${alert.vehicleId}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
 
       <div className="space-y-6 mt-8">
         <Card className="w-full">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <ListChecks className="h-6 w-6 text-accent" />
-              {t('fleetDashboard.liveTruckStatus')}
+              {t('fleetDashboard.liveTruckStatus')} (Top 5)
             </CardTitle>
             <CardDescription>{t('fleetDashboard.liveTruckStatusDesc')}</CardDescription>
           </CardHeader>
@@ -198,17 +351,17 @@ export default function FleetDashboardPage() {
                 <TableRow>
                   <TableHead>Truck ID</TableHead>
                   <TableHead>Driver</TableHead>
-                  <TableHead>Location</TableHead>
+                  <TableHead>Location (Lat, Lng)</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">ETA</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {truckData.map((truck) => (
+                {liveTrucks.map((truck) => (
                   <TableRow key={truck.id}>
-                    <TableCell className="font-medium">{truck.id}</TableCell>
-                    <TableCell>{truck.driver}</TableCell>
-                    <TableCell>{truck.location}</TableCell>
+                    <TableCell className="font-medium">{truck.vehiclePlate}</TableCell>
+                    <TableCell>{truck.assignedDriverName}</TableCell>
+                    <TableCell>{truck.currentLat?.toFixed(4)}, {truck.currentLng?.toFixed(4)}</TableCell>
                     <TableCell>
                       <Badge variant={truck.statusVariant} className="capitalize">
                         {truck.status}
@@ -217,6 +370,9 @@ export default function FleetDashboardPage() {
                     <TableCell className="text-right">{truck.eta}</TableCell>
                   </TableRow>
                 ))}
+                {liveTrucks.length === 0 && !isLoadingData && (
+                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-4">No live truck data available.</TableCell></TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>
@@ -287,7 +443,7 @@ export default function FleetDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Wrench className="h-6 w-6 text-accent" />
+                <Truck className="h-6 w-6 text-accent" /> 
                 {t('fleetDashboard.vehicleManagement')}
               </CardTitle>
               <CardDescription>{t('fleetDashboard.vehicleManagementDesc')}</CardDescription>
@@ -385,7 +541,7 @@ export default function FleetDashboardPage() {
             </CardHeader>
             <CardContent className="p-0">
               <iframe
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQueryLocation)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQueryLocation)}&t=&z=6&ie=UTF8&iwloc=&output=embed`}
                 width="100%"
                 height="450"
                 style={{ border:0 }}
@@ -394,7 +550,7 @@ export default function FleetDashboardPage() {
                 referrerPolicy="no-referrer-when-downgrade"
                 className="rounded-b-md"
                 title="Live Truck Tracking Map"
-                data-ai-hint="street map" 
+                data-ai-hint="street map india" 
               ></iframe>
               <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">{mapDescriptionText}</p>
             </CardContent>
@@ -404,5 +560,3 @@ export default function FleetDashboardPage() {
     </div>
   );
 }
-
-    

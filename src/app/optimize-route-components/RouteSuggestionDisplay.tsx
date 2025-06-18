@@ -1,10 +1,11 @@
+
 // src/app/optimize-route-components/RouteSuggestionDisplay.tsx
 "use client";
 
 import type { OptimizeRouteOutput } from "@/ai/flows/optimize-route";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle, Clock, Fuel, MapPin, Info, Sparkles } from "lucide-react"; 
+import { CheckCircle, Clock, Fuel, MapPin, Info, Sparkles, CloudSun, RouteIcon, TrafficCone } from "lucide-react"; 
 import React from 'react';
 
 interface RouteSuggestionDisplayProps {
@@ -22,13 +23,15 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
     estimatedFuelConsumptionLiters,
     waypoints,
     justification,
+    currentTrafficInfo, // New field from updated output schema
+    currentWeatherInfo, // New field from updated output schema
   } = suggestion.optimizedRouteSuggestion;
 
   return (
     <Card className="w-full max-w-2xl mt-8 shadow-2xl">
       <CardHeader>
         <CardTitle className="text-2xl font-bold text-center text-primary flex items-center justify-center gap-2">
-          <Sparkles className="h-7 w-7" /> AI Assistant's Route Suggestion
+          <RouteIcon className="h-7 w-7" /> AI Assistant's Route Suggestion
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -55,6 +58,27 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
             <p className="text-foreground/90">{estimatedFuelConsumptionLiters} liters</p>
           </div>
         </div>
+        
+        {(currentTrafficInfo || currentWeatherInfo) && <Separator />}
+
+        {currentTrafficInfo && (
+          <div>
+            <h4 className="text-md font-semibold text-accent mb-1 flex items-center gap-2">
+              <TrafficCone className="h-5 w-5" /> Current Traffic
+            </h4>
+            <p className="text-sm text-foreground/80 italic">{currentTrafficInfo}</p>
+          </div>
+        )}
+
+        {currentWeatherInfo && (
+          <div>
+            <h4 className="text-md font-semibold text-accent mb-1 flex items-center gap-2">
+              <CloudSun className="h-5 w-5" /> Current Weather
+            </h4>
+            <p className="text-sm text-foreground/80 italic">{currentWeatherInfo}</p>
+          </div>
+        )}
+
 
         <Separator />
 

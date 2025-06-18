@@ -2,6 +2,7 @@
 // src/lib/firebase.ts
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
+import { getFirestore, type Firestore } from "firebase/firestore"; // Import Firestore
 
 const firebaseConfigValues = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -14,11 +15,12 @@ const firebaseConfigValues = {
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
+let db: Firestore | null = null; // Firestore instance
 let isFirebaseEffectivelyEnabled = false;
 let firebaseConfigurationWarning: string | null = null;
 
 const criticalErrorPrefix = "\n\n!!! Firebase Configuration Incomplete !!!\n";
-const criticalErrorSuffix = "\nFirebase features (like Authentication) will be DISABLED.\nCheck .env.local in PROJECT ROOT & RESTART your Next.js server.\n\n";
+const criticalErrorSuffix = "\nFirebase features (like Authentication, Firestore) will be DISABLED.\nCheck .env.local in PROJECT ROOT & RESTART your Next.js server.\n\n";
 
 const missingOrPlaceholderKeys: string[] = [];
 
@@ -37,7 +39,7 @@ const missingOrPlaceholderKeys: string[] = [];
 if (missingOrPlaceholderKeys.length > 0) {
   firebaseConfigurationWarning = `Firebase is not configured correctly. The following environment variables are missing, empty, or appear to be placeholders in your .env.local file (must be in PROJECT ROOT):\n- ${missingOrPlaceholderKeys.join('\n- ')}\n\nTo enable Firebase features, please ensure all NEXT_PUBLIC_FIREBASE_* variables are correctly set in '.env.local' and RESTART your Next.js development server.`;
   console.warn(criticalErrorPrefix + firebaseConfigurationWarning + criticalErrorSuffix);
-  // app and auth remain null, isFirebaseEffectivelyEnabled remains false
+  // app, auth, and db remain null, isFirebaseEffectivelyEnabled remains false
 } else {
   // All essential configs seem to be present and not obvious placeholders
   const firebaseConfig = {
@@ -64,23 +66,25 @@ if (missingOrPlaceholderKeys.length > 0) {
 
     if (app) {
       auth = getAuth(app);
+      db = getFirestore(app); // Initialize Firestore
       isFirebaseEffectivelyEnabled = true;
-      console.log("[Firebase Diagnostics] Firebase app and auth services initialized successfully.");
+      console.log("[Firebase Diagnostics] Firebase app, auth, and Firestore services initialized successfully.");
     } else {
-      // This case should be rare if initializeApp succeeded but app is null
       firebaseConfigurationWarning = "Firebase app object is null after initialization attempt. This is unexpected. Firebase features will be DISABLED.";
       console.warn(criticalErrorPrefix + firebaseConfigurationWarning + criticalErrorSuffix);
-      app = null; // Ensure it's null
-      auth = null; // Ensure it's null
+      app = null; 
+      auth = null; 
+      db = null;
       isFirebaseEffectivelyEnabled = false;
     }
   } catch (initError: any) {
-    firebaseConfigurationWarning = `Firebase SDK Initialization Failed during initializeApp/getAuth: ${initError.message}. Code: ${initError.code || 'N/A'}.\nThis can happen if config values are present but still incorrect (e.g., wrong API key for the project ID).\nFirebase features will be DISABLED. Double-check ALL NEXT_PUBLIC_FIREBASE_ variables in '.env.local' and RESTART server.`;
+    firebaseConfigurationWarning = `Firebase SDK Initialization Failed (initializeApp/getAuth/getFirestore): ${initError.message}. Code: ${initError.code || 'N/A'}.\nThis can happen if config values are present but still incorrect (e.g., wrong API key for the project ID, Firestore not enabled in Firebase console).\nFirebase features will be DISABLED. Double-check ALL NEXT_PUBLIC_FIREBASE_ variables in '.env.local', ensure Firestore is enabled in your Firebase project, and RESTART server.`;
     console.warn(criticalErrorPrefix + firebaseConfigurationWarning + "\nFull error object:", initError, criticalErrorSuffix);
     app = null;
     auth = null;
+    db = null;
     isFirebaseEffectivelyEnabled = false;
   }
 }
 
-export { app, auth, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning };
+export { app, auth, db, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning };

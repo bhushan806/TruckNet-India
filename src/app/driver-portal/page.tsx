@@ -2,7 +2,7 @@
 // src/app/driver-portal/page.tsx
 'use client'; 
 
-import React, { useState } from "react"; 
+import React, { useState, useEffect, useCallback } from "react"; 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,9 +18,15 @@ import {
   Truck, 
   ClipboardList, 
   Power,
+  Loader2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast"; 
 import Link from "next/link"; 
+import { useAuth, type UserProfile } from "@/contexts/AuthContext"; // Assuming UserProfile is exported
+import { db as firestoreDb, isFirebaseEffectivelyEnabled } from '@/lib/firebase';
+import { doc, getDoc, onSnapshot, DocumentData } from 'firebase/firestore';
+import type { Vehicle } from '../fleet-dashboard/vehicles/page'; // Reusing Vehicle type
+import type { Trip } from './my-trips/page'; // Reusing Trip type
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts"; 
 import {
@@ -32,19 +38,20 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
-const driverData = {
-  name: "Ramesh Kumar",
-  licenceId: "MH1420230012345",
-  dutyStatus: "On Duty" as "On Duty" | "Off Duty", 
-  assignedTruckId: "TN-001",
-  yearsOfExperience: 7,
-  nextTrip: "MUM-DEL-00123",
-  nextTripStartTime: "Tomorrow, 8:00 AM",
-  monthlyEarnings: "₹52,000",
-  lastPayment: "₹25,000 on 15th July",
-  safetyScore: 92,
-  safetyScoreTrend: "Improving" as "Improving" | "Steady" | "Declining",
-  currentLocationQuery: "New Delhi, India", 
+// Static data can be a fallback or for UI structure
+const staticDriverData = {
+  name: "Driver",
+  licenceId: "Loading...",
+  dutyStatus: "Off Duty" as "On Duty" | "Off Duty", 
+  assignedTruckId: "Loading...",
+  yearsOfExperience: 0,
+  nextTrip: "Loading...",
+  nextTripStartTime: "Loading...",
+  monthlyEarnings: "₹0",
+  lastPayment: "N/A",
+  safetyScore: 0,
+  safetyScoreTrend: "Steady" as "Improving" | "Steady" | "Declining",
+  currentLocationQuery: "Loading location...", 
 };
 
 const performanceChartData = [
@@ -52,25 +59,111 @@ const performanceChartData = [
   { month: "May", onTimeDelivery: 97, fuelEfficiency: 4.7, safetyScore: 94 },
   { month: "June", onTimeDelivery: 92, fuelEfficiency: 4.3, safetyScore: 90 },
   { month: "July", onTimeDelivery: 96, fuelEfficiency: 4.6, safetyScore: 93 },
-];
+]; // This can be made dynamic later
 
 const performanceChartConfig = {
-  onTimeDelivery: {
-    label: "On-Time %",
-    color: "hsl(var(--chart-1))",
-  },
-  fuelEfficiency: {
-    label: "Fuel (km/L)",
-    color: "hsl(var(--chart-3))",
-  },
-  safetyScore: {
-    label: "Safety Score",
-    color: "hsl(var(--chart-4))",
-  },
+  onTimeDelivery: { label: "On-Time %", color: "hsl(var(--chart-1))" },
+  fuelEfficiency: { label: "Fuel (km/L)", color: "hsl(var(--chart-3))" },
+  safetyScore: { label: "Safety Score", color: "hsl(var(--chart-4))" },
 } satisfies ChartConfig;
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
+  const { currentUser, userProfile, loading: authLoading } = useAuth();
+  const [driverData, setDriverData] = useState<typeof staticDriverData>(staticDriverData);
+  const [assignedTruckLocation, setAssignedTruckLocation] = useState<string>("India");
+  const [isLoadingPageData, setIsLoadingPageData] = useState(true);
+
+  // Fetch more detailed driver data if userProfile contains a driverId or related info
+  const fetchDriverDetails = useCallback(async (profile: UserProfile) => {
+    if (!isFirebaseEffectivelyEnabled || !firestoreDb || !profile.uid) {
+        setDriverData(prev => ({...prev, name: profile.displayName || profile.email || "Driver"}));
+        setIsLoadingPageData(false);
+        return;
+    }
+    // Assuming driver specific data is in 'drivers' collection, keyed by user UID
+    // Or, userProfile itself might have a 'driverInfoId' field pointing to a doc in 'drivers'
+    // For simplicity, let's assume a 'drivers' collection keyed by UID.
+    const driverDocRef = doc(firestoreDb, "drivers", profile.uid);
+    try {
+        const docSnap = await getDoc(driverDocRef);
+        if (docSnap.exists()) {
+            const specificDriverData = docSnap.data();
+            setDriverData(prev => ({
+                ...prev,
+                name: specificDriverData.name || profile.displayName || profile.email,
+                licenceId: specificDriverData.licenceId || "N/A",
+                assignedTruckId: specificDriverData.assignedTruck || "N/A",
+                // Other fields like experience, safetyScore could come from here
+            }));
+
+            if (specificDriverData.assignedTruck) {
+                 // Listen to assigned truck's location
+                const truckDocRef = doc(firestoreDb, "vehicles", specificDriverData.assignedTruck);
+                const unsubscribeTruck = onSnapshot(truckDocRef, (truckSnap) => {
+                    if (truckSnap.exists()) {
+                        const truck = truckSnap.data() as Vehicle;
+                        if (truck.currentLat && truck.currentLng) {
+                           setAssignedTruckLocation(`${truck.currentLat},${truck.currentLng}`);
+                        } else {
+                           setAssignedTruckLocation(truck.model || "Unknown Location"); // Fallback
+                        }
+                    } else {
+                        setAssignedTruckLocation("Truck not found");
+                    }
+                });
+                return unsubscribeTruck; // Return unsubscribe for cleanup
+            }
+        } else {
+             setDriverData(prev => ({...prev, name: profile.displayName || profile.email || "Driver", licenceId: "N/A", assignedTruckId: "N/A"}));
+        }
+    } catch (error) {
+        console.error("Error fetching driver details: ", error);
+        toast({variant: "destructive", title: "Data Error", description: "Could not load driver details."});
+    } finally {
+        setIsLoadingPageData(false);
+    }
+    return () => {}; // Default empty unsubscribe
+  }, [toast]);
+
+
+  useEffect(() => {
+    let unsubscribeFromTruck: (() => void) | undefined;
+    if (!authLoading && currentUser && userProfile) {
+        if (userProfile.role === 'driver') {
+            fetchDriverDetails(userProfile).then(unsub => unsubscribeFromTruck = unsub);
+        } else {
+             setIsLoadingPageData(false); // Not a driver
+        }
+    } else if (!authLoading) {
+        setIsLoadingPageData(false); // Not logged in
+    }
+    return () => {
+        if (unsubscribeFromTruck) unsubscribeFromTruck();
+    };
+  }, [authLoading, currentUser, userProfile, fetchDriverDetails]);
+
+
+  if (authLoading || isLoadingPageData) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Loading Driver Portal...</p>
+      </div>
+    );
+  }
+
+  if (!currentUser || userProfile?.role !== 'driver') {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <p className="text-muted-foreground">Access Denied. This portal is for drivers only.</p>
+         <Button asChild variant="link" className="mt-4">
+            <Link href="/login">Login as Driver</Link>
+        </Button>
+      </div>
+    );
+  }
+
 
   return (
     <div className="space-y-8">
@@ -84,7 +177,6 @@ export default function DriverPortalPage() {
           </CardDescription>
         </CardHeader>
       </Card>
-
 
       <Card className="shadow-lg">
         <CardHeader>
@@ -228,7 +320,7 @@ export default function DriverPortalPage() {
           </CardHeader>
           <CardContent className="p-0">
             <iframe
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(driverData.currentLocationQuery)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(assignedTruckLocation)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
               width="100%"
               height="450"
               style={{ border:0 }}
@@ -239,7 +331,7 @@ export default function DriverPortalPage() {
               title="Driver Current Location Map"
               data-ai-hint="street map"
             ></iframe>
-            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Your current GPS location (simulated: {driverData.currentLocationQuery}).</p>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Your current GPS location (from assigned truck: {driverData.assignedTruckId}).</p>
           </CardContent>
         </Card>
       </div>

@@ -11,15 +11,27 @@ import {
   signOut as firebaseSignOut,
   type UserCredential
 } from 'firebase/auth';
-import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase'; 
+import { auth as firebaseAuthModule, db as firestoreDb, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase'; 
 import { useToast } from "@/hooks/use-toast"; 
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+
+export type UserRole = 'admin' | 'operator' | 'driver' | 'customer' | null;
+
+export interface UserProfile {
+  uid: string;
+  email: string | null;
+  role: UserRole;
+  displayName?: string;
+  createdAt?: any; // serverTimestamp
+}
 
 interface AuthContextType {
   currentUser: User | null;
+  userProfile: UserProfile | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<UserCredential | null>;
-  signup: (email: string, password: string) => Promise<UserCredential | null>;
+  signup: (email: string, password: string, initialRole?: UserRole) => Promise<UserCredential | null>;
   logout: () => Promise<void>;
   isAuthServiceAvailable: boolean; 
   authServiceWarning: string | null;
@@ -41,25 +53,46 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true); // Start true until first check completes
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true); 
   const { toast } = useToast(); 
   
-  const authServiceWarning = initialFirebaseConfigWarning; // This comes directly from firebase.ts
-  const isAuthServiceAvailable = isFirebaseEffectivelyEnabled; // This also comes from firebase.ts
+  const authServiceWarning = initialFirebaseConfigWarning;
+  const isAuthServiceAvailable = isFirebaseEffectivelyEnabled;
 
   useEffect(() => {
-    if (!isAuthServiceAvailable || !firebaseAuthModule) {
-      // Firebase is not configured or auth module is missing.
-      // Log to console is done in firebase.ts. Login/Signup pages will show Alert.
+    if (!isAuthServiceAvailable || !firebaseAuthModule || !firestoreDb) {
       setCurrentUser(null);
-      setLoading(false); // Firebase check is done, no auth state to wait for.
-      return; // No need to set up onAuthStateChanged listener
+      setUserProfile(null);
+      setLoading(false); 
+      return;
     }
     
-    // Firebase is configured, set up the listener.
-    const unsubscribe = onAuthStateChanged(firebaseAuthModule, (user) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuthModule, async (user) => {
       setCurrentUser(user);
-      setLoading(false); // Auth state determined (or confirmed no user)
+      if (user) {
+        // Fetch user profile from Firestore
+        const userDocRef = doc(firestoreDb, "users", user.uid);
+        try {
+          const userDocSnap = await getDoc(userDocRef);
+          if (userDocSnap.exists()) {
+            setUserProfile(userDocSnap.data() as UserProfile);
+          } else {
+            // This case might happen if user doc creation failed during signup
+            // Or if admin created auth user but not profile doc
+            console.warn(`No profile found for user ${user.uid}, setting role to null.`);
+            // Potentially create a default profile here or handle as guest
+             setUserProfile({ uid: user.uid, email: user.email, role: null }); // Default to no role
+          }
+        } catch (error) {
+            console.error("[AuthContext] Error fetching user profile:", error);
+            setUserProfile(null); // Error fetching profile
+            toast({ variant: "destructive", title: "Profile Error", description: "Could not load user profile."});
+        }
+      } else {
+        setUserProfile(null);
+      }
+      setLoading(false);
     }, (error) => {
       console.error("[AuthContext] onAuthStateChanged error:", error);
       toast({
@@ -69,14 +102,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         duration: 7000,
       });
       setCurrentUser(null); 
-      setLoading(false); // Error occurred, stop loading
+      setUserProfile(null);
+      setLoading(false);
     });
 
-    return unsubscribe; // Cleanup listener on unmount
-  }, [isAuthServiceAvailable, toast]); // Re-run if isAuthServiceAvailable changes (though it's constant after init)
+    return unsubscribe;
+  }, [isAuthServiceAvailable, toast]);
   
-  // Display a global loading indicator ONLY if we expect Firebase to be available.
-  // If Firebase is NOT available, loading should quickly become false (in useEffect) and app proceeds.
   if (loading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -85,55 +117,67 @@ export function AuthProvider({ children }: AuthProviderProps) {
       </div>
     );
   }
-  // If loading is true but isAuthServiceAvailable is false, it means we are in the initial render cycle before useEffect sets loading to false.
-  // We can show a minimal loading or let children render (they will likely check isAuthServiceAvailable too).
-  // For simplicity, if loading is still true by this point and service is NOT available, we are likely in an intermediate state.
-  // Let children render; they should handle isAuthServiceAvailable. Or, if we want to be stricter:
-  if (loading && !isAuthServiceAvailable) {
-    // This state should be very brief, as useEffect will set loading to false quickly.
-    // Optionally, show a minimal loader or nothing to avoid flashes.
-    // For now, let it pass to render children, who should respect isAuthServiceAvailable.
-  }
-
 
   const login = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
       console.warn("[AuthContext] Login attempt while Firebase Auth service is unavailable.");
-      // Toast is now primarily handled by the login page itself if submit is attempted.
-      // This function could still be called programmatically, so a console warn is good.
       return null;
     }
     return signInWithEmailAndPassword(firebaseAuthModule, email, password);
   };
 
-  const signup = async (email: string, password: string): Promise<UserCredential | null> => {
-    if (!isAuthServiceAvailable || !firebaseAuthModule) {
-      console.warn("[AuthContext] Signup attempt while Firebase Auth service is unavailable.");
+  const signup = async (email: string, password: string, initialRole: UserRole = 'driver'): Promise<UserCredential | null> => {
+    if (!isAuthServiceAvailable || !firebaseAuthModule || !firestoreDb) {
+      console.warn("[AuthContext] Signup attempt while Firebase Auth/Firestore service is unavailable.");
       return null;
     }
-    return createUserWithEmailAndPassword(firebaseAuthModule, email, password);
+    const userCredential = await createUserWithEmailAndPassword(firebaseAuthModule, email, password);
+    if (userCredential.user) {
+      // Create user profile in Firestore
+      const userDocRef = doc(firestoreDb, "users", userCredential.user.uid);
+      const profile: UserProfile = {
+        uid: userCredential.user.uid,
+        email: userCredential.user.email,
+        role: initialRole,
+        displayName: userCredential.user.email?.split('@')[0] || 'New User', // Basic display name
+        createdAt: serverTimestamp(),
+      };
+      try {
+        await setDoc(userDocRef, profile);
+        setUserProfile(profile); // Optimistically update local profile
+      } catch (error) {
+        console.error("[AuthContext] Error creating user profile in Firestore:", error);
+        // User created in Auth, but profile creation failed. Handle this inconsistency.
+        // Maybe delete the Auth user or flag for admin. For now, log and toast.
+        toast({ variant: "destructive", title: "Profile Creation Failed", description: "Account created, but profile setup failed. Please contact support."});
+      }
+    }
+    return userCredential;
   };
 
   const logout = async (): Promise<void> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
       setCurrentUser(null); 
+      setUserProfile(null);
       console.warn("[AuthContext] Logout called, but Firebase Auth service is not available.");
-      // A toast here could be redundant if UI calling logout already checks.
       return Promise.resolve(); 
     }
     try {
         await firebaseSignOut(firebaseAuthModule);
         setCurrentUser(null); 
+        setUserProfile(null);
     } catch (error) {
         console.error("[AuthContext] Firebase sign out error:", error);
-        setCurrentUser(null); // Ensure local state is cleared even on Firebase error
+        setCurrentUser(null); 
+        setUserProfile(null);
         throw error; 
     }
   };
 
   const value = {
     currentUser,
-    loading, // This loading reflects the onAuthStateChanged status
+    userProfile,
+    loading,
     login,
     signup,
     logout,
