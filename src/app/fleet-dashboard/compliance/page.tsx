@@ -44,6 +44,14 @@ const samplePucCertificates: ComplianceDocument[] = [
   { id: "PUC003", vehicleId: "TN-005", type: "BS4 Diesel", issueDate: "2023-05-10", expiryDate: "2024-05-09", status: "Expired" },
 ];
 
+const sampleRcDocuments: ComplianceDocument[] = [
+  { id: "RC001", vehicleId: "TN-001", type: "Vehicle RC Book", issueDate: "2021-04-10", expiryDate: "2036-04-09", status: "Valid" },
+  { id: "RC002", vehicleId: "TN-002", type: "Vehicle RC Card", issueDate: "2022-09-20", expiryDate: "2037-09-19", status: "Valid" },
+  { id: "RC003", vehicleId: "TN-003", type: "Vehicle RC Book", issueDate: "2019-07-01", expiryDate: "2034-06-30", status: "Valid" },
+  { id: "RC004", vehicleId: "TN-006", type: "Vehicle RC Card", issueDate: "2023-11-05", expiryDate: "2024-11-04", status: "Expiring Soon" }, // Example for expiring soon if validity is short
+];
+
+
 const getStatusBadgeVariant = (status: DocumentStatus) => {
   switch (status) {
     case "Valid":
@@ -172,6 +180,13 @@ export default function ComplianceDocumentsPage() {
         documents={sampleInsurance} 
         typeLabel="Policy Type"
         idColumnName="Policy ID"
+      />
+       <ComplianceSection 
+        title="Vehicle RC Documents" 
+        icon={FileText} // Using FileText for RC documents as well
+        documents={sampleRcDocuments} 
+        typeLabel="RC Type"
+        idColumnName="RC ID"
       />
       <ComplianceSection 
         title="Driver Licenses" 
