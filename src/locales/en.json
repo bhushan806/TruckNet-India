@@ -117,7 +117,59 @@
   "fleetDashboard.businessAnalytics": "Business Analytics Overview",
   "fleetDashboard.businessAnalyticsDesc": "Key performance indicators for your business.",
   "fleetDashboard.liveTruckTracking": "Live Truck Tracking (Simulated)",
-  "fleetDashboard.liveTruckTrackingDesc": "Real-time map view of an active truck's location."
-}
+  "fleetDashboard.liveTruckTrackingDesc": "Real-time map view of an active truck's location.",
 
-    
+  "terms.pageTitle": "Terms of Service",
+  "terms.pageDescription": "Please read these terms carefully before using Our Service.",
+  "terms.contentTitle": "TruckNet India - Terms and Conditions",
+  "terms.lastUpdated": "Last updated: {date}",
+  "terms.section1Title": "1. Introduction",
+  "terms.section1Content": {
+    "p1": "Welcome to TruckNet India ('Company', 'we', 'our', 'us')! These Terms of Service ('Terms', 'Terms of Service') govern your use of our web pages located at [Your Website URL] (together or individually 'Service') operated by TruckNet India.",
+    "p2": "Our Privacy Policy also governs your use of our Service and explains how we collect, safeguard and disclose information that results from your use of our web pages. Please read it here [Link to Privacy Policy]."
+  },
+  "terms.section2Title": "2. Using Our Service",
+  "terms.section2Content": {
+    "p1": "You agree to use the Service only for lawful purposes and in accordance with these Terms. You agree not to use the Service:",
+    "listItem1": "In any way that violates any applicable national or international law or regulation.",
+    "listItem2": "For the purpose of exploiting, harming, or attempting to exploit or harm minors in any way by exposing them to inappropriate content or otherwise.",
+    "listItem3": "To transmit, or procure the sending of, any advertising or promotional material, including any 'junk mail', 'chain letter,' 'spam,' or any other similar solicitation."
+  },
+  "terms.section3Title": "3. Accounts",
+  "terms.section3Content": {
+    "p1": "When you create an account with us, you guarantee that you are above the age of 18, and that the information you provide us is accurate, complete, and current at all times. Inaccurate, incomplete, or obsolete information may result in the immediate termination of your account on Service."
+  },
+  "terms.section4Title": "4. Intellectual Property",
+  "terms.section4Content": {
+    "p1": "Service and its original content (excluding Content provided by users), features and functionality are and will remain the exclusive property of TruckNet India and its licensors. Service is protected by copyright, trademark, and other laws of both the India and foreign countries."
+  },
+  "terms.contactUs": "If you have any questions about these Terms, please contact us at support@trucknet.india.",
+  "terms.backToHome": "Back to Home",
+
+  "privacy.pageTitle": "Privacy Policy",
+  "privacy.pageDescription": "This policy describes how we handle your information.",
+  "privacy.contentTitle": "TruckNet India - Privacy Policy",
+  "privacy.lastUpdated": "Last updated: {date}",
+  "privacy.section1Title": "1. Information We Collect",
+  "privacy.section1Content": {
+    "p1": "We collect information that you provide directly to us when you use our Service. This may include personal information such as your name, email address, phone number, and company details when you create an account, request customer support, or otherwise communicate with us.",
+    "p2": "We may also collect information automatically when you use our Service, such as your IP address, device type, operating system, browser type, and information about your usage of the Service."
+  },
+  "privacy.section2Title": "2. How We Use Your Information",
+  "privacy.section2Content": {
+    "p1": "We use the information we collect for various purposes, including to:",
+    "listItem1": "Provide, operate, and maintain our Service.",
+    "listItem2": "Improve, personalize, and expand our Service.",
+    "listItem3": "Understand and analyze how you use our Service."
+  },
+  "privacy.section3Title": "3. Information Sharing and Disclosure",
+  "privacy.section3Content": {
+    "p1": "We do not sell your personal information. We may share information with third-party service providers to perform tasks on our behalf and to assist us in operating our Service, conducting our business, or servicing you, so long as those parties agree to keep this information confidential."
+  },
+  "privacy.section4Title": "4. Data Security",
+  "privacy.section4Content": {
+    "p1": "We use administrative, technical, and physical security measures to help protect your personal information. While we have taken reasonable steps to secure the personal information you provide to us, please be aware that no security measures are perfect or impenetrable, and no method of data transmission can be guaranteed against any interception or other type of misuse."
+  },
+  "privacy.contactUs": "If you have any questions about this Privacy Policy, please contact us at privacy@trucknet.india.",
+  "privacy.backToHome": "Back to Home"
+}

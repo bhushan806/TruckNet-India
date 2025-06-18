@@ -38,19 +38,19 @@ export default function SignupPage() {
     if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
-        title: t('signuppage.authOfflineTitle'), // Translate
-        description: authServiceWarning || "Cannot sign up due to a system configuration issue. Please check warnings or contact support.", // Part translate
+        title: t('signuppage.authOfflineTitle'), 
+        description: authServiceWarning || t('signuppage.authOfflineDefaultWarning', {defaultValue: "Cannot sign up due to a system configuration issue. Please check warnings or contact support."}), 
         duration: 7000,
       });
       return;
     }
 
     if (password !== confirmPassword) {
-      toast({ variant: "destructive", title: "Passwords do not match" }); // Translate
+      toast({ variant: "destructive", title: t('signuppage.passwordsNoMatchError', { defaultValue: "Passwords do not match" }) }); 
       return;
     }
     if (password.length < 6) {
-        toast({ variant: "destructive", title: "Password Too Short", description: "Password should be at least 6 characters long." }); // Translate
+        toast({ variant: "destructive", title: t('signuppage.passwordTooShortErrorTitle', { defaultValue: "Password Too Short"}), description: t('signuppage.passwordTooShortErrorDesc', { defaultValue: "Password should be at least 6 characters long."}) }); 
         return;
     }
 
@@ -59,34 +59,34 @@ export default function SignupPage() {
       const userCredential = await signup(email, password);
       if (userCredential) {
         toast({
-          title: "Signup Successful!", // Translate
-          description: "Your account has been created. Redirecting...", // Translate
+          title: t('signuppage.signupSuccessTitle', {defaultValue: "Signup Successful!"}), 
+          description: t('signuppage.accountCreatedDesc', {defaultValue: "Your account has been created. Redirecting..."}), 
         });
         router.push('/fleet-dashboard'); 
       }
     } catch (error: any) {
       console.error("Signup Page Error:", error);
-      let errorMessage = "An unknown error occurred during signup."; // Translate
+      let errorMessage = t('signuppage.unknownSignupError', {defaultValue: "An unknown error occurred during signup."}); 
       if (error.code) {
         switch (error.code) {
           case 'auth/email-already-in-use':
-            errorMessage = "This email is already registered. Try logging in."; // Translate
+            errorMessage = t('signuppage.emailInUseError', {defaultValue: "This email is already registered. Try logging in."}); 
             break;
           case 'auth/invalid-email':
-            errorMessage = "The email address is not valid."; // Translate
+            errorMessage = t('signuppage.invalidEmailError', {defaultValue: "The email address is not valid."}); 
             break;
           case 'auth/weak-password':
-            errorMessage = "The password is too weak. Please choose a stronger password."; // Translate
+            errorMessage = t('signuppage.weakPasswordError', {defaultValue: "The password is too weak. Please choose a stronger password."}); 
             break;
           default:
-             errorMessage = `Failed to create account: ${error.message || "Please try again or contact support."}`; // Translate
+             errorMessage = t('signuppage.defaultSignupFailedError', {message: error.message || "Please try again or contact support."}); 
         }
       } else if (error.message) { 
          errorMessage = error.message;
       }
       toast({
         variant: "destructive",
-        title: "Signup Error", // Translate
+        title: t('signuppage.signupErrorTitle', {defaultValue: "Signup Error"}), 
         description: errorMessage,
       });
     } finally {
@@ -182,8 +182,8 @@ export default function SignupPage() {
             </Button>
             <p className="text-xs text-center text-muted-foreground">
               {t('signuppage.agreement', {
-                termsLink: <Link href="/terms" className="underline hover:text-primary">{t('signuppage.termsLinkText')}</Link>,
-                privacyLink: <Link href="/privacy" className="underline hover:text-primary">{t('signuppage.privacyLinkText')}</Link>
+                termsLinkText: <Link href="/terms" className="underline hover:text-primary">{t('signuppage.termsLinkText')}</Link>,
+                privacyLinkText: <Link href="/privacy" className="underline hover:text-primary">{t('signuppage.privacyLinkText')}</Link>
               })}
             </p>
           </CardFooter>
@@ -206,5 +206,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
-    

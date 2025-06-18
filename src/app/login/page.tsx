@@ -28,13 +28,13 @@ export default function LoginPage() {
   useEffect(() => {
     if (!authLoading && currentUser && isAuthServiceAvailable) {
       toast({
-        title: "Already Logged In", // Consider translating
-        description: "Redirecting to your portal...", // Consider translating
+        title: t('loginpage.alreadyLoggedInTitle', { defaultValue: "Already Logged In" }),
+        description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting to your portal..." }),
         duration: 2500,
       });
       router.push('/fleet-dashboard'); 
     }
-  }, [currentUser, authLoading, router, toast, isAuthServiceAvailable]);
+  }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, t]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,19 +42,19 @@ export default function LoginPage() {
     if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
-        title: t('loginpage.authOfflineTitle'), // Translate
-        description: authServiceWarning || "Cannot log in due to a system configuration issue. Please check warnings or contact support.", // Part could be translated
+        title: t('loginpage.authOfflineTitle'), 
+        description: authServiceWarning || t('loginpage.authOfflineDefaultWarning', {defaultValue: "Cannot log in due to a system configuration issue. Please check warnings or contact support."}), 
         duration: 7000,
       });
       return;
     }
 
     if (!email) {
-      toast({ variant: "destructive", title: "Email is required" }); // Translate
+      toast({ variant: "destructive", title: t('loginpage.emailRequiredError', {defaultValue: "Email is required"}) }); 
       return;
     }
     if (!password) {
-        toast({ variant: "destructive", title: "Password is required" }); // Translate
+        toast({ variant: "destructive", title: t('loginpage.passwordRequiredError', { defaultValue: "Password is required" }) }); 
         return;
       }
 
@@ -63,39 +63,39 @@ export default function LoginPage() {
       const userCredential = await login(email, password);
       if (userCredential) { 
         toast({
-          title: "Login Successful!", // Translate
-          description: "Welcome back! Redirecting...",  // Translate
+          title: t('loginpage.loginSuccessTitle', {defaultValue: "Login Successful!"}), 
+          description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back! Redirecting..."}),  
         });
         router.push('/fleet-dashboard'); 
       }
     } catch (error: any) {
       console.error("Login Page Error:", error);
-      let errorMessage = "An unknown error occurred during login."; // Translate
+      let errorMessage = t('loginpage.unknownLoginError', {defaultValue: "An unknown error occurred during login."}); 
       if (error.code) {
         switch (error.code) {
           case 'auth/user-not-found':
           case 'auth/wrong-password':
           case 'auth/invalid-credential': 
-            errorMessage = "Invalid email or password. Please check your credentials and try again."; // Translate
+            errorMessage = t('loginpage.invalidCredentialsError', { defaultValue: "Invalid email or password. Please check your credentials and try again."}); 
             break;
           case 'auth/invalid-email':
-            errorMessage = "The email address is not valid. Please enter a correctly formatted email."; // Translate
+            errorMessage = t('loginpage.invalidEmailError', { defaultValue: "The email address is not valid. Please enter a correctly formatted email."}); 
             break;
           case 'auth/too-many-requests':
-            errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later."; // Translate
+            errorMessage = t('loginpage.tooManyRequestsError', {defaultValue: "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later."}); 
             break;
           case 'auth/network-request-failed':
-            errorMessage = "A network error occurred. Please check your internet connection and try again."; // Translate
+            errorMessage = t('loginpage.networkError', {defaultValue: "A network error occurred. Please check your internet connection and try again."}); 
             break;
           default:
-            errorMessage = `Login failed: ${error.message || "An unexpected error occurred. Please try again or contact support."}`; // Translate error.message part carefully
+            errorMessage = t('loginpage.defaultLoginFailedError', {message: error.message || "An unexpected error occurred. Please try again or contact support."});
         }
       } else if (error.message) { 
          errorMessage = error.message;
       }
       toast({
         variant: "destructive",
-        title: "Login Failed", // Translate
+        title: t('loginpage.loginFailedTitle', { defaultValue: "Login Failed"}), 
         description: errorMessage,
       });
     } finally {
@@ -199,8 +199,8 @@ export default function LoginPage() {
             </Button>
             <p className="text-xs text-center text-muted-foreground">
               {t('loginpage.agreement', {
-                  termsLink: <Link href="/terms" className="underline hover:text-primary">{t('loginpage.termsLinkText')}</Link>,
-                  privacyLink: <Link href="/privacy" className="underline hover:text-primary">{t('loginpage.privacyLinkText')}</Link>
+                  termsLinkText: <Link href="/terms" className="underline hover:text-primary">{t('loginpage.termsLinkText')}</Link>,
+                  privacyLinkText: <Link href="/privacy" className="underline hover:text-primary">{t('loginpage.privacyLinkText')}</Link>
               })}
             </p>
           </CardFooter>
@@ -223,5 +223,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
