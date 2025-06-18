@@ -5,19 +5,19 @@
 import React from 'react';
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { LogIn, LogOut, Truck, Loader2, Globe } from "lucide-react"; 
+import { LogIn, LogOut, Truck, Loader2 } from "lucide-react";
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext"; 
+import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export function Header() {
   const { toast } = useToast();
   const router = useRouter();
-  const { currentUser, logout, loading: authLoading, isAuthServiceAvailable } = useAuth(); 
-  const { t, changeLanguage, language: currentLanguage, translationsLoading } = useTranslation();
+  const { currentUser, logout, loading: authLoading, isAuthServiceAvailable } = useAuth();
+  const { t, translationsLoading } = useTranslation();
 
   const handleLogout = async () => {
     if (!isAuthServiceAvailable) {
@@ -27,16 +27,16 @@ export function Header() {
     try {
       await logout();
       toast({
-        title: t('logout'), // Assuming you have a 'logout.successTitle' key
-        description: "You have been successfully logged out.", // This could also be translated
+        title: t('logout'),
+        description: "You have been successfully logged out.",
       });
-      router.push('/login'); 
+      router.push('/login');
     } catch (error) {
       console.error("Logout failed:", error);
       toast({
         variant: "destructive",
-        title: "Logout Failed", // Translate this
-        description: "Could not log you out. Please try again.", // Translate this
+        title: "Logout Failed",
+        description: "Could not log you out. Please try again.",
       });
     }
   };
@@ -66,29 +66,6 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          {/* Language Switcher */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Globe className="h-5 w-5 text-muted-foreground hidden sm:inline-block" />
-            <span className="text-sm text-muted-foreground mr-1 hidden md:inline-block">{t('changeLanguage')}</span>
-            <Button
-                variant={currentLanguage === 'en' ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeLanguage('en')}
-                className="text-xs px-2 py-1 h-auto sm:px-3"
-                disabled={translationsLoading}
-            >
-                {t('english')}
-            </Button>
-            <Button
-                variant={currentLanguage === 'hi' ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeLanguage('hi')}
-                className="text-xs px-2 py-1 h-auto sm:px-3"
-                disabled={translationsLoading}
-            >
-                {t('hindi')}
-            </Button>
-          </div>
           {/* Auth Buttons */}
           {authLoading && isAuthServiceAvailable ? (
             <Button variant="outline" size="sm" disabled>
@@ -106,9 +83,9 @@ export function Header() {
               </Button>
             </>
           ) : (
-            <Button 
-              asChild={isAuthServiceAvailable} 
-              variant="outline" 
+            <Button
+              asChild={isAuthServiceAvailable}
+              variant="outline"
               size="sm"
               disabled={!isAuthServiceAvailable}
               className={cn(!isAuthServiceAvailable && "cursor-not-allowed opacity-70")}
@@ -131,5 +108,3 @@ export function Header() {
     </header>
   );
 }
-
-    

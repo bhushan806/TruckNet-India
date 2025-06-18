@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/Header';
 import { SidebarNav } from '@/components/layout/SidebarNav';
+import { FooterActions } from '@/components/layout/FooterActions'; // Import FooterActions
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  
-  // List of routes that should not have the main app shell (sidebar/header)
-  const noShellRoutes = ['/login', '/signup', '/forgot-password', '/terms', '/privacy']; // Add other full-page routes here
+
+  const noShellRoutes = ['/login', '/signup', '/forgot-password', '/terms', '/privacy'];
 
   if (noShellRoutes.includes(pathname)) {
     return <>{children}</>;
@@ -24,8 +24,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <Header />
-        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background text-foreground">
-          {children}
+        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background text-foreground flex flex-col min-h-[calc(100vh-4rem)]"> {/* Ensure main takes up height */}
+          <div className="flex-grow"> {/* Content grows to push footer down */}
+            {children}
+          </div>
+          <FooterActions /> {/* Add FooterActions here */}
         </main>
       </SidebarInset>
     </SidebarProvider>
