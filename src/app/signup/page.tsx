@@ -14,11 +14,13 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from "@/contexts/AuthContext"; 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/hooks/useTranslation"; // Import useTranslation
 
 export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { signup, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth(); 
+  const { t } = useTranslation(); // Use the translation hook
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -36,27 +38,19 @@ export default function SignupPage() {
     if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
-        title: "Signup System Unavailable",
-        description: authServiceWarning || "Cannot sign up due to a system configuration issue. Please check warnings or contact support.",
+        title: t('signuppage.authOfflineTitle'), // Translate
+        description: authServiceWarning || "Cannot sign up due to a system configuration issue. Please check warnings or contact support.", // Part translate
         duration: 7000,
       });
       return;
     }
 
     if (password !== confirmPassword) {
-      toast({
-        variant: "destructive",
-        title: "Passwords do not match",
-        description: "Please ensure your passwords match.",
-      });
+      toast({ variant: "destructive", title: "Passwords do not match" }); // Translate
       return;
     }
     if (password.length < 6) {
-        toast({
-            variant: "destructive",
-            title: "Password Too Short",
-            description: "Password should be at least 6 characters long.",
-        });
+        toast({ variant: "destructive", title: "Password Too Short", description: "Password should be at least 6 characters long." }); // Translate
         return;
     }
 
@@ -65,35 +59,34 @@ export default function SignupPage() {
       const userCredential = await signup(email, password);
       if (userCredential) {
         toast({
-          title: "Signup Successful!",
-          description: "Your account has been created. Redirecting...",
+          title: "Signup Successful!", // Translate
+          description: "Your account has been created. Redirecting...", // Translate
         });
         router.push('/fleet-dashboard'); 
       }
-      // If userCredential is null, signup was blocked, toast already shown by AuthContext.
     } catch (error: any) {
       console.error("Signup Page Error:", error);
-      let errorMessage = "An unknown error occurred during signup.";
+      let errorMessage = "An unknown error occurred during signup."; // Translate
       if (error.code) {
         switch (error.code) {
           case 'auth/email-already-in-use':
-            errorMessage = "This email is already registered. Try logging in.";
+            errorMessage = "This email is already registered. Try logging in."; // Translate
             break;
           case 'auth/invalid-email':
-            errorMessage = "The email address is not valid.";
+            errorMessage = "The email address is not valid."; // Translate
             break;
           case 'auth/weak-password':
-            errorMessage = "The password is too weak. Please choose a stronger password.";
+            errorMessage = "The password is too weak. Please choose a stronger password."; // Translate
             break;
           default:
-             errorMessage = `Failed to create account: ${error.message || "Please try again or contact support."}`;
+             errorMessage = `Failed to create account: ${error.message || "Please try again or contact support."}`; // Translate
         }
       } else if (error.message) { 
          errorMessage = error.message;
       }
       toast({
         variant: "destructive",
-        title: "Signup Error",
+        title: "Signup Error", // Translate
         description: errorMessage,
       });
     } finally {
@@ -105,7 +98,7 @@ export default function SignupPage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading authentication status...</p>
+        <p className="mt-4 text-muted-foreground">{t('loading')}...</p>
       </div>
     );
   }
@@ -116,11 +109,11 @@ export default function SignupPage() {
         <CardHeader className="space-y-2 text-center">
           <div className="flex justify-center items-center mb-4 gap-2">
             <Truck className="h-10 w-10 text-primary" />
-            <span className="text-2xl font-bold text-primary">TruckNet India</span>
+            <span className="text-2xl font-bold text-primary">{t('truckNetIndia')}</span>
           </div>
-          <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
+          <CardTitle className="text-3xl font-bold">{t('signuppage.title')}</CardTitle>
           <CardDescription>
-            Join TruckNet India to manage your transportation needs.
+            {t('signuppage.description')}
           </CardDescription>
         </CardHeader>
 
@@ -128,11 +121,13 @@ export default function SignupPage() {
            <div className="px-6 pb-4">
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Important: Account Creation Offline</AlertTitle>
+              <AlertTitle>{t('signuppage.authOfflineTitle')}</AlertTitle>
               <AlertDescription className="text-xs space-y-1">
-                <p className="font-semibold">Account creation and other Firebase-dependent features are currently disabled.</p>
-                <pre className="whitespace-pre-wrap bg-red-900/20 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight">{authServiceWarning}</pre>
-                <p className="mt-1">Please review the instructions above and in your browser console to resolve this environment setup issue.</p>
+                <p className="font-semibold">{t('signuppage.authOfflineWarning1')}</p>
+                 {authServiceWarning.includes("NEXT_PUBLIC_FIREBASE_API_KEY") && 
+                    <pre className="whitespace-pre-wrap bg-red-900/20 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight">{authServiceWarning}</pre>
+                 }
+                <p className="mt-1">{t('signuppage.authOfflineWarning2')}</p>
               </AlertDescription>
             </Alert>
           </div>
@@ -141,11 +136,11 @@ export default function SignupPage() {
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">{t('signuppage.emailLabel')}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder={t('signuppage.emailPlaceholder')}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -154,11 +149,11 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password (min. 6 characters)</Label>
+              <Label htmlFor="password">{t('signuppage.passwordLabel')}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                placeholder={t('signuppage.passwordPlaceholder')}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -167,11 +162,11 @@ export default function SignupPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <Label htmlFor="confirm-password">{t('signuppage.confirmPasswordLabel')}</Label>
               <Input
                 id="confirm-password"
                 type="password"
-                placeholder="••••••••"
+                placeholder={t('signuppage.passwordPlaceholder')}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -183,16 +178,19 @@ export default function SignupPage() {
           <CardFooter className="flex flex-col gap-4 pt-2">
             <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isSubmitting || !isAuthServiceAvailable || authLoading}>
               {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
-              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? 'Creating Account...' : 'Sign Up'}
+              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? t('signuppage.submitButtonLoading') : t('signuppage.submitButton')}
             </Button>
             <p className="text-xs text-center text-muted-foreground">
-              By signing up, you agree to our <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
+              {t('signuppage.agreement', {
+                termsLink: <Link href="/terms" className="underline hover:text-primary">{t('signuppage.termsLinkText')}</Link>,
+                privacyLink: <Link href="/privacy" className="underline hover:text-primary">{t('signuppage.privacyLinkText')}</Link>
+              })}
             </p>
           </CardFooter>
         </form>
       </Card>
       <p className="mt-8 text-center text-sm text-muted-foreground">
-        Already have an account?{' '}
+        {t('signuppage.loginPrompt')}{' '}
         <Link 
             href="/login" 
             className={cn(
@@ -202,9 +200,11 @@ export default function SignupPage() {
             aria-disabled={!isAuthServiceAvailable || authLoading}
             tabIndex={(!isAuthServiceAvailable || authLoading) ? -1 : undefined}
         >
-          Log in
+          {t('signuppage.loginLink')}
         </Link>
       </p>
     </div>
   );
 }
+
+    

@@ -4,7 +4,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/layout/AppShell';
 import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider } from '@/contexts/AuthContext'; // Import AuthProvider
+import { AuthProvider } from '@/contexts/AuthContext';
+import { LanguageProvider } from '@/contexts/LanguageContext'; // Import LanguageProvider
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -29,13 +30,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <AuthProvider> {/* Wrap AppShell (or its content) with AuthProvider */}
-          <AppShell>
-            {children}
-          </AppShell>
-          <Toaster />
+        <AuthProvider>
+          <LanguageProvider> {/* Wrap AppShell (or its content) with LanguageProvider */}
+            <AppShell>
+              {children}
+            </AppShell>
+            <Toaster />
+          </LanguageProvider>
         </AuthProvider>
       </body>
     </html>
   );
 }
+
+    

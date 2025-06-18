@@ -14,11 +14,13 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from "@/contexts/AuthContext"; 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/hooks/useTranslation"; // Import useTranslation
 
 export default function LoginPage() {
   const { toast } = useToast(); 
   const router = useRouter();
   const { login, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth(); 
+  const { t } = useTranslation(); // Use the translation hook
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false); 
@@ -26,12 +28,10 @@ export default function LoginPage() {
   useEffect(() => {
     if (!authLoading && currentUser && isAuthServiceAvailable) {
       toast({
-        title: "Already Logged In",
-        description: "Redirecting to your portal...",
+        title: "Already Logged In", // Consider translating
+        description: "Redirecting to your portal...", // Consider translating
         duration: 2500,
       });
-      // Determine user type and redirect accordingly - for now, default to fleet-dashboard
-      // In a real app, you might check user role from currentUser.customClaims or similar
       router.push('/fleet-dashboard'); 
     }
   }, [currentUser, authLoading, router, toast, isAuthServiceAvailable]);
@@ -42,70 +42,60 @@ export default function LoginPage() {
     if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
-        title: "Login System Unavailable",
-        description: authServiceWarning || "Cannot log in due to a system configuration issue. Please check warnings or contact support.",
+        title: t('loginpage.authOfflineTitle'), // Translate
+        description: authServiceWarning || "Cannot log in due to a system configuration issue. Please check warnings or contact support.", // Part could be translated
         duration: 7000,
       });
       return;
     }
 
     if (!email) {
-      toast({
-        variant: "destructive",
-        title: "Email is required",
-        description: "Please enter your email address.",
-      });
+      toast({ variant: "destructive", title: "Email is required" }); // Translate
       return;
     }
     if (!password) {
-        toast({
-          variant: "destructive",
-          title: "Password is required",
-          description: "Please enter your password.",
-        });
+        toast({ variant: "destructive", title: "Password is required" }); // Translate
         return;
       }
 
     setIsSubmitting(true);
     try {
       const userCredential = await login(email, password);
-      if (userCredential) { // login function in AuthContext now returns null if auth service is disabled
+      if (userCredential) { 
         toast({
-          title: "Login Successful!",
-          description: "Welcome back! Redirecting...", 
+          title: "Login Successful!", // Translate
+          description: "Welcome back! Redirecting...",  // Translate
         });
-        // Determine user type and redirect accordingly
         router.push('/fleet-dashboard'); 
       }
-      // If userCredential is null, it means login was blocked by AuthContext due to config issues, toast already shown by AuthContext.
     } catch (error: any) {
       console.error("Login Page Error:", error);
-      let errorMessage = "An unknown error occurred during login.";
+      let errorMessage = "An unknown error occurred during login."; // Translate
       if (error.code) {
         switch (error.code) {
           case 'auth/user-not-found':
           case 'auth/wrong-password':
-          case 'auth/invalid-credential': // Catches common invalid email/password cases
-            errorMessage = "Invalid email or password. Please check your credentials and try again.";
+          case 'auth/invalid-credential': 
+            errorMessage = "Invalid email or password. Please check your credentials and try again."; // Translate
             break;
           case 'auth/invalid-email':
-            errorMessage = "The email address is not valid. Please enter a correctly formatted email.";
+            errorMessage = "The email address is not valid. Please enter a correctly formatted email."; // Translate
             break;
           case 'auth/too-many-requests':
-            errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.";
+            errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later."; // Translate
             break;
           case 'auth/network-request-failed':
-            errorMessage = "A network error occurred. Please check your internet connection and try again.";
+            errorMessage = "A network error occurred. Please check your internet connection and try again."; // Translate
             break;
           default:
-            errorMessage = `Login failed: ${error.message || "An unexpected error occurred. Please try again or contact support."}`;
+            errorMessage = `Login failed: ${error.message || "An unexpected error occurred. Please try again or contact support."}`; // Translate error.message part carefully
         }
       } else if (error.message) { 
          errorMessage = error.message;
       }
       toast({
         variant: "destructive",
-        title: "Login Failed",
+        title: "Login Failed", // Translate
         description: errorMessage,
       });
     } finally {
@@ -113,12 +103,11 @@ export default function LoginPage() {
     }
   };
   
-  // Display loading indicator if auth state is loading AND firebase service is expected to be available
   if (authLoading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading authentication status...</p>
+        <p className="mt-4 text-muted-foreground">{t('loading')}...</p>
       </div>
     );
   }
@@ -129,11 +118,11 @@ export default function LoginPage() {
         <CardHeader className="space-y-2 text-center">
           <div className="flex justify-center items-center mb-4 gap-2">
             <Truck className="h-10 w-10 text-primary" />
-            <span className="text-2xl font-bold text-primary">TruckNet India</span>
+            <span className="text-2xl font-bold text-primary">{t('truckNetIndia')}</span>
           </div>
-          <CardTitle className="text-3xl font-bold">Login</CardTitle>
+          <CardTitle className="text-3xl font-bold">{t('loginpage.title')}</CardTitle>
           <CardDescription>
-            Access your dashboard.
+            {t('loginpage.description')}
           </CardDescription>
         </CardHeader>
         
@@ -141,11 +130,13 @@ export default function LoginPage() {
           <div className="px-6 pb-4">
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Important: Authentication System Offline</AlertTitle>
+              <AlertTitle>{t('loginpage.authOfflineTitle')}</AlertTitle>
               <AlertDescription className="text-xs space-y-1">
-                <p className="font-semibold">Login and other Firebase-dependent features are currently disabled.</p>
-                <p className="font-mono bg-destructive/10 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight whitespace-pre-wrap">{authServiceWarning}</p>
-                <p className="mt-1">Please carefully review the instructions above and in your browser's developer console to resolve this Firebase environment setup issue.</p>
+                <p className="font-semibold">{t('loginpage.authOfflineWarning1')}</p>
+                {authServiceWarning.includes("NEXT_PUBLIC_FIREBASE_API_KEY") && 
+                  <p className="font-mono bg-destructive/10 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight whitespace-pre-wrap">{authServiceWarning}</p>
+                }
+                <p className="mt-1">{t('loginpage.authOfflineWarning2')}</p>
               </AlertDescription>
             </Alert>
           </div>
@@ -154,12 +145,12 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">{t('loginpage.emailLabel')}</Label>
               <Input
                 id="email"
                 name="email" 
                 type="email"
-                placeholder="you@example.com"
+                placeholder={t('loginpage.emailPlaceholder')}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -169,11 +160,11 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t('loginpage.passwordLabel')}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                placeholder={t('loginpage.passwordPlaceholder')}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -184,7 +175,7 @@ export default function LoginPage() {
             </div>
              <div className="flex items-center justify-between text-sm">
               <Link
-                href="/forgot-password" // This page doesn't exist yet, but link is conventional
+                href="/forgot-password" 
                 className={cn(
                   "text-muted-foreground hover:text-primary hover:underline",
                   (!isAuthServiceAvailable || authLoading || isSubmitting) && "pointer-events-none opacity-50"
@@ -192,7 +183,7 @@ export default function LoginPage() {
                 aria-disabled={!isAuthServiceAvailable || authLoading || isSubmitting}
                 tabIndex={(!isAuthServiceAvailable || authLoading || isSubmitting) ? -1 : undefined}
               >
-                Forgot password?
+                {t('loginpage.forgotPassword')}
               </Link>
             </div>
           </CardContent>
@@ -204,16 +195,19 @@ export default function LoginPage() {
               aria-disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
             >
               {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
-              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? 'Processing...' : 'Login'}
+              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? t('loginpage.submitButtonLoading') : t('loginpage.submitButton')}
             </Button>
             <p className="text-xs text-center text-muted-foreground">
-              By logging in, you agree to our <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
+              {t('loginpage.agreement', {
+                  termsLink: <Link href="/terms" className="underline hover:text-primary">{t('loginpage.termsLinkText')}</Link>,
+                  privacyLink: <Link href="/privacy" className="underline hover:text-primary">{t('loginpage.privacyLinkText')}</Link>
+              })}
             </p>
           </CardFooter>
         </form>
       </Card>
        <p className="mt-8 text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{' '}
+        {t('loginpage.signupPrompt')}{' '}
         <Link 
           href="/signup" 
           className={cn(
@@ -223,9 +217,11 @@ export default function LoginPage() {
           aria-disabled={!isAuthServiceAvailable || authLoading || isSubmitting}
           tabIndex={(!isAuthServiceAvailable || authLoading || isSubmitting) ? -1 : undefined}
         >
-          Sign up
+          {t('loginpage.signupLink')}
         </Link>
       </p>
     </div>
   );
 }
+
+    

@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/useTranslation"; // Import useTranslation
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -89,6 +90,7 @@ const chartConfig = {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
+  const { t } = useTranslation(); // Use translation
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
 
   const handleSearchDriver = () => {
@@ -117,10 +119,10 @@ export default function FleetDashboardPage() {
        <Card className="bg-card border-none shadow-none p-0">
         <CardHeader className="p-0">
           <CardTitle className="text-3xl font-bold text-primary flex items-center gap-2">
-             <Briefcase className="h-8 w-8"/> Owner Dashboard
+             <Briefcase className="h-8 w-8"/> {t('fleetDashboard.pageTitle')}
           </CardTitle>
           <CardDescription className="text-lg text-muted-foreground mt-1">
-            Oversee fleet operations, track financials, manage drivers & vehicles, and leverage AI.
+            {t('fleetDashboard.pageDescription')}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -128,55 +130,55 @@ export default function FleetDashboardPage() {
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Trucks</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('fleetDashboard.totalTrucks')}</CardTitle>
             <Truck className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{totalFleetSize}</div>
-            <p className="text-xs text-muted-foreground">Owned and operated vehicles</p>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.totalTrucksDesc')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">On Road</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('fleetDashboard.onRoad')}</CardTitle>
             <PieChart className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{trucksOnRoad}</div>
-            <p className="text-xs text-muted-foreground">{utilizationPercentage}% of fleet active</p>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.onRoadDesc', { utilizationPercentage })}</p>
             <Progress value={utilizationPercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
          <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Available Trucks</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('fleetDashboard.availableTrucks')}</CardTitle>
             <Warehouse className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{availableTrucks}</div>
-            <p className="text-xs text-muted-foreground">{availablePercentage}% of fleet idle/ready</p>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.availableTrucksDesc', { availablePercentage })}</p>
             <Progress value={availablePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Maintenance</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('fleetDashboard.maintenance')}</CardTitle>
             <Wrench className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{maintenanceFleetSize}</div>
-            <p className="text-xs text-muted-foreground">{maintenancePercentage}% of fleet under service</p>
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.maintenanceDesc', { maintenancePercentage })}</p>
             <Progress value={maintenancePercentage} className="mt-2 h-2" />
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('fleetDashboard.monthlyRevenue')}</CardTitle>
             <DollarSign className="h-5 w-5 text-accent" />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">₹12,50,000</div>
-            <p className="text-xs text-muted-foreground">Current month estimate</p>
+            <div className="text-3xl font-bold">₹12,50,000</div> {/* This could be dynamic/translated if needed */}
+            <p className="text-xs text-muted-foreground">{t('fleetDashboard.monthlyRevenueDesc')}</p>
           </CardContent>
         </Card>
       </div>
@@ -186,9 +188,9 @@ export default function FleetDashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <ListChecks className="h-6 w-6 text-accent" />
-              Live Truck Status
+              {t('fleetDashboard.liveTruckStatus')}
             </CardTitle>
-            <CardDescription>Overview of current truck activities and locations.</CardDescription>
+            <CardDescription>{t('fleetDashboard.liveTruckStatusDesc')}</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -225,14 +227,14 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-6 w-6 text-accent" />
-                Financial Reports
+                {t('fleetDashboard.financialReports')}
               </CardTitle>
-              <CardDescription>Access earnings, expenses, and profitability.</CardDescription>
+              <CardDescription>{t('fleetDashboard.financialReportsDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Generate and download detailed financial statements.</p>
               <Link href="/fleet-dashboard/financial-reports" passHref>
-                <Button variant="outline" className="w-full sm:w-auto">View Reports</Button>
+                <Button variant="outline" className="w-full sm:w-auto">{t('fleetDashboard.viewReportsButton')}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -241,27 +243,27 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-6 w-6 text-accent" />
-                Driver Management
+                {t('fleetDashboard.driverManagement')}
               </CardTitle>
-              <CardDescription>Find specific drivers by name or ID, or manage all driver profiles.</CardDescription>
+              <CardDescription>{t('fleetDashboard.driverManagementDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex items-center space-x-2 mb-4">
                 <Input
                   type="text"
-                  placeholder="Search driver by name or ID..."
+                  placeholder={t('fleetDashboard.searchDriverPlaceholder')}
                   className="bg-input border-border focus:ring-primary flex-grow"
                   value={driverSearchQuery}
                   onChange={(e) => setDriverSearchQuery(e.target.value)}
                 />
                 <Button variant="default" onClick={handleSearchDriver}>
                   <SearchIcon className="h-4 w-4 mr-2 sm:hidden md:inline-block" />
-                  Search
+                  {t('fleetDashboard.searchDriverButton')}
                 </Button>
               </div>
               <p className="mb-2 text-sm text-muted-foreground">Onboard new drivers, track certifications, and view overall performance.</p>
               <Link href="/fleet-dashboard/drivers" passHref>
-                <Button variant="outline" className="w-full sm:w-auto">Manage All Drivers</Button>
+                <Button variant="outline" className="w-full sm:w-auto">{t('fleetDashboard.manageAllDriversButton')}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -270,14 +272,14 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <UserSearch className="h-6 w-6 text-accent" />
-                Find New Drivers
+                {t('fleetDashboard.findNewDrivers')}
               </CardTitle>
-              <CardDescription>Browse and recruit new drivers for your fleet.</CardDescription>
+              <CardDescription>{t('fleetDashboard.findNewDriversDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Discover qualified driver candidates to expand your team.</p>
               <Link href="/fleet-dashboard/find-drivers" passHref>
-                <Button variant="outline" className="w-full sm:w-auto">Browse Candidates</Button>
+                <Button variant="outline" className="w-full sm:w-auto">{t('fleetDashboard.browseCandidatesButton')}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -286,14 +288,14 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Wrench className="h-6 w-6 text-accent" />
-                Vehicle Management
+                {t('fleetDashboard.vehicleManagement')}
               </CardTitle>
-              <CardDescription>Oversee maintenance and vehicle details.</CardDescription>
+              <CardDescription>{t('fleetDashboard.vehicleManagementDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Track maintenance schedules, service history, and vehicle documentation.</p>
               <Link href="/fleet-dashboard/vehicles" passHref>
-                <Button variant="outline" className="w-full sm:w-auto">Manage Vehicles</Button>
+                <Button variant="outline" className="w-full sm:w-auto">{t('fleetDashboard.manageVehiclesButton')}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -302,14 +304,14 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-6 w-6 text-accent" />
-                Compliance &amp; Documents
+                {t('fleetDashboard.complianceDocs')}
               </CardTitle>
-              <CardDescription>Ensure all vehicles meet regulatory standards.</CardDescription>
+              <CardDescription>{t('fleetDashboard.complianceDocsDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
               <p className="mb-2 text-sm text-muted-foreground">Track permit renewals, insurance, and other essential documents.</p>
                <Link href="/fleet-dashboard/compliance" passHref>
-                <Button variant="outline" className="w-full sm:w-auto">View Compliance</Button>
+                <Button variant="outline" className="w-full sm:w-auto">{t('fleetDashboard.viewComplianceButton')}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -318,15 +320,15 @@ export default function FleetDashboardPage() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Sparkles className="h-6 w-6 text-accent"/>
-                    AI Assistant
+                    {t('fleetDashboard.aiAssistant')}
                 </CardTitle>
-                <CardDescription>Leverage AI for route optimization, support, and more.</CardDescription>
+                <CardDescription>{t('fleetDashboard.aiAssistantDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
                 <p className="mb-2 text-sm text-muted-foreground">Get intelligent suggestions for your fleet operations.</p>
                 <Link href="/" passHref>
                     <Button className="w-full sm:w-auto">
-                        Open AI Assistant
+                        {t('fleetDashboard.openAIAssistantButton')}
                         <ExternalLink className="ml-2 h-4 w-4" />
                     </Button>
                 </Link>
@@ -339,9 +341,9 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="h-6 w-6 text-accent"/>
-                Business Analytics Overview
+                {t('fleetDashboard.businessAnalytics')}
               </CardTitle>
-              <CardDescription>Key performance indicators for your business.</CardDescription>
+              <CardDescription>{t('fleetDashboard.businessAnalyticsDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="pr-0">
               <ChartContainer config={chartConfig} className="aspect-auto h-[350px] w-full">
@@ -377,9 +379,9 @@ export default function FleetDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MapIcon className="h-6 w-6 text-accent"/>
-                Live Truck Tracking (Simulated)
+                {t('fleetDashboard.liveTruckTracking')}
               </CardTitle>
-              <CardDescription>Real-time map view of an active truck's location.</CardDescription>
+              <CardDescription>{t('fleetDashboard.liveTruckTrackingDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <iframe
@@ -402,4 +404,5 @@ export default function FleetDashboardPage() {
     </div>
   );
 }
+
     
