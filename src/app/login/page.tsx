@@ -30,6 +30,8 @@ export default function LoginPage() {
         description: "Redirecting to your portal...",
         duration: 2500,
       });
+      // Determine user type and redirect accordingly - for now, default to fleet-dashboard
+      // In a real app, you might check user role from currentUser.customClaims or similar
       router.push('/fleet-dashboard'); 
     }
   }, [currentUser, authLoading, router, toast, isAuthServiceAvailable]);
@@ -67,14 +69,15 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const userCredential = await login(email, password);
-      if (userCredential) {
+      if (userCredential) { // login function in AuthContext now returns null if auth service is disabled
         toast({
           title: "Login Successful!",
           description: "Welcome back! Redirecting...", 
         });
+        // Determine user type and redirect accordingly
         router.push('/fleet-dashboard'); 
       }
-      // If userCredential is null, it means login was blocked by AuthContext due to config issues, toast already shown.
+      // If userCredential is null, it means login was blocked by AuthContext due to config issues, toast already shown by AuthContext.
     } catch (error: any) {
       console.error("Login Page Error:", error);
       let errorMessage = "An unknown error occurred during login.";
@@ -82,14 +85,20 @@ export default function LoginPage() {
         switch (error.code) {
           case 'auth/user-not-found':
           case 'auth/wrong-password':
-          case 'auth/invalid-credential':
-            errorMessage = "Invalid email or password. Please try again.";
+          case 'auth/invalid-credential': // Catches common invalid email/password cases
+            errorMessage = "Invalid email or password. Please check your credentials and try again.";
             break;
           case 'auth/invalid-email':
-            errorMessage = "The email address is not valid.";
+            errorMessage = "The email address is not valid. Please enter a correctly formatted email.";
+            break;
+          case 'auth/too-many-requests':
+            errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.";
+            break;
+          case 'auth/network-request-failed':
+            errorMessage = "A network error occurred. Please check your internet connection and try again.";
             break;
           default:
-            errorMessage = `Failed to login: ${error.message || "Please check credentials or contact support."}`;
+            errorMessage = `Login failed: ${error.message || "An unexpected error occurred. Please try again or contact support."}`;
         }
       } else if (error.message) { 
          errorMessage = error.message;
@@ -104,6 +113,7 @@ export default function LoginPage() {
     }
   };
   
+  // Display loading indicator if auth state is loading AND firebase service is expected to be available
   if (authLoading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -134,8 +144,8 @@ export default function LoginPage() {
               <AlertTitle>Important: Authentication System Offline</AlertTitle>
               <AlertDescription className="text-xs space-y-1">
                 <p className="font-semibold">Login and other Firebase-dependent features are currently disabled.</p>
-                <pre className="whitespace-pre-wrap bg-red-900/20 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight">{authServiceWarning}</pre>
-                <p className="mt-1">Please review the instructions above and in your browser console to resolve this environment setup issue.</p>
+                <p className="font-mono bg-destructive/10 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight whitespace-pre-wrap">{authServiceWarning}</p>
+                <p className="mt-1">Please carefully review the instructions above and in your browser's developer console to resolve this Firebase environment setup issue.</p>
               </AlertDescription>
             </Alert>
           </div>
@@ -155,6 +165,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
                 disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+                aria-disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
               />
             </div>
             <div className="space-y-2">
@@ -168,24 +179,30 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 className="bg-input border-border focus:ring-primary"
                 disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+                aria-disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
               />
             </div>
              <div className="flex items-center justify-between text-sm">
               <Link
-                href="/forgot-password" 
+                href="/forgot-password" // This page doesn't exist yet, but link is conventional
                 className={cn(
                   "text-muted-foreground hover:text-primary hover:underline",
-                  (!isAuthServiceAvailable || authLoading) && "pointer-events-none opacity-50"
+                  (!isAuthServiceAvailable || authLoading || isSubmitting) && "pointer-events-none opacity-50"
                 )}
-                aria-disabled={!isAuthServiceAvailable || authLoading}
-                tabIndex={(!isAuthServiceAvailable || authLoading) ? -1 : undefined}
+                aria-disabled={!isAuthServiceAvailable || authLoading || isSubmitting}
+                tabIndex={(!isAuthServiceAvailable || authLoading || isSubmitting) ? -1 : undefined}
               >
                 Forgot password?
               </Link>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button type="submit" className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" disabled={isSubmitting || !isAuthServiceAvailable || authLoading}>
+            <Button 
+              type="submit" 
+              className="w-full hover:shadow-md focus-visible:shadow-md transition-all duration-150 ease-in-out" 
+              disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+              aria-disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+            >
               {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
               {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? 'Processing...' : 'Login'}
             </Button>
@@ -201,10 +218,10 @@ export default function LoginPage() {
           href="/signup" 
           className={cn(
             "font-semibold text-primary hover:underline",
-            (!isAuthServiceAvailable || authLoading) && "pointer-events-none opacity-50"
+            (!isAuthServiceAvailable || authLoading || isSubmitting) && "pointer-events-none opacity-50"
           )}
-          aria-disabled={!isAuthServiceAvailable || authLoading}
-          tabIndex={(!isAuthServiceAvailable || authLoading) ? -1 : undefined}
+          aria-disabled={!isAuthServiceAvailable || authLoading || isSubmitting}
+          tabIndex={(!isAuthServiceAvailable || authLoading || isSubmitting) ? -1 : undefined}
         >
           Sign up
         </Link>

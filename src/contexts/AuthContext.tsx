@@ -18,8 +18,8 @@ import { AlertTriangle, Loader2 } from 'lucide-react';
 interface AuthContextType {
   currentUser: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<UserCredential | null>; // Can return null if auth disabled
-  signup: (email: string, password: string) => Promise<UserCredential | null>; // Can return null if auth disabled
+  login: (email: string, password: string) => Promise<UserCredential | null>;
+  signup: (email: string, password: string) => Promise<UserCredential | null>;
   logout: () => Promise<void>;
   isAuthServiceAvailable: boolean; 
   authServiceWarning: string | null;
@@ -39,62 +39,27 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-function FirebaseConfigWarningFallback({ message }: { message: string }) {
-  // This component is not used by default anymore, but kept for potential direct use.
-  // The primary warning is now shown on login/signup pages.
-  return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8">
-      <div className="bg-destructive text-destructive-foreground p-6 sm:p-8 rounded-lg shadow-2xl max-w-2xl w-full border-2 border-destructive-foreground/50">
-        <div className="flex items-center mb-4">
-          <AlertTriangle className="h-10 w-10 mr-4 text-destructive-foreground" />
-          <h1 className="text-2xl sm:text-3xl font-bold">Application Configuration Issue</h1>
-        </div>
-        <h2 className="text-lg sm:text-xl font-semibold mb-3">Firebase Not Configured Correctly</h2>
-        <p className="mb-4 text-sm sm:text-base">
-          Firebase-dependent features (like authentication) are currently disabled due to a configuration issue.
-        </p>
-        <div className="bg-black/20 p-4 rounded-md mb-4">
-          <p className="font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
-            {message}
-          </p>
-        </div>
-        <p className="text-sm sm:text-base">
-          Please check your browser's developer console for more detailed diagnostic messages from "[Firebase Diagnostics]".
-          Follow the instructions provided there (typically involving your '.env.local' file and restarting the server) to resolve this.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-
 export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // Start true until first check completes
   const { toast } = useToast(); 
   
-  // Use the initial warning from firebase.ts. This warning will persist if Firebase is not enabled.
-  const authServiceWarning = initialFirebaseConfigWarning;
-  const isAuthServiceAvailable = isFirebaseEffectivelyEnabled;
+  const authServiceWarning = initialFirebaseConfigWarning; // This comes directly from firebase.ts
+  const isAuthServiceAvailable = isFirebaseEffectivelyEnabled; // This also comes from firebase.ts
 
   useEffect(() => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
-      // If Firebase is not effectively enabled (due to config issues) or auth module is somehow null
-      // Log to console, but don't show full page error here. Login/Signup pages will show Alert.
-      if (authServiceWarning) {
-         console.warn("[AuthContext] Firebase Auth Service not available or misconfigured. Warning:", authServiceWarning);
-      } else {
-         console.warn("[AuthContext] Firebase Auth Service not available. Authentication features disabled.");
-      }
+      // Firebase is not configured or auth module is missing.
+      // Log to console is done in firebase.ts. Login/Signup pages will show Alert.
       setCurrentUser(null);
-      setLoading(false);
-      return;
+      setLoading(false); // Firebase check is done, no auth state to wait for.
+      return; // No need to set up onAuthStateChanged listener
     }
     
-    // Only set up onAuthStateChanged if Firebase auth is available and configured
+    // Firebase is configured, set up the listener.
     const unsubscribe = onAuthStateChanged(firebaseAuthModule, (user) => {
       setCurrentUser(user);
-      setLoading(false);
+      setLoading(false); // Auth state determined (or confirmed no user)
     }, (error) => {
       console.error("[AuthContext] onAuthStateChanged error:", error);
       toast({
@@ -103,15 +68,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: "Could not determine authentication state. Please try refreshing.",
         duration: 7000,
       });
-      setCurrentUser(null); // Ensure user is null on error
-      setLoading(false);
+      setCurrentUser(null); 
+      setLoading(false); // Error occurred, stop loading
     });
 
-    return unsubscribe;
-  }, [isAuthServiceAvailable, authServiceWarning, toast]); // Depend on these states
+    return unsubscribe; // Cleanup listener on unmount
+  }, [isAuthServiceAvailable, toast]); // Re-run if isAuthServiceAvailable changes (though it's constant after init)
   
-  // Initial loading state until Firebase check completes or onAuthStateChanged fires
-  if (loading) {
+  // Display a global loading indicator ONLY if we expect Firebase to be available.
+  // If Firebase is NOT available, loading should quickly become false (in useEffect) and app proceeds.
+  if (loading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -119,10 +85,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       </div>
     );
   }
+  // If loading is true but isAuthServiceAvailable is false, it means we are in the initial render cycle before useEffect sets loading to false.
+  // We can show a minimal loading or let children render (they will likely check isAuthServiceAvailable too).
+  // For simplicity, if loading is still true by this point and service is NOT available, we are likely in an intermediate state.
+  // Let children render; they should handle isAuthServiceAvailable. Or, if we want to be stricter:
+  if (loading && !isAuthServiceAvailable) {
+    // This state should be very brief, as useEffect will set loading to false quickly.
+    // Optionally, show a minimal loader or nothing to avoid flashes.
+    // For now, let it pass to render children, who should respect isAuthServiceAvailable.
+  }
+
 
   const login = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
-      toast({ variant: "destructive", title: "Login Unavailable", description: authServiceWarning || "Authentication service is not available due to a configuration issue.", duration: 7000 });
+      console.warn("[AuthContext] Login attempt while Firebase Auth service is unavailable.");
+      // Toast is now primarily handled by the login page itself if submit is attempted.
+      // This function could still be called programmatically, so a console warn is good.
       return null;
     }
     return signInWithEmailAndPassword(firebaseAuthModule, email, password);
@@ -130,7 +108,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signup = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
-      toast({ variant: "destructive", title: "Signup Unavailable", description: authServiceWarning || "Authentication service is not available due to a configuration issue.", duration: 7000 });
+      console.warn("[AuthContext] Signup attempt while Firebase Auth service is unavailable.");
       return null;
     }
     return createUserWithEmailAndPassword(firebaseAuthModule, email, password);
@@ -140,8 +118,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
       setCurrentUser(null); 
       console.warn("[AuthContext] Logout called, but Firebase Auth service is not available.");
-      // Optional: toast for logout attempt when service unavailable
-      // toast({ variant: "destructive", title: "Logout Failed", description: authServiceWarning || "Authentication service is not available.", duration: 5000 });
+      // A toast here could be redundant if UI calling logout already checks.
       return Promise.resolve(); 
     }
     try {
@@ -149,15 +126,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setCurrentUser(null); 
     } catch (error) {
         console.error("[AuthContext] Firebase sign out error:", error);
-        // Even if signout fails, clear local state
-        setCurrentUser(null);
-        throw error; // Re-throw for the caller to handle if needed
+        setCurrentUser(null); // Ensure local state is cleared even on Firebase error
+        throw error; 
     }
   };
 
   const value = {
     currentUser,
-    loading,
+    loading, // This loading reflects the onAuthStateChanged status
     login,
     signup,
     logout,
