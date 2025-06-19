@@ -30,7 +30,8 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!authLoading && currentUser && isAuthServiceAvailable) {
-      router.push('/fleet-dashboard'); 
+      // If user is already logged in and auth service is fine, redirect them
+      router.push('/fleet-dashboard'); // Or a role-based redirect
     }
   }, [currentUser, authLoading, router, isAuthServiceAvailable]);
 
@@ -134,9 +135,10 @@ export default function SignupPage() {
               <AlertTitle>{t('signuppage.authOfflineTitle')}</AlertTitle>
               <AlertDescription className="text-xs space-y-1">
                 <p className="font-semibold">{t('signuppage.authOfflineWarning1')}</p>
-                 {authServiceWarning.includes("NEXT_PUBLIC_FIREBASE_API_KEY") && 
-                    <pre className="whitespace-pre-wrap bg-red-900/20 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight">{authServiceWarning}</pre>
-                 }
+                 {/* Display the detailed warning, making it scrollable */}
+                 <div className="font-mono bg-destructive/10 p-3 my-2 rounded-md text-destructive-foreground text-[11px] leading-snug whitespace-pre-wrap overflow-auto max-h-[200px] sm:max-h-[250px] md:max-h-[300px]">
+                  {authServiceWarning}
+                </div>
                 <p className="mt-1">{t('signuppage.authOfflineWarning2')}</p>
               </AlertDescription>
             </Alert>
@@ -198,7 +200,7 @@ export default function SignupPage() {
                   <SelectItem value="driver">Driver</SelectItem>
                   <SelectItem value="operator">Operator (Fleet Manager)</SelectItem>
                   {/* <SelectItem value="admin">Admin</SelectItem> */} 
-                  {/* Admin role might be assigned manually for a pilot */}
+                  {/* Admin role might be assigned manually for a pilot, or through a separate process */}
                 </SelectContent>
               </Select>
             </div>
@@ -223,7 +225,7 @@ export default function SignupPage() {
             href="/login" 
             className={cn(
                 "font-semibold text-primary hover:underline",
-                (!isAuthServiceAvailable || authLoading) && "pointer-events-none opacity-50"
+                (!isAuthServiceAvailable || authLoading) && "pointer-events-none opacity-50" // Also disable if auth is loading
             )}
             aria-disabled={!isAuthServiceAvailable || authLoading}
             tabIndex={(!isAuthServiceAvailable || authLoading) ? -1 : undefined}
@@ -234,3 +236,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    

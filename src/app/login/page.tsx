@@ -73,6 +73,8 @@ export default function LoginPage() {
         });
         // Redirect logic already handled in useEffect
       }
+      // If login returns null (e.g., service unavailable, though checked above), it might not throw.
+      // However, Firebase's signInWithEmailAndPassword typically throws for auth errors.
     } catch (error: any) {
       console.error("Login Page Error:", error);
       let errorMessage = t('loginpage.unknownLoginError', {defaultValue: "An unknown error occurred during login."}); 
@@ -80,7 +82,7 @@ export default function LoginPage() {
         switch (error.code) {
           case 'auth/user-not-found':
           case 'auth/wrong-password':
-          case 'auth/invalid-credential': 
+          case 'auth/invalid-credential': // Common error code for bad email/password
             errorMessage = t('loginpage.invalidCredentialsError', { defaultValue: "Invalid email or password. Please check your credentials and try again."}); 
             break;
           case 'auth/invalid-email':
@@ -93,9 +95,10 @@ export default function LoginPage() {
             errorMessage = t('loginpage.networkError', {defaultValue: "A network error occurred. Please check your internet connection and try again."}); 
             break;
           default:
+            // Use a more generic message if specific code is not handled, including the original error message if available.
             errorMessage = t('loginpage.defaultLoginFailedError', {message: error.message || "An unexpected error occurred. Please try again or contact support."});
         }
-      } else if (error.message) { 
+      } else if (error.message) { // Fallback if no error.code but error.message exists
          errorMessage = error.message;
       }
       toast({
@@ -108,6 +111,7 @@ export default function LoginPage() {
     }
   };
   
+  // Show loading spinner only if auth service is expected to be available
   if (authLoading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -131,6 +135,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         
+        {/* Display warning if Firebase is not configured */}
         {!isAuthServiceAvailable && authServiceWarning && (
           <div className="px-6 pb-4">
             <Alert variant="destructive">
@@ -138,13 +143,10 @@ export default function LoginPage() {
               <AlertTitle>{t('loginpage.authOfflineTitle')}</AlertTitle>
               <AlertDescription className="text-xs">
                 <p className="font-semibold mb-2">{t('loginpage.authOfflineWarning1')}</p>
-                {authServiceWarning.includes("NEXT_PUBLIC_FIREBASE_API_KEY") || authServiceWarning.includes("Firebase is not configured correctly") ? (
-                  <div className="font-mono bg-destructive/10 p-3 my-2 rounded-md text-destructive-foreground text-[11px] leading-snug whitespace-pre-wrap overflow-auto max-h-[200px] sm:max-h-[250px] md:max-h-[300px]">
-                    {authServiceWarning}
-                  </div>
-                ) : (
-                  <p className="my-2">{authServiceWarning}</p> 
-                )}
+                {/* Display the detailed warning, making it scrollable if too long */}
+                <div className="font-mono bg-destructive/10 p-3 my-2 rounded-md text-destructive-foreground text-[11px] leading-snug whitespace-pre-wrap overflow-auto max-h-[200px] sm:max-h-[250px] md:max-h-[300px]">
+                  {authServiceWarning}
+                </div>
                 <p className="mt-2">{t('loginpage.authOfflineWarning2')}</p>
               </AlertDescription>
             </Alert>
@@ -157,7 +159,7 @@ export default function LoginPage() {
               <Label htmlFor="email">{t('loginpage.emailLabel')}</Label>
               <Input
                 id="email"
-                name="email" 
+                name="email" // Good practice for forms, though not strictly necessary with React state
                 type="email"
                 placeholder={t('loginpage.emailPlaceholder')}
                 required
@@ -184,7 +186,7 @@ export default function LoginPage() {
             </div>
              <div className="flex items-center justify-between text-sm">
               <Link
-                href="/forgot-password" 
+                href="/forgot-password" // Assuming you might add this page later
                 className={cn(
                   "text-muted-foreground hover:text-primary hover:underline",
                   (!isAuthServiceAvailable || authLoading || isSubmitting) && "pointer-events-none opacity-50"
@@ -232,3 +234,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    

@@ -57,14 +57,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true); 
   const { toast } = useToast(); 
   
-  const authServiceWarning = initialFirebaseConfigWarning;
-  const isAuthServiceAvailable = isFirebaseEffectivelyEnabled;
+  const authServiceWarning = initialFirebaseConfigWarning; // Get warning from firebase.ts
+  const isAuthServiceAvailable = isFirebaseEffectivelyEnabled; // Get status from firebase.ts
+
 
   useEffect(() => {
     if (!isAuthServiceAvailable || !firebaseAuthModule || !firestoreDb) {
+      // If Firebase services aren't available from the start, don't attempt listener
       setCurrentUser(null);
       setUserProfile(null);
-      setLoading(false); 
+      setLoading(false); // Stop loading state
       return;
     }
     
@@ -94,6 +96,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
       setLoading(false);
     }, (error) => {
+      // This error callback for onAuthStateChanged is for listener setup errors, not auth errors like wrong password.
       console.error("[AuthContext] onAuthStateChanged error:", error);
       toast({
         variant: "destructive",
@@ -101,14 +104,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
         description: "Could not determine authentication state. Please try refreshing.",
         duration: 7000,
       });
-      setCurrentUser(null); 
+      setCurrentUser(null); // Ensure user is null on listener error
       setUserProfile(null);
       setLoading(false);
     });
 
-    return unsubscribe;
-  }, [isAuthServiceAvailable, toast]);
+    return unsubscribe; // Cleanup subscription on unmount
+  }, [isAuthServiceAvailable, toast]); // Depend on isAuthServiceAvailable
   
+  // Display a loading screen while auth state is being determined, but only if service is available
   if (loading && isAuthServiceAvailable) { 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -118,9 +122,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     );
   }
 
+  // If Firebase isn't configured, we might show a general app-level warning or limited UI,
+  // but children will still render to show specific warnings on login/signup pages.
+  // The loading state should be false here if service is not available.
+
   const login = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
       console.warn("[AuthContext] Login attempt while Firebase Auth service is unavailable.");
+      // Potentially throw an error or return a specific status
       return null;
     }
     return signInWithEmailAndPassword(firebaseAuthModule, email, password);
@@ -138,7 +147,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const profile: UserProfile = {
         uid: userCredential.user.uid,
         email: userCredential.user.email,
-        role: initialRole,
+        role: initialRole, // Use the provided role
         displayName: userCredential.user.email?.split('@')[0] || 'New User', // Basic display name
         createdAt: serverTimestamp(),
       };
@@ -157,20 +166,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async (): Promise<void> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
+      // Handle logout even if Firebase isn't perfectly set up, by clearing local state
       setCurrentUser(null); 
       setUserProfile(null);
-      console.warn("[AuthContext] Logout called, but Firebase Auth service is not available.");
-      return Promise.resolve(); 
+      console.warn("[AuthContext] Logout called, but Firebase Auth service is not available. Cleared local session.");
+      return Promise.resolve(); // Or throw an error if strict Firebase dependency is required for logout.
     }
     try {
         await firebaseSignOut(firebaseAuthModule);
-        setCurrentUser(null); 
-        setUserProfile(null);
+        // onAuthStateChanged will handle setting currentUser and userProfile to null
     } catch (error) {
         console.error("[AuthContext] Firebase sign out error:", error);
+        // Even if Firebase signout fails, clear local state as a fallback
         setCurrentUser(null); 
         setUserProfile(null);
-        throw error; 
+        throw error; // Re-throw so UI can handle if needed
     }
   };
 
@@ -181,9 +191,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     login,
     signup,
     logout,
-    isAuthServiceAvailable, 
-    authServiceWarning,
+    isAuthServiceAvailable, // Pass this down
+    authServiceWarning,   // Pass this down
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
+
+    

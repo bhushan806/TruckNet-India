@@ -16,6 +16,7 @@ const envVarNames = [
 ];
 envVarNames.forEach(envVarName => {
   let valueToLog = process.env[envVarName];
+  // Mask API key for security, but show if it's a placeholder or undefined
   if (envVarName === 'NEXT_PUBLIC_FIREBASE_API_KEY' && valueToLog && valueToLog.length > 8 && !valueToLog.startsWith("PLACEHOLDER_")) {
     valueToLog = `${valueToLog.substring(0, 4)}...${valueToLog.slice(-4)}`;
   }
@@ -53,21 +54,24 @@ const CRITICAL_ERROR_FOOTER = "\nFirebase features (Authentication, Firestore, e
 const missingOrPlaceholderKeys: string[] = [];
 let usingPlaceholders = false;
 
+// Check each key
 (Object.keys(firebaseConfigValues) as Array<keyof typeof firebaseConfigValues>).forEach((key) => {
   const envVarName = `NEXT_PUBLIC_FIREBASE_${key.replace(/([A-Z])/g, '_$1').toUpperCase()}`;
-  const value = firebaseConfigValues[key]; // This will now be the process.env value OR the placeholder
+  const value = firebaseConfigValues[key]; // This is the process.env value OR the placeholder
 
   if (value.startsWith("PLACEHOLDER_")) {
     usingPlaceholders = true;
     missingOrPlaceholderKeys.push(`${envVarName} (is using a TEMPORARY PLACEHOLDER - ${value}. Real Firebase features require your actual key from .env.local)`);
   } else if (typeof process.env[envVarName] === 'undefined') {
-    // This case should ideally not be hit if placeholders are used correctly, but good for robustness.
+    // This case implies the env var was undefined AND no placeholder was defined for it (which shouldn't happen with current setup)
+    // Or, if we didn't want to use placeholders, this would be the primary check.
+    // For now, the startsWith("PLACEHOLDER_") is the main determinant of whether user config is missing.
     missingOrPlaceholderKeys.push(`${envVarName} (is UNDEFINED in process.env - make sure it's in your .env.local file and you've restarted the server)`);
   } else if (typeof value !== 'string' || value.trim() === "") {
     missingOrPlaceholderKeys.push(`${envVarName} (is EMPTY - it needs a value from your Firebase project)`);
   }
-  // Removed the check for "your_" or "YOUR_" as placeholders now have a clear "PLACEHOLDER_" prefix.
 });
+
 
 if (usingPlaceholders || missingOrPlaceholderKeys.length > 0) {
   const detailedInstructions = `
@@ -121,11 +125,11 @@ How to fix this (PLEASE READ CAREFULLY):
 
 If you've done all this and still see this message (especially the 'USING_PLACEHOLDER' part), double-check for typos in '.env.local' and ensure the file is saved in the correct location.
 `;
-  firebaseConfigurationWarning = detailedInstructions;
-  console.warn(CRITICAL_ERROR_HEADER + firebaseConfigurationWarning + CRITICAL_ERROR_FOOTER);
+  firebaseConfigurationWarning = detailedInstructions; // Set the warning
+  console.warn(CRITICAL_ERROR_HEADER + firebaseConfigurationWarning + CRITICAL_ERROR_FOOTER); // Log it
   
 } else {
-  // This block executes if all NEXT_PUBLIC_FIREBASE_ variables are found in process.env AND are not placeholders
+  // This block executes if all NEXT_PUBLIC_FIREBASE_ variables are found AND are not placeholders
   firebaseConfigurationWarning = null; // Clear any previous warnings if config is now good
   console.log("✅ Firebase environment variables seem to be correctly loaded from .env.local.");
 }
@@ -140,12 +144,16 @@ const firebaseConfig = {
   appId: firebaseConfigValues.appId as string,
 };
 
+
 try {
   if (!getApps().length) {
     console.log("[Firebase Diagnostics] Attempting to initialize Firebase app with config (API key masked if real):", {
       apiKey: firebaseConfig.apiKey.startsWith("PLACEHOLDER_") ? firebaseConfig.apiKey : firebaseConfig.apiKey.substring(0,5) + "..." + firebaseConfig.apiKey.slice(-4),
       authDomain: firebaseConfig.authDomain,
       projectId: firebaseConfig.projectId,
+      // storageBucket: firebaseConfig.storageBucket, // Optional to log
+      // messagingSenderId: firebaseConfig.messagingSenderId, // Optional to log
+      // appId: firebaseConfig.appId, // Optional to log
     });
     app = initializeApp(firebaseConfig);
   } else {
@@ -155,7 +163,7 @@ try {
 
   if (app) {
     auth = getAuth(app);
-    db = getFirestore(app); 
+    db = getFirestore(app); // Initialize Firestore
     // Only set to true if NOT using placeholders.
     // If using placeholders, Firebase might initialize but won't be truly "effective".
     isFirebaseEffectivelyEnabled = !usingPlaceholders; 
@@ -164,7 +172,8 @@ try {
       console.warn("Firebase SDK initialized with PLACEHOLDER values. Actual Firebase functionality (login, database) will likely fail. Please configure .env.local with your real project keys.");
       // firebaseConfigurationWarning is already set by the block above.
     } else {
-      firebaseConfigurationWarning = null; // Clear warning if init is successful with real keys.
+      // If we are not using placeholders and app initialized, clear any warning.
+      firebaseConfigurationWarning = null; 
       console.log("✅ Firebase Initialized Successfully with REAL keys: Auth and Firestore services should be available.");
     }
   } else {

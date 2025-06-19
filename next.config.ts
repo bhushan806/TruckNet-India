@@ -1,15 +1,5 @@
-import type {NextConfig} from 'next';
-// @ts-ignore Issue with next-pwa types, but it works
-import withPWA from 'next-pwa';
 
-const pwaConfig = {
-  dest: 'public',
-  register: true,
-  skipWaiting: true,
-  disable: process.env.NODE_ENV === 'development',
-  // scope: '/app', // example - adjust scope as needed
-  // sw: 'sw.js', // service worker file name
-};
+import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -31,4 +21,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPWA(pwaConfig)(nextConfig);
+export default nextConfig;
+
+    
