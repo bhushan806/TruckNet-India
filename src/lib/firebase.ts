@@ -13,19 +13,30 @@ const firebaseConfigValues = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// --- START DIAGNOSTIC LOGGING ---
+console.log("Firebase Environment Variables as seen by Next.js at runtime:");
+(Object.keys(firebaseConfigValues) as Array<keyof typeof firebaseConfigValues>).forEach(key => {
+  const envVarName = `NEXT_PUBLIC_FIREBASE_${key.replace(/([A-Z])/g, '_$1').toUpperCase()}`;
+  let valueToLog = process.env[envVarName];
+  if (key === 'apiKey' && valueToLog && valueToLog.length > 8) {
+    valueToLog = `${valueToLog.substring(0, 4)}...${valueToLog.slice(-4)}`;
+  }
+  console.log(`- ${envVarName}: ${valueToLog === undefined ? "UNDEFINED" : `"${valueToLog}"`}`);
+});
+console.log("--- END DIAGNOSTIC LOGGING ---");
+// ---
+
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null; // Firestore instance
 let isFirebaseEffectivelyEnabled = false;
 let firebaseConfigurationWarning: string | null = null;
 
-// Constants for more visible console warnings
 const CRITICAL_ERROR_HEADER = "\n\n🔥🔥🔥 Firebase Configuration Incomplete/Error 🔥🔥🔥\n";
 const CRITICAL_ERROR_FOOTER = "\nFirebase features (Authentication, Firestore, etc.) will be DISABLED.\nThis is a LOCAL ENVIRONMENT SETUP ISSUE. Please follow the instructions printed above or in the application UI.\nEnsure your .env.local file is in the PROJECT ROOT (not src/) and you RESTART your dev server after changes.\n🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥\n";
 
 const missingOrPlaceholderKeys: string[] = [];
 
-// Check each Firebase config value
 (Object.keys(firebaseConfigValues) as Array<keyof typeof firebaseConfigValues>).forEach((key) => {
   const envVarName = `NEXT_PUBLIC_FIREBASE_${key.replace(/([A-Z])/g, '_$1').toUpperCase()}`;
   const value = firebaseConfigValues[key];
@@ -34,7 +45,7 @@ const missingOrPlaceholderKeys: string[] = [];
     missingOrPlaceholderKeys.push(`${envVarName} (is UNDEFINED - make sure it's in your .env.local file and you've restarted the server)`);
   } else if (typeof value !== 'string' || value.trim() === "") {
     missingOrPlaceholderKeys.push(`${envVarName} (is EMPTY - it needs a value from your Firebase project)`);
-  } else if (value.includes("your_") || value.includes("YOUR_") || value.includes("placeholder") || value.startsWith("AIzaSy") && value.length < 20 ) { // Common API key prefix, check length
+  } else if (value.includes("your_") || value.includes("YOUR_") || value.includes("placeholder") || value.startsWith("AIzaSy") && value.length < 20 ) { 
     missingOrPlaceholderKeys.push(`${envVarName} (appears to be a PLACEHOLDER or INVALID - current value starts with: "${value.substring(0,15)}...")`);
   }
 });
@@ -92,9 +103,9 @@ If you've done all this and still see this message, double-check for typos in '.
 `;
   firebaseConfigurationWarning = detailedInstructions;
   console.warn(CRITICAL_ERROR_HEADER + firebaseConfigurationWarning + CRITICAL_ERROR_FOOTER);
-  // app, auth, and db remain null, isFirebaseEffectivelyEnabled remains false
+  
 } else {
-  // All essential configs seem to be present and not obvious placeholders
+  
   const firebaseConfig = {
     apiKey: firebaseConfigValues.apiKey as string,
     authDomain: firebaseConfigValues.authDomain as string,
@@ -119,13 +130,11 @@ If you've done all this and still see this message, double-check for typos in '.
 
     if (app) {
       auth = getAuth(app);
-      db = getFirestore(app); // Initialize Firestore
+      db = getFirestore(app); 
       isFirebaseEffectivelyEnabled = true;
-      firebaseConfigurationWarning = null; // Clear any previous warning if setup is now fine
+      firebaseConfigurationWarning = null; 
       console.log("✅ Firebase Initialized Successfully: Auth and Firestore services are available.");
     } else {
-      // This case should ideally not be reached if all config values are present.
-      // It might indicate a more fundamental issue with the Firebase SDK itself or environment.
       firebaseConfigurationWarning = "Firebase app object is null after initialization attempt despite config values appearing correct. This is unexpected. Firebase features will be DISABLED. Check for any console errors from the Firebase SDK itself. Ensure your .env.local file is in the PROJECT ROOT and RESTART your server.";
       console.warn(CRITICAL_ERROR_HEADER + firebaseConfigurationWarning + CRITICAL_ERROR_FOOTER);
       isFirebaseEffectivelyEnabled = false;
@@ -141,3 +150,4 @@ If you've done all this and still see this message, double-check for typos in '.
 }
 
 export { app, auth, db, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning };
+
