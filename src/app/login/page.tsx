@@ -32,7 +32,12 @@ export default function LoginPage() {
         description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting to your portal..." }),
         duration: 2500,
       });
-      router.push('/fleet-dashboard'); 
+      // Determine redirect based on role or fallback
+      const userRole = useAuth().userProfile?.role;
+      if (userRole === 'driver') router.push('/driver-portal');
+      else if (userRole === 'operator') router.push('/fleet-dashboard');
+      else if (userRole === 'admin') router.push('/admin');
+      else router.push('/homepage'); // Default fallback
     }
   }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, t]);
 
@@ -66,7 +71,7 @@ export default function LoginPage() {
           title: t('loginpage.loginSuccessTitle', {defaultValue: "Login Successful!"}), 
           description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back! Redirecting..."}),  
         });
-        router.push('/fleet-dashboard'); 
+        // Redirect logic already handled in useEffect
       }
     } catch (error: any) {
       console.error("Login Page Error:", error);
@@ -131,12 +136,16 @@ export default function LoginPage() {
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>{t('loginpage.authOfflineTitle')}</AlertTitle>
-              <AlertDescription className="text-xs space-y-1">
-                <p className="font-semibold">{t('loginpage.authOfflineWarning1')}</p>
-                {authServiceWarning.includes("NEXT_PUBLIC_FIREBASE_API_KEY") && 
-                  <p className="font-mono bg-destructive/10 p-2 rounded-md text-destructive-foreground text-[10px] leading-tight whitespace-pre-wrap">{authServiceWarning}</p>
-                }
-                <p className="mt-1">{t('loginpage.authOfflineWarning2')}</p>
+              <AlertDescription className="text-xs">
+                <p className="font-semibold mb-2">{t('loginpage.authOfflineWarning1')}</p>
+                {authServiceWarning.includes("NEXT_PUBLIC_FIREBASE_API_KEY") || authServiceWarning.includes("Firebase is not configured correctly") ? (
+                  <div className="font-mono bg-destructive/10 p-3 my-2 rounded-md text-destructive-foreground text-[11px] leading-snug whitespace-pre-wrap overflow-auto max-h-[200px] sm:max-h-[250px] md:max-h-[300px]">
+                    {authServiceWarning}
+                  </div>
+                ) : (
+                  <p className="my-2">{authServiceWarning}</p> 
+                )}
+                <p className="mt-2">{t('loginpage.authOfflineWarning2')}</p>
               </AlertDescription>
             </Alert>
           </div>
