@@ -20,18 +20,19 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-// import { Textarea } from "@/components/ui/textarea"; // No longer direct input for traffic/weather
+import { Textarea } from "@/components/ui/textarea"; // Kept for optional traffic/weather manual input
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Truck, CircleDollarSign } from "lucide-react";
+import { Loader2, Sparkles, Truck, CircleDollarSign, CloudSun, TrafficCone } from "lucide-react";
 
 
 const OptimizeRouteFormSchema = z.object({
   origin: z.string().min(3, { message: "Origin must be at least 3 characters." }),
   destination: z.string().min(3, { message: "Destination must be at least 3 characters." }),
   truckloadWeightTons: z.coerce.number().positive({ message: "Truckload weight must be a positive number." }),
-  // Removed currentTrafficConditions & weatherConditions as direct inputs
+  currentTrafficConditions: z.string().optional(), // Manual input for reverted MVP
+  weatherConditions: z.string().optional(),       // Manual input for reverted MVP
   vehicleType: z.string().optional(),
   avoidTolls: z.boolean().default(false).optional(),
 });
@@ -51,7 +52,9 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
     defaultValues: {
       origin: "",
       destination: "",
-      truckloadWeightTons: 10, 
+      truckloadWeightTons: 10,
+      currentTrafficConditions: "Moderate traffic", // Sample default
+      weatherConditions: "Clear skies",        // Sample default
       vehicleType: "Standard 18-wheeler",
       avoidTolls: false,
     },
@@ -62,10 +65,13 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
     try {
       const inputForAI: OptimizeRouteInput = {
         ...data,
-        vehicleType: data.vehicleType || undefined, 
+        // Ensure optional fields are correctly passed or undefined
+        currentTrafficConditions: data.currentTrafficConditions || undefined,
+        weatherConditions: data.weatherConditions || undefined,
+        vehicleType: data.vehicleType || undefined,
         avoidTolls: data.avoidTolls || false,
       };
-      const result = await optimizeRoute(inputForAI); 
+      const result = await optimizeRoute(inputForAI);
       onRouteOptimized(result);
       toast({
         title: "Suggestion Ready!",
@@ -154,7 +160,40 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
                 )}
               />
             </div>
-            {/* Removed Textarea for traffic and weather - AI will use a tool now */}
+             <FormField
+                control={form.control}
+                name="currentTrafficConditions"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                        <TrafficCone className="h-4 w-4 text-muted-foreground" />
+                        Current Traffic Conditions (Optional)
+                    </FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="e.g., Heavy congestion on NH48" {...field} className="resize-none" />
+                    </FormControl>
+                    <FormDescription>Describe current traffic if known.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="weatherConditions"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                        <CloudSun className="h-4 w-4 text-muted-foreground" />
+                        Weather Conditions (Optional)
+                    </FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="e.g., Rainy with poor visibility" {...field} className="resize-none" />
+                    </FormControl>
+                    <FormDescription>Describe current weather if known.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
              <FormField
                 control={form.control}
                 name="avoidTolls"

@@ -2,7 +2,7 @@
 // src/app/driver-portal/my-trips/page.tsx
 "use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,25 +11,28 @@ import { ArrowLeft, Eye, CalendarDays, Route, Package, Loader2 } from "lucide-re
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/contexts/AuthContext';
-import { db as firestoreDb, isFirebaseEffectivelyEnabled } from '@/lib/firebase';
-import { collection, getDocs, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { Timestamp } from 'firebase/firestore'; // Keep for type, though not used with Firestore in this version
 
 type TripStatus = "Completed" | "In Progress" | "Scheduled" | "Cancelled";
 
 export interface Trip {
-  id?: string;
-  tripRefId: string; // User-friendly trip reference
+  id: string; // Using simple ID for sample data
+  tripRefId: string;
   origin: string;
   destination: string;
-  startDate: string; // Store as ISO string or Firestore Timestamp
-  endDate: string;   // Store as ISO string or Firestore Timestamp
+  startDate: string; // Using string for sample data
+  endDate: string;   // Using string for sample data
   cargo: string;
   status: TripStatus;
-  driverId?: string; // UID of the driver
-  vehicleId?: string;
-  notes?: string;
-  createdAt?: Timestamp;
 }
+
+const sampleTrips: Trip[] = [
+  { id: "TRIP001", tripRefId: "MUM-DEL-001", origin: "Mumbai Port", destination: "Delhi Warehouse", startDate: "2024-07-10", endDate: "2024-07-12", cargo: "Electronics, 15 Tons", status: "Completed" },
+  { id: "TRIP002", tripRefId: "CHE-KOL-002", origin: "Chennai Factory", destination: "Kolkata Hub", startDate: "2024-07-15", endDate: "2024-07-18", cargo: "Textiles, 12 Tons", status: "In Progress" },
+  { id: "TRIP003", tripRefId: "BLR-HYD-003", origin: "Bangalore Depot", destination: "Hyderabad SEZ", startDate: "2024-07-20", endDate: "2024-07-21", cargo: "Auto Parts, 18 Tons", status: "Scheduled" },
+  { id: "TRIP004", tripRefId: "PUN-AMD-004", origin: "Pune Manufacturing", destination: "Ahmedabad Ind. Area", startDate: "2024-06-05", endDate: "2024-06-07", cargo: "Pharmaceuticals, 10 Tons", status: "Cancelled" },
+];
+
 
 const getStatusBadgeVariant = (status: TripStatus) => {
   switch (status) {
@@ -41,65 +44,42 @@ const getStatusBadgeVariant = (status: TripStatus) => {
   }
 };
 
-const formatDate = (dateInput: string | Timestamp | undefined): string => {
+const formatDate = (dateInput: string | undefined): string => {
     if (!dateInput) return 'N/A';
-    if (typeof dateInput === 'string') {
+    try {
         return new Date(dateInput).toLocaleDateString();
+    } catch (e) {
+        return 'Invalid Date';
     }
-    if (dateInput instanceof Timestamp) {
-        return dateInput.toDate().toLocaleDateString();
-    }
-    return 'Invalid Date';
 };
 
 
 export default function MyTripsPage() {
   const { toast } = useToast();
-  const { currentUser, userProfile, loading: authLoading } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth(); // userProfile not needed for this simplified access
   const [trips, setTrips] = useState<Trip[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchTrips = useCallback(async (driverUid: string) => {
-    if (!isFirebaseEffectivelyEnabled || !firestoreDb) {
-      toast({ variant: "destructive", title: "Service Unavailable", description: "Cannot fetch trips."});
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const tripsCollection = collection(firestoreDb, 'trips');
-      // Assuming driver's user UID is stored as 'driverId' in the trips collection
-      const q = query(tripsCollection, where("driverId", "==", driverUid), orderBy("createdAt", "desc"));
-      const querySnapshot = await getDocs(q);
-      const fetchedTrips: Trip[] = [];
-      querySnapshot.forEach((doc) => {
-        fetchedTrips.push({ id: doc.id, ...doc.data() } as Trip);
-      });
-      setTrips(fetchedTrips);
-    } catch (error) {
-      console.error("Error fetching trips:", error);
-      toast({ variant: "destructive", title: "Fetch Error", description: "Could not fetch your trips." });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
-
   useEffect(() => {
-    if (!authLoading && currentUser && userProfile?.role === 'driver') {
-      fetchTrips(currentUser.uid);
-    } else if (!authLoading && (!currentUser || userProfile?.role !== 'driver')) {
-      setIsLoading(false); // Not a driver or not logged in
+    // Simulate fetching trips for the logged-in driver (using sample data)
+    if (!authLoading && currentUser) {
+      // In a real MVP, you might filter sampleTrips if driverId was part of sample data
+      // For now, just show all sample trips for any logged-in driver
+      setTrips(sampleTrips);
+      setIsLoading(false);
+    } else if (!authLoading && !currentUser) {
+      setIsLoading(false); // Not logged in
     }
-  }, [authLoading, currentUser, userProfile, fetchTrips]);
+  }, [authLoading, currentUser]);
 
   const handleViewDetails = (tripId?: string) => {
     if (!tripId) return;
     toast({
-      title: "View Trip Details",
-      description: `Viewing details for trip ${tripId} - Feature coming soon!`,
+      title: "View Trip Details (Sample)",
+      description: `Viewing details for trip ${tripId} - This is a placeholder.`,
     });
   };
-  
+
   if (authLoading || isLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
@@ -109,12 +89,12 @@ export default function MyTripsPage() {
     );
   }
 
-  if (!currentUser || userProfile?.role !== 'driver') {
+  if (!currentUser) { // Simplified check
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
-        <p className="text-muted-foreground">Access denied. This portal is for drivers only.</p>
+        <p className="text-muted-foreground">Access denied. Please login to view your trips.</p>
         <Button asChild variant="link" className="mt-4">
-            <Link href="/login">Login as Driver</Link>
+            <Link href="/login">Login</Link>
         </Button>
       </div>
     );
@@ -132,7 +112,7 @@ export default function MyTripsPage() {
             </Link>
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2">
-            <Route className="h-8 w-8" /> My Trips History
+            <Route className="h-8 w-8" /> My Trips History (Sample)
           </h1>
           <p className="text-muted-foreground">
             Review your past, current, and upcoming trip assignments.
@@ -144,7 +124,7 @@ export default function MyTripsPage() {
         <CardHeader>
           <CardTitle>All Trips</CardTitle>
           <CardDescription>
-            A comprehensive list of all your assigned trips. ({trips.length} trips)
+            A list of sample trips. ({trips.length} trips)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -169,7 +149,7 @@ export default function MyTripsPage() {
                   <TableCell>{formatDate(trip.startDate)} - {formatDate(trip.endDate)}</TableCell>
                   <TableCell>{trip.cargo}</TableCell>
                   <TableCell>
-                     <Badge 
+                     <Badge
                         variant="outline"
                         className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(trip.status)}`}
                       >
@@ -186,7 +166,7 @@ export default function MyTripsPage() {
               {trips.length === 0 && !isLoading && (
                  <TableRow>
                     <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
-                        No trips found assigned to you.
+                        No sample trips found.
                     </TableCell>
                  </TableRow>
               )}

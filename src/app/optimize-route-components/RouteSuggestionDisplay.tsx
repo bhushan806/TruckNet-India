@@ -5,7 +5,7 @@
 import type { OptimizeRouteOutput } from "@/ai/flows/optimize-route";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle, Clock, Fuel, MapPin, Info, Sparkles, CloudSun, RouteIcon, TrafficCone } from "lucide-react"; 
+import { Clock, Fuel, MapPin, Info, RouteIcon } from "lucide-react"; // Removed Sparkles, CloudSun, TrafficCone
 import React from 'react';
 
 interface RouteSuggestionDisplayProps {
@@ -23,8 +23,7 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
     estimatedFuelConsumptionLiters,
     waypoints,
     justification,
-    currentTrafficInfo, // New field from updated output schema
-    currentWeatherInfo, // New field from updated output schema
+    // currentTrafficInfo and currentWeatherInfo removed as they are not in the reverted output
   } = suggestion.optimizedRouteSuggestion;
 
   return (
@@ -58,27 +57,8 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
             <p className="text-foreground/90">{estimatedFuelConsumptionLiters} liters</p>
           </div>
         </div>
-        
-        {(currentTrafficInfo || currentWeatherInfo) && <Separator />}
 
-        {currentTrafficInfo && (
-          <div>
-            <h4 className="text-md font-semibold text-accent mb-1 flex items-center gap-2">
-              <TrafficCone className="h-5 w-5" /> Current Traffic
-            </h4>
-            <p className="text-sm text-foreground/80 italic">{currentTrafficInfo}</p>
-          </div>
-        )}
-
-        {currentWeatherInfo && (
-          <div>
-            <h4 className="text-md font-semibold text-accent mb-1 flex items-center gap-2">
-              <CloudSun className="h-5 w-5" /> Current Weather
-            </h4>
-            <p className="text-sm text-foreground/80 italic">{currentWeatherInfo}</p>
-          </div>
-        )}
-
+        {/* Section for currentTrafficInfo and currentWeatherInfo removed */}
 
         <Separator />
 
@@ -96,7 +76,7 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
             <p className="text-muted-foreground">No specific waypoints suggested.</p>
           )}
         </div>
-        
+
         <Separator />
 
         <div>

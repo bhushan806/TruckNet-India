@@ -21,51 +21,48 @@ import {
   Users,
   Settings,
   HomeIcon,
-  Truck, 
-  Search, 
+  Truck,
+  Search,
   BookText,
   ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useAuth, type UserRole } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext"; // UserRole type not needed for this simplified version
 
 interface NavItem {
   href: string;
   labelKey: string;
   icon: React.ElementType;
-  allowedRoles?: UserRole[]; // Roles allowed to see this item. If undefined, visible to all authenticated or public.
-  public?: boolean; // True if visible even when not logged in
+  authRequired?: boolean; // Simpler: true if auth needed, false/undefined if public
 }
 
 export function SidebarNav() {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { currentUser, userProfile, isAuthServiceAvailable } = useAuth();
+  const { currentUser, isAuthServiceAvailable } = useAuth(); // userProfile not needed for basic filtering
 
+  // Simplified nav items for MVP - role-based filtering removed for this revert
   const navItems: NavItem[] = [
-    { href: "/homepage", labelKey: "nav.home", icon: HomeIcon, public: true },
-    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, allowedRoles: ['admin', 'operator'] },
-    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, allowedRoles: ['admin', 'operator'] },
-    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, allowedRoles: ['driver', 'admin'] }, // Admin might want to see driver view
-    { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users, public: true }, // Or allowedRoles: ['customer', 'admin'] if customer role exists
-    { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search, public: true },
-    { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, public: true },
-    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, allowedRoles: ['admin'] },
+    { href: "/homepage", labelKey: "nav.home", icon: HomeIcon },
+    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, authRequired: true },
+    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, authRequired: true },
+    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, authRequired: true },
+    { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users }, // Public or generic auth
+    { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
+    { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
+    // Admin panel might be hidden or shown based on a simpler check if needed, or always visible if MVP scope
+    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, authRequired: true }, // Example: requires auth
   ];
 
   const isLinkActive = (itemHref: string) => {
     if (itemHref === "/") return pathname === "/";
     return pathname === itemHref || pathname.startsWith(`${itemHref}/`);
   };
-  
-  const userRole = userProfile?.role;
 
   const filteredNavItems = navItems.filter(item => {
-    if (item.public) return true; // Public items always visible
-    if (!currentUser || !isAuthServiceAvailable) return false; // Auth-required items hidden if not logged in or auth unavailable
-    if (!item.allowedRoles) return true; // If no specific roles, visible to all authenticated users
-    return item.allowedRoles.includes(userRole); // Check if user's role is allowed
+    if (!item.authRequired) return true; // Public items always visible
+    return currentUser && isAuthServiceAvailable; // Auth-required items visible if logged in and auth service is up
   });
 
 
