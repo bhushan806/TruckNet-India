@@ -100,7 +100,7 @@ export default function FleetDashboardPage() {
   const alerts = sampleAlerts; // Use sample alerts
   const isLoadingData = false; // No actual data fetching in reverted state
 
-  const handleSearchDriver = () = > {
+  const handleSearchDriver = () => {
     if (!driverSearchQuery.trim()) {
       toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
       return;
@@ -434,7 +434,7 @@ export default function FleetDashboardPage() {
               <CardTitle className="flex items-center gap-2">
                 <MapIcon className="h-6 w-6 text-accent"/>
                 {t('fleetDashboard.liveTruckTracking')}
-              </CardTitle>
+              </Title>
               <CardDescription>{t('fleetDashboard.liveTruckTrackingDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">

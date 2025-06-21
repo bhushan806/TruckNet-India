@@ -1,3 +1,4 @@
+
 // src/components/layout/AppShell.tsx
 "use client";
 
@@ -13,7 +14,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const noShellRoutes = ['/login', '/signup', '/forgot-password', '/terms', '/privacy'];
 
-  if (noShellRoutes.includes(pathname)) {
+  // The new homepage will also be a "no-shell" route to provide a full-screen experience
+  if (noShellRoutes.includes(pathname) || pathname === '/homepage') {
     return <>{children}</>;
   }
 
