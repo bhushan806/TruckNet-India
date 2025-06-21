@@ -1,4 +1,3 @@
-
 // src/app/login/page.tsx
 "use client";
 
@@ -6,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, Truck, Loader2, AlertTriangle } from "lucide-react";
+import { LogIn, Truck, Loader2, AlertTriangle, Settings } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +14,55 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
+import { Separator } from "@/components/ui/separator";
+
+// Simple markdown-to-React converter for the setup instructions
+const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
+    return (
+        <>
+            {text.split('\n').map((line, index) => {
+                if (line.startsWith('## ')) {
+                    return <h2 key={index} className="text-xl font-semibold mt-4 mb-2">{line.substring(3)}</h2>;
+                }
+                if (line.startsWith('**Step')) {
+                    return <h3 key={index} className="text-lg font-semibold mt-3 mb-1">{line.replace(/\*\*/g, '')}</h3>;
+                }
+                if (line.startsWith('- ')) {
+                    return <p key={index} className="ml-4 mb-1 text-sm">&bull; {line.substring(2)}</p>;
+                }
+                if (line.startsWith('```')) {
+                    // This is a simple version, not a full code block highlighter
+                    return <pre key={index} className="bg-muted p-2 rounded-md text-xs my-2 whitespace-pre-wrap"><code>{line.substring(3, line.length - 3).trim()}</code></pre>;
+                }
+                 if (line.trim() === '') {
+                    return <br key={index} />;
+                }
+                return <p key={index} className="text-sm mb-2">{line}</p>;
+            })}
+        </>
+    );
+};
+
+
+const FirebaseSetupGuide: React.FC<{ warningText: string }> = ({ warningText }) => (
+    <Card className="w-full max-w-2xl shadow-lg">
+        <CardHeader>
+            <CardTitle className="text-2xl font-bold text-destructive flex items-center gap-2">
+                <AlertTriangle className="h-6 w-6"/> Action Required: Setup Firebase
+            </CardTitle>
+            <CardDescription>
+                Login is disabled until your Firebase connection is configured correctly.
+            </CardDescription>
+        </CardHeader>
+        <Separator/>
+        <CardContent className="pt-6 text-card-foreground">
+             <div className="prose prose-sm max-w-none">
+                <SimpleMarkdown text={warningText} />
+            </div>
+        </CardContent>
+    </Card>
+);
+
 
 export default function LoginPage() {
   const { toast } = useToast();
@@ -32,7 +80,6 @@ export default function LoginPage() {
         description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting..." }),
         duration: 2500,
       });
-      // Simplified redirect logic for reverted state
       router.push('/homepage');
     }
   }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, t]);
@@ -43,8 +90,8 @@ export default function LoginPage() {
     if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
-        title: t('loginpage.authOfflineTitle'),
-        description: authServiceWarning || t('loginpage.authOfflineDefaultWarning', {defaultValue: "Cannot log in. Firebase service is not configured."}),
+        title: "Login Unavailable",
+        description: "Please complete the Firebase setup instructions shown on this page.",
         duration: 7000,
       });
       return;
@@ -57,11 +104,11 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      // Successful login will trigger useEffect to redirect
       toast({
         title: t('loginpage.loginSuccessTitle', {defaultValue: "Login Successful!"}),
         description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back!"}),
       });
+      // successful login will trigger useEffect to redirect
     } catch (error: any) {
       console.error("Login Page Error:", error);
       toast({
@@ -83,103 +130,85 @@ export default function LoginPage() {
     );
   }
 
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-2 text-center">
-          <div className="flex justify-center items-center mb-4 gap-2">
-            <Truck className="h-10 w-10 text-primary" />
-            <span className="text-2xl font-bold text-primary">{t('truckNetIndia')}</span>
-          </div>
-          <CardTitle className="text-3xl font-bold">{t('loginpage.title')}</CardTitle>
-          <CardDescription>{t('loginpage.description')}</CardDescription>
-        </CardHeader>
 
-        {!isAuthServiceAvailable && authServiceWarning && (
-          <div className="px-6 pb-4">
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>{t('loginpage.authOfflineTitle')}</AlertTitle>
-              <AlertDescription className="text-xs">
-                {authServiceWarning}
-              </AlertDescription>
-            </Alert>
-          </div>
-        )}
+    {!isAuthServiceAvailable && authServiceWarning ? (
+        <FirebaseSetupGuide warningText={authServiceWarning} />
+    ) : (
+      <>
+        <Card className="w-full max-w-md shadow-lg">
+          <CardHeader className="space-y-2 text-center">
+            <div className="flex justify-center items-center mb-4 gap-2">
+              <Truck className="h-10 w-10 text-primary" />
+              <span className="text-2xl font-bold text-primary">{t('truckNetIndia')}</span>
+            </div>
+            <CardTitle className="text-3xl font-bold">{t('loginpage.title')}</CardTitle>
+            <CardDescription>{t('loginpage.description')}</CardDescription>
+          </CardHeader>
 
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="email">{t('loginpage.emailLabel')}</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder={t('loginpage.emailPlaceholder')}
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-input border-border focus:ring-primary"
-                disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">{t('loginpage.passwordLabel')}</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder={t('loginpage.passwordPlaceholder')}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-input border-border focus:ring-primary"
-                disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
-              />
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <Link
-                href="#" // Placeholder, actual forgot password not implemented in MVP
-                className={cn(
-                  "text-muted-foreground hover:text-primary hover:underline",
-                  (!isAuthServiceAvailable || authLoading || isSubmitting) && "pointer-events-none opacity-50"
-                )}
-                aria-disabled={!isAuthServiceAvailable || authLoading || isSubmitting}
+          <form onSubmit={handleSubmit}>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="email">{t('loginpage.emailLabel')}</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder={t('loginpage.emailPlaceholder')}
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-input border-border focus:ring-primary"
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">{t('loginpage.passwordLabel')}</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder={t('loginpage.passwordPlaceholder')}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-input border-border focus:ring-primary"
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <Link
+                  href="#"
+                  className="text-muted-foreground hover:text-primary hover:underline"
+                >
+                  {t('loginpage.forgotPassword')}
+                </Link>
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col gap-4 pt-2">
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isSubmitting}
               >
-                {t('loginpage.forgotPassword')}
-              </Link>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4 pt-2">
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
-            >
-              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
-              {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? t('loginpage.submitButtonLoading') : t('loginpage.submitButton')}
-            </Button>
-            <p className="text-xs text-center text-muted-foreground">
-              {t('loginpage.agreement', {
-                  termsLinkText: <Link href="/terms" className="underline hover:text-primary">{t('loginpage.termsLinkText')}</Link>,
-                  privacyLinkText: <Link href="/privacy" className="underline hover:text-primary">{t('loginpage.privacyLinkText')}</Link>
-              })}
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
-       <p className="mt-8 text-center text-sm text-muted-foreground">
-        {t('loginpage.signupPrompt')}{' '}
-        <Link
-          href="/signup"
-          className={cn(
-            "font-semibold text-primary hover:underline",
-            (!isAuthServiceAvailable || authLoading || isSubmitting) && "pointer-events-none opacity-50"
-          )}
-          aria-disabled={!isAuthServiceAvailable || authLoading || isSubmitting}
-        >
-          {t('loginpage.signupLink')}
-        </Link>
-      </p>
+                {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <LogIn className="mr-2 h-5 w-5" />}
+                {isSubmitting ? t('loginpage.submitButtonLoading') : t('loginpage.submitButton')}
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          {t('loginpage.signupPrompt')}{' '}
+          <Link
+            href="/signup"
+            className="font-semibold text-primary hover:underline"
+          >
+            {t('loginpage.signupLink')}
+          </Link>
+        </p>
+      </>
+    )}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 // src/contexts/AuthContext.tsx
 "use client";
 
@@ -57,7 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const authServiceWarning = initialFirebaseConfigWarning;
+  const authServiceWarning = isFirebaseEffectivelyEnabled ? null : initialFirebaseConfigWarning;
   const isAuthServiceAvailable = isFirebaseEffectivelyEnabled;
 
   useEffect(() => {
@@ -72,7 +71,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setCurrentUser(user);
       if (user) {
         // Create a basic user profile locally, not from Firestore
-        // Role assignment can be very basic here, e.g., based on email or default
         let role: UserRole = 'driver'; // Default role
         if (user.email?.includes('admin@')) role = 'admin';
         else if (user.email?.includes('operator@')) role = 'operator';
@@ -113,6 +111,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
+       toast({
+        variant: "destructive",
+        title: "Login Unavailable",
+        description: "Firebase is not configured. Please follow the setup instructions.",
+      });
       return null;
     }
     return signInWithEmailAndPassword(firebaseAuthModule, email, password);
@@ -120,10 +123,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const signup = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
+       toast({
+        variant: "destructive",
+        title: "Signup Unavailable",
+        description: "Firebase is not configured. Please follow the setup instructions.",
+      });
       return null;
     }
-    // In this simplified version, role is not stored in Firestore during signup by AuthContext
-    // It's derived locally in onAuthStateChanged or would be managed externally
     return createUserWithEmailAndPassword(firebaseAuthModule, email, password);
   };
 
