@@ -1,3 +1,4 @@
+
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
@@ -96,7 +97,7 @@ export default function FleetDashboardPage() {
   // Using sample data for reverted state
   const liveTrucks = sampleLiveTrucks;
   const fleetStats = sampleFleetStats;
-  const alerts = sampleAlerts; // Use sample alerts
+  const alerts = sampleAlerts;
   const isLoadingData = false; // No actual data fetching in reverted state
 
   const handleSearchDriver = () => {
