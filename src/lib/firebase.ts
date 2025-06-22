@@ -3,33 +3,31 @@ import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
-// These are DEFAULT PLACEHOLDER values.
-// They will be used if you don't have a .env.local file.
-// The app will not function correctly with these placeholders.
+// The configuration object now ONLY reads from environment variables.
+// If .env.local is not set up, these will be undefined.
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "YOUR_API_KEY_HERE",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "YOUR_PROJECT_ID",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "YOUR_SENDER_ID",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "YOUR_WEB_APP_ID",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// --- Configuration Validation ---
-// This checks if you have replaced the placeholder values.
-const isActuallyConfigured =
+// --- Simplified Configuration Validation ---
+// This checks if the essential variables were loaded from .env.local
+const isConfigured =
   firebaseConfig.apiKey &&
-  firebaseConfig.projectId &&
-  !firebaseConfig.apiKey.includes("YOUR_") &&
-  !firebaseConfig.projectId.includes("YOUR_");
+  firebaseConfig.projectId;
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 
-if (isActuallyConfigured) {
+// Initialize Firebase only if it's configured and hasn't been initialized already.
+if (isConfigured && !getApps().length) {
   try {
-    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
   } catch (e) {
@@ -39,10 +37,16 @@ if (isActuallyConfigured) {
     auth = null;
     db = null;
   }
+} else if (isConfigured && getApps().length > 0) {
+  // If already initialized, just get the instances.
+  app = getApps()[0];
+  auth = getAuth(app);
+  db = getFirestore(app);
 }
 
+
 export { app, auth, db };
-export const isFirebaseEffectivelyEnabled = !!(isActuallyConfigured && app);
+export const isFirebaseEffectivelyEnabled = !!app;
 
 // This is the detailed warning/guide that will be shown in the UI.
 export const firebaseConfigurationWarning = `

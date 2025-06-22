@@ -100,7 +100,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return unsubscribe;
   }, [isAuthServiceAvailable, toast]);
 
-  if (loading && isAuthServiceAvailable) {
+  if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
