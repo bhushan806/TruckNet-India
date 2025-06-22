@@ -3,6 +3,9 @@ import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
+// These are DEFAULT PLACEHOLDER values.
+// They will be used if you don't have a .env.local file.
+// The app will not function correctly with these placeholders.
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "YOUR_API_KEY_HERE",
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "YOUR_PROJECT_ID.firebaseapp.com",
@@ -13,6 +16,7 @@ const firebaseConfig = {
 };
 
 // --- Configuration Validation ---
+// This checks if you have replaced the placeholder values.
 const isActuallyConfigured =
   firebaseConfig.apiKey &&
   firebaseConfig.projectId &&
@@ -40,17 +44,16 @@ if (isActuallyConfigured) {
 export { app, auth, db };
 export const isFirebaseEffectivelyEnabled = !!(isActuallyConfigured && app);
 
+// This is the detailed warning/guide that will be shown in the UI.
 export const firebaseConfigurationWarning = `
 ## How to Fix the Login Issue (Firebase Setup)
 
 The login form is hidden because your app is not connected to a Firebase project. Follow these steps to fix it:
 
 **Step 1: Create a \`.env.local\` file**
-
 - This file MUST be in the **root directory** of your project (the same folder as \`package.json\`, not inside \`src/\`).
 
 **Step 2: Get Your Firebase Credentials**
-
 - Go to the [Firebase Console](https://console.firebase.google.com/).
 - Select your project (or create a new one).
 - In your Project Settings (gear icon ⚙️), scroll down to the "Your apps" card.
@@ -58,7 +61,6 @@ The login form is hidden because your app is not connected to a Firebase project
 - In the app's settings, find the "SDK setup and configuration" section and select **Config**.
 
 **Step 3: Copy Your Credentials into \`.env.local\`**
-
 - Copy the entire code block below into your \`.env.local\` file.
 - **Replace ALL values** (like \`YOUR_API_KEY_HERE\`) with the actual values from your Firebase project's Config.
 
@@ -72,10 +74,9 @@ NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_WEB_APP_ID
 \`\`\`
 
 **Step 4: Restart Your Development Server**
-
 - This is the most important step.
 - Stop your server (press \`Ctrl+C\` in your terminal).
 - Start it again (\`npm run dev\`).
 
-After restarting, this message will disappear and the login form will become active.
+After restarting, this guide will disappear and the login form will become active.
 `;
