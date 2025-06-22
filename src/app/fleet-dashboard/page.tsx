@@ -435,7 +435,7 @@ export default function FleetDashboardPage() {
                 {t('fleetDashboard.liveTruckTracking')}
               </Title>
               <CardDescription>{t('fleetDashboard.liveTruckTrackingDesc')}</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent className="p-0">
               <iframe
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQueryLocation)}&t=&z=6&ie=UTF8&iwloc=&output=embed`}
