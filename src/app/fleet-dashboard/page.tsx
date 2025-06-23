@@ -2,7 +2,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,8 +100,8 @@ export default function FleetDashboardPage() {
   const alerts = sampleAlerts;
   const isLoadingData = false; // No actual data fetching in reverted state
 
-  // Rewritten as a standard function declaration to fix syntax issues
-  function handleSearchDriver() {
+  // Rewriting the function using useCallback for stability and to change the logic as requested.
+  const handleSearchDriver = useCallback(() => {
     if (!driverSearchQuery.trim()) {
       toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
       return;
@@ -110,7 +110,7 @@ export default function FleetDashboardPage() {
       title: "Driver Search (Sample)",
       description: `Searching for driver: "${driverSearchQuery}" (This is a placeholder action).`,
     });
-  }
+  }, [driverSearchQuery, toast]); // Dependencies for useCallback
 
   const activeTruckForMap = liveTrucks.find(truck => truck.status === "Active" && truck.currentLat && truck.currentLng);
   const mapQueryLocation = activeTruckForMap ? `${activeTruckForMap.currentLat},${activeTruckForMap.currentLng}` : "New Delhi, India";
