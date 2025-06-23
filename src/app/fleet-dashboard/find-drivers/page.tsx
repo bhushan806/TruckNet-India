@@ -49,7 +49,7 @@ const sampleDriverCandidates: DriverCandidate[] = [
     licenceType: "HMV (All India)",
     preferredRoutes: ["Long Haul", "Interstate"],
     availability: "Immediate",
-    profileImageUrl: "https://placehold.co/100x100.png",
+    profileImageUrl: "https://placehold.co/150x150.png",
     dataAiHint: "male driver portrait",
     briefStatement: "Experienced long-haul driver with a clean record and strong knowledge of national highways. Committed to safety and timely deliveries.",
     contactStub: "Contact Arjun",
@@ -61,7 +61,7 @@ const sampleDriverCandidates: DriverCandidate[] = [
     licenceType: "HMV (Regional - South)",
     preferredRoutes: ["Regional (South India)", "Perishable Goods"],
     availability: "2 Weeks Notice",
-    profileImageUrl: "https://placehold.co/100x101.png",
+    profileImageUrl: "https://placehold.co/150x150.png",
     dataAiHint: "female driver portrait",
     briefStatement: "Skilled regional driver specializing in refrigerated transport. Familiar with southern routes and dedicated to maintaining cargo integrity.",
     contactStub: "Contact Priya",
@@ -73,7 +73,7 @@ const sampleDriverCandidates: DriverCandidate[] = [
     licenceType: "HMV (Tanker Specialization)",
     preferredRoutes: ["Bulk Liquid Transport", "Western Corridor"],
     availability: "Immediate",
-    profileImageUrl: "https://placehold.co/101x100.png",
+    profileImageUrl: "https://placehold.co/150x150.png",
     dataAiHint: "senior male driver",
     briefStatement: "Veteran driver with extensive experience in tanker operations. Strong focus on safety protocols and hazardous materials handling.",
     contactStub: "Contact Mohan",
@@ -85,7 +85,7 @@ const sampleDriverCandidates: DriverCandidate[] = [
     licenceType: "HMV (North India)",
     preferredRoutes: ["City Logistics (NCR)", "E-commerce Delivery"],
     availability: "1 Week Notice",
-    profileImageUrl: "https://placehold.co/101x101.png",
+    profileImageUrl: "https://placehold.co/150x150.png",
     dataAiHint: "young female driver",
     briefStatement: "Energetic and reliable driver with experience in fast-paced city logistics and e-commerce deliveries. Quick learner and adaptable.",
     contactStub: "Contact Sunita",
@@ -291,8 +291,8 @@ export default function FindDriversPage() {
         {sampleDriverCandidates.map((candidate) => (
           <Card key={candidate.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
             <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-4 bg-muted/30">
-                <Avatar className="h-20 w-20 border-2 border-primary">
-                  <Image src={candidate.profileImageUrl} alt={candidate.name} width={80} height={80} data-ai-hint={candidate.dataAiHint} className="object-cover"/>
+                <Avatar className="h-24 w-24 border-2 border-primary">
+                  <Image src={candidate.profileImageUrl} alt={candidate.name} width={96} height={96} data-ai-hint={candidate.dataAiHint} className="object-cover"/>
                 </Avatar>
                 <div className="flex-1">
                     <CardTitle className="text-xl text-primary">{candidate.name}</CardTitle>
@@ -353,4 +353,3 @@ export default function FindDriversPage() {
     </div>
   );
 }
-

@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft, BookText, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Image from 'next/image';
 
 interface Rule {
   id: string;
@@ -160,6 +161,18 @@ export default function RoadRulesPage() {
           Always consult official government sources and local authorities for current and precise transportation laws and regulations.
         </AlertDescription>
       </Alert>
+
+      <Card className="overflow-hidden shadow-lg">
+        <div className="relative aspect-[3/2] w-full">
+            <Image
+                src="https://placehold.co/600x400.png"
+                alt="A highway with traffic signs to illustrate road rules"
+                data-ai-hint="highway road signs"
+                fill
+                className="object-cover"
+            />
+        </div>
+      </Card>
 
       <Card className="shadow-lg">
         <CardHeader>

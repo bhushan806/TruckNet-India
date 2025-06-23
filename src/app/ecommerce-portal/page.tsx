@@ -380,7 +380,7 @@ export default function EcommercePortalPage() {
             </DialogHeader>
             <Separator />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 overflow-y-auto flex-grow pr-2">
-              <div className="relative aspect-video w-full rounded-lg overflow-hidden border">
+              <div className="relative aspect-[3/2] w-full rounded-lg overflow-hidden border">
                 <Image
                   src={isValidImageUrl(selectedTruck.image) || DEFAULT_PLACEHOLDER_IMAGE}
                   alt={`Image of ${selectedTruck.name}`}
@@ -454,7 +454,7 @@ export default function EcommercePortalPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {trucks.map((truck) => (
               <Card key={truck.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-xl border-border hover:border-primary/50">
-                <CardHeader className="p-0 relative aspect-video w-full">
+                <CardHeader className="p-0 relative aspect-[3/2] w-full">
                   <Image
                     src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE}
                     alt={`Image of ${truck.name}`}
