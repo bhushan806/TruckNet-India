@@ -130,7 +130,7 @@ export default function FleetDashboardPage() {
   if (!currentUser) { // Simplified access check for MVP
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
-        <p className="text-muted-foreground">Access Denied. Please login to view this dashboard.</p>
+        <p className="text-muted-foreground">Access denied. Please login to view this dashboard.</p>
          <Button asChild variant="link" className="mt-4">
             <Link href="/login">Login</Link>
         </Button>
@@ -398,7 +398,7 @@ export default function FleetDashboardPage() {
                 {t('fleetDashboard.businessAnalytics')}
               </CardTitle>
               <CardDescription>{t('fleetDashboard.businessAnalyticsDesc')}</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent className="pr-0">
               <ChartContainer config={chartConfig} className="aspect-auto h-[350px] w-full">
                 <RechartsBarChart accessibilityLayer data={kpiChartData} margin={{ top: 20, right: 20, bottom: 5, left: 5 }}>
