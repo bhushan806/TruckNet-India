@@ -69,7 +69,7 @@ const initialSampleTrucks = [
     year: 2021,
     price: "32,50,000",
     mileage: "75,000 km",
-    image: "https://placehold.co/601x400.png",
+    image: "https://placehold.co/600x400.png",
     dataAiHint: "red tipper truck",
     tags: ["Tipper", "Construction", "Reliable"]
   },
@@ -79,7 +79,7 @@ const initialSampleTrucks = [
     year: 2023,
     price: "22,00,000",
     mileage: "20,000 km",
-    image: "https://placehold.co/600x401.png",
+    image: "https://placehold.co/600x400.png",
     dataAiHint: "white cargo truck",
     tags: ["City Logistics", "Fuel Efficient", "New Model"]
   },
@@ -89,7 +89,7 @@ const initialSampleTrucks = [
     year: 2020,
     price: "28,00,000",
     mileage: "1,10,000 km",
-    image: "https://placehold.co/599x399.png",
+    image: "https://placehold.co/600x400.png",
     dataAiHint: "orange semi truck",
     tags: ["Fleet Favorite", "High Mileage", "Durable"]
   },
@@ -99,7 +99,7 @@ const initialSampleTrucks = [
     year: 2022,
     price: "20,50,000",
     mileage: "45,000 km",
-    image: "https://placehold.co/602x402.png",
+    image: "https://placehold.co/600x400.png",
     dataAiHint: "yellow medium truck",
     tags: ["Medium Duty", "Logistics", "BS6"]
   },
@@ -109,7 +109,7 @@ const initialSampleTrucks = [
     year: 2020,
     price: "70,00,000",
     mileage: "90,000 km",
-    image: "https://placehold.co/598x401.png",
+    image: "https://placehold.co/600x400.png",
     dataAiHint: "silver heavy truck",
     tags: ["Premium", "Long Haul", "High Performance"]
   },
@@ -119,7 +119,7 @@ const initialSampleTrucks = [
     year: 2023,
     price: "15,00,000",
     mileage: "15,000 km",
-    image: "https://placehold.co/600x398.png",
+    image: "https://placehold.co/600x400.png",
     dataAiHint: "light blue truck",
     tags: ["Light Duty", "Urban Delivery", "Compact"]
   },
