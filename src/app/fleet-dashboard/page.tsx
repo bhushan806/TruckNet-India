@@ -100,7 +100,8 @@ export default function FleetDashboardPage() {
   const alerts = sampleAlerts;
   const isLoadingData = false; // No actual data fetching in reverted state
 
-  const handleSearchDriver = () => {
+  // Rewritten as a standard function declaration to fix syntax issues
+  function handleSearchDriver() {
     if (!driverSearchQuery.trim()) {
       toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
       return;
@@ -109,7 +110,7 @@ export default function FleetDashboardPage() {
       title: "Driver Search (Sample)",
       description: `Searching for driver: "${driverSearchQuery}" (This is a placeholder action).`,
     });
-  };
+  }
 
   const activeTruckForMap = liveTrucks.find(truck => truck.status === "Active" && truck.currentLat && truck.currentLng);
   const mapQueryLocation = activeTruckForMap ? `${activeTruckForMap.currentLat},${activeTruckForMap.currentLng}` : "New Delhi, India";
@@ -398,7 +399,7 @@ export default function FleetDashboardPage() {
                 {t('fleetDashboard.businessAnalytics')}
               </CardTitle>
               <CardDescription>{t('fleetDashboard.businessAnalyticsDesc')}</CardDescription>
-            </Header>
+            </CardHeader>
             <CardContent className="pr-0">
               <ChartContainer config={chartConfig} className="aspect-auto h-[350px] w-full">
                 <RechartsBarChart accessibilityLayer data={kpiChartData} margin={{ top: 20, right: 20, bottom: 5, left: 5 }}>
@@ -436,7 +437,7 @@ export default function FleetDashboardPage() {
                 {t('fleetDashboard.liveTruckTracking')}
               </Title>
               <CardDescription>{t('fleetDashboard.liveTruckTrackingDesc')}</CardDescription>
-            </Header>
+            </CardHeader>
             <CardContent className="p-0">
               <iframe
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQueryLocation)}&t=&z=6&ie=UTF8&iwloc=&output=embed`}
