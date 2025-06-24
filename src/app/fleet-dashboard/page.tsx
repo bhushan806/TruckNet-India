@@ -1,8 +1,7 @@
-
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,17 +90,17 @@ const chartConfig = {
 export default function FleetDashboardPage() {
   const { toast } = useToast();
   const { t } = useTranslation();
-  const { currentUser, loading: authLoading } = useAuth(); // userProfile not needed for simplified access check
+  const { currentUser, loading: authLoading } = useAuth();
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
 
   // Using sample data for reverted state
   const liveTrucks = sampleLiveTrucks;
   const fleetStats = sampleFleetStats;
   const alerts = sampleAlerts;
-  const isLoadingData = false; // No actual data fetching in reverted state
+  const isLoadingData = false;
 
-  // Rewriting the function using useCallback for stability and to change the logic as requested.
-  const handleSearchDriver = useCallback(() => {
+  // This function has been changed to a standard declaration to fix the parsing error.
+  function handleSearchDriver() {
     if (!driverSearchQuery.trim()) {
       toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
       return;
@@ -110,7 +109,7 @@ export default function FleetDashboardPage() {
       title: "Driver Search (Sample)",
       description: `Searching for driver: "${driverSearchQuery}" (This is a placeholder action).`,
     });
-  }, [driverSearchQuery, toast]); // Dependencies for useCallback
+  }
 
   const activeTruckForMap = liveTrucks.find(truck => truck.status === "Active" && truck.currentLat && truck.currentLng);
   const mapQueryLocation = activeTruckForMap ? `${activeTruckForMap.currentLat},${activeTruckForMap.currentLng}` : "New Delhi, India";
@@ -128,7 +127,7 @@ export default function FleetDashboardPage() {
     );
   }
 
-  if (!currentUser) { // Simplified access check for MVP
+  if (!currentUser) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
         <p className="text-muted-foreground">Access denied. Please login to view this dashboard.</p>
