@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, Truck, Loader2, AlertTriangle, Settings } from "lucide-react";
+import { LogIn, Truck, Loader2, AlertTriangle, Settings, Briefcase, UserCircle, Users } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // Simple markdown-to-React converter for the setup instructions
 const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
@@ -67,22 +68,28 @@ const FirebaseSetupGuide: React.FC<{ warningText: string }> = ({ warningText }) 
 export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { login, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth();
+  const { login, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning, userProfile } = useAuth();
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<string>('operator'); // State for selected role
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!authLoading && currentUser && isAuthServiceAvailable) {
       toast({
         title: t('loginpage.alreadyLoggedInTitle', { defaultValue: "Already Logged In" }),
-        description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting..." }),
+        description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting to your dashboard..." }),
         duration: 2500,
       });
-      router.push('/homepage');
+      
+      const userRole = userProfile?.role;
+      if (userRole === 'admin' || userRole === 'operator') router.push('/fleet-dashboard');
+      else if (userRole === 'driver') router.push('/driver-portal');
+      else if (userRole === 'customer') router.push('/customer-portal');
+      else router.push('/homepage');
     }
-  }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, t]);
+  }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, userProfile, t]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -106,9 +113,22 @@ export default function LoginPage() {
       await login(email, password);
       toast({
         title: t('loginpage.loginSuccessTitle', {defaultValue: "Login Successful!"}),
-        description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back!"}),
+        description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back! Redirecting..."}),
       });
-      // successful login will trigger useEffect to redirect
+      
+      switch (role) {
+        case 'operator':
+          router.push('/fleet-dashboard');
+          break;
+        case 'driver':
+          router.push('/driver-portal');
+          break;
+        case 'customer':
+          router.push('/customer-portal');
+          break;
+        default:
+          router.push('/homepage');
+      }
     } catch (error: any) {
       console.error("Login Page Error:", error);
       toast({
@@ -150,6 +170,32 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="role">Login As</Label>
+                <Select value={role} onValueChange={setRole}>
+                    <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="operator">
+                           <div className="flex items-center gap-2">
+                            <Briefcase className="h-4 w-4 text-muted-foreground"/> Fleet Owner / Operator
+                           </div>
+                        </SelectItem>
+                        <SelectItem value="driver">
+                           <div className="flex items-center gap-2">
+                            <UserCircle className="h-4 w-4 text-muted-foreground"/> Driver
+                           </div>
+                        </SelectItem>
+                        <SelectItem value="customer">
+                           <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4 text-muted-foreground"/> Customer / Industry
+                           </div>
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="email">{t('loginpage.emailLabel')}</Label>
                 <Input
