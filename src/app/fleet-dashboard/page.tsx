@@ -99,7 +99,6 @@ export default function FleetDashboardPage() {
   const alerts = sampleAlerts;
   const isLoadingData = false;
 
-  // This function has been changed to a standard declaration to fix the parsing error.
   function handleSearchDriver() {
     if (!driverSearchQuery.trim()) {
       toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
