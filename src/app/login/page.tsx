@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LogIn, Truck, Loader2, AlertTriangle, Settings, Briefcase, UserCircle, Users } from "lucide-react";
+import { LogIn, Truck, Loader2, AlertTriangle, Settings, Briefcase, UserCircle, Users, User } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -190,6 +190,11 @@ export default function LoginPage() {
                         <SelectItem value="customer">
                            <div className="flex items-center gap-2">
                             <Users className="h-4 w-4 text-muted-foreground"/> Customer / Industry
+                           </div>
+                        </SelectItem>
+                        <SelectItem value="other">
+                           <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-muted-foreground"/> Other / New User
                            </div>
                         </SelectItem>
                     </SelectContent>
