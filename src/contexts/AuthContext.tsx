@@ -12,7 +12,7 @@ import {
   type UserCredential
 } from 'firebase/auth';
 import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase';
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "@/hooks/use-toast";
 import { Loader2 } from 'lucide-react';
 
 // Simplified UserRole for this reverted state
@@ -55,7 +55,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null); // Simplified profile
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   const authServiceWarning = isFirebaseEffectivelyEnabled ? null : initialFirebaseConfigWarning;
   const isAuthServiceAvailable = isFirebaseEffectivelyEnabled;
@@ -101,7 +100,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
 
     return unsubscribe;
-  }, [isAuthServiceAvailable, toast]);
+  }, [isAuthServiceAvailable]);
 
   if (loading) {
     return (
