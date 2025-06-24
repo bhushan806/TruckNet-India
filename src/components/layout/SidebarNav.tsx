@@ -34,23 +34,22 @@ interface NavItem {
   labelKey: string;
   icon: React.ElementType;
   authRequired?: boolean;
-  allowedRoles?: UserRole[]; // Let's bring back roles for proper filtering
 }
 
 export function SidebarNav() {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { currentUser, userProfile, isAuthServiceAvailable } = useAuth();
+  const { currentUser, isAuthServiceAvailable } = useAuth();
 
   const navItems: NavItem[] = [
     { href: "/homepage", labelKey: "nav.home", icon: HomeIcon },
-    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, authRequired: true, allowedRoles: ['admin', 'operator'] },
-    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, authRequired: true, allowedRoles: ['admin', 'operator'] },
-    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, authRequired: true, allowedRoles: ['admin', 'driver'] },
+    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, authRequired: true },
+    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, authRequired: true },
+    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, authRequired: true },
     { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
     { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
     { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
-    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, authRequired: true, allowedRoles: ['admin'] },
+    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, authRequired: true },
   ];
 
   const isLinkActive = (itemHref: string) => {
@@ -59,18 +58,18 @@ export function SidebarNav() {
   };
 
   const filteredNavItems = navItems.filter(item => {
-    if (!item.authRequired) return true; // Public items are always visible
-    
-    // If auth is required, user must be logged in
-    if (!currentUser || !isAuthServiceAvailable) return false;
-
-    // If roles are defined, user's role must be included
-    if (item.allowedRoles) {
-      return item.allowedRoles.includes(userProfile?.role);
+    // If an item does not require authentication, always show it.
+    if (!item.authRequired) {
+      return true;
     }
     
-    // If no roles are specified but auth is required, show to any logged-in user
-    return true; 
+    // If an item *does* require authentication, only show it if the user is logged in.
+    if (item.authRequired && currentUser && isAuthServiceAvailable) {
+      return true;
+    }
+
+    // Otherwise, hide the item.
+    return false;
   });
 
 
