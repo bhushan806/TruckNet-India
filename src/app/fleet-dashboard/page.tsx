@@ -31,6 +31,8 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { ChartContainer, ChartTooltipContent, ChartLegend, type ChartConfig } from "@/components/ui/chart";
 import { useTranslation } from "@/hooks/useTranslation";
 
+// --- Static Data and Helpers (Moved Outside Component) ---
+
 const summaryStats = {
   totalTrucks: { value: 50, descKey: "fleetDashboard.totalTrucksDesc" },
   onRoad: { value: 35, utilization: 70, descKey: "fleetDashboard.onRoadDesc" },
@@ -40,6 +42,7 @@ const summaryStats = {
 };
 
 type TruckStatus = "On Road" | "Delayed" | "Idle" | "Maintenance";
+
 const getStatusBadgeVariant = (status: TruckStatus) => {
   switch (status) {
     case "On Road": return "bg-green-100 text-green-700";
@@ -66,6 +69,7 @@ const analyticsChartData = [
   { name: "May", OnTime: 97, Revenue: 160, Efficiency: 93 },
   { name: "Jun", OnTime: 98, Revenue: 175, Efficiency: 95 },
 ];
+
 const analyticsChartConfig = {
   OnTime: { label: "On-Time %", color: "hsl(var(--chart-1))" },
   Revenue: { label: "Revenue (Lakh ₹)", color: "hsl(var(--chart-2))" },
@@ -79,6 +83,8 @@ const sampleAlerts = [
     { id: "A02", message: "Driver Suresh Patel: Approaching maximum driving hours.", time: "15m ago", level: "critical" as AlertLevel },
     { id: "A03", message: "Vehicle TN-001: Maintenance due in 500km.", time: "1h ago", level: "info" as AlertLevel },
 ];
+
+// --- Component Definition ---
 
 export default function FleetDashboardPage() {
   const { currentUser, loading: authLoading } = useAuth();
@@ -95,7 +101,7 @@ export default function FleetDashboardPage() {
       title: "Driver Search (Sample)",
       description: `Searching for: "${driverSearchQuery}". This is a placeholder action.`,
     });
-  }, [driverSearchQuery, toast]);
+  }, [driverSearchQuery, toast, t]); // Added 't' to dependency array as it's used in toast titles
 
   if (authLoading || translationsLoading) {
     return (
