@@ -76,20 +76,6 @@ const analyticsChartConfig = {
 
 
 type AlertLevel = "info" | "warning" | "critical";
-const getAlertVariant = (level: AlertLevel) => {
-    switch(level) {
-        case "critical": return "destructive";
-        case "warning": return "default";
-        case "info": return "default";
-    }
-}
-const getAlertIconColor = (level: AlertLevel) => {
-    switch(level) {
-        case "critical": return "text-white";
-        case "warning": return "text-yellow-500";
-        case "info": return "text-blue-500";
-    }
-};
 
 const sampleAlerts = [
     { id: "A01", message: "Vehicle TN-002: Harsh braking detected near Pune.", time: "5m ago", level: "warning" as AlertLevel },
@@ -101,9 +87,9 @@ export default function FleetDashboardPage() {
   const { currentUser, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
-  const { t } = useTranslation();
+  const { t, translationsLoading } = useTranslation();
 
-  if (authLoading) {
+  if (authLoading || translationsLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
