@@ -1,3 +1,4 @@
+
 // src/contexts/AuthContext.tsx
 "use client";
 
@@ -74,6 +75,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         let role: UserRole = 'driver'; // Default role
         if (user.email?.includes('admin@')) role = 'admin';
         else if (user.email?.includes('operator@')) role = 'operator';
+        else if (user.email?.includes('customer@')) role = 'customer';
+
 
         setUserProfile({
           uid: user.uid,

@@ -4,4 +4,4 @@ config();
 
 import '@/ai/flows/optimize-route.ts';
 import '@/ai/flows/generate-trip-summary-flow.ts';
-// import '@/ai/tools/trafficAndWeatherTool.ts'; // Tool no longer used by optimize-route in reverted state
+// import '@/ai/tools/trafficAndWeatherTool.ts'; // Tool no longer used by optimize-route in this stable state

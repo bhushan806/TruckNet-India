@@ -2,7 +2,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,6 @@ import {
   User,
   ShieldAlert,
   Sparkles,
-  BarChart3,
   Bell,
   MapPin,
   Loader2,
@@ -31,7 +30,6 @@ import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltipContent, ChartLegend, type ChartConfig } from "@/components/ui/chart";
 import { useTranslation } from "@/hooks/useTranslation";
-
 
 const summaryStats = {
   totalTrucks: { value: 50, descKey: "fleetDashboard.totalTrucksDesc" },
@@ -74,7 +72,6 @@ const analyticsChartConfig = {
   Efficiency: { label: "Efficiency Score", color: "hsl(var(--chart-4))" },
 } satisfies ChartConfig;
 
-
 type AlertLevel = "info" | "warning" | "critical";
 
 const sampleAlerts = [
@@ -88,6 +85,17 @@ export default function FleetDashboardPage() {
   const { toast } = useToast();
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
   const { t, translationsLoading } = useTranslation();
+
+  const handleSearchDriver = useCallback(() => {
+    if (!driverSearchQuery.trim()) {
+      toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
+      return;
+    }
+    toast({
+      title: "Driver Search (Sample)",
+      description: `Searching for: "${driverSearchQuery}". This is a placeholder action.`,
+    });
+  }, [driverSearchQuery, toast]);
 
   if (authLoading || translationsLoading) {
     return (
@@ -107,17 +115,6 @@ export default function FleetDashboardPage() {
         </Button>
       </div>
     );
-  }
-
-  function handleSearchDriver() {
-    if (!driverSearchQuery.trim()) {
-      toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
-      return;
-    }
-    toast({
-      title: "Driver Search (Sample)",
-      description: `Searching for: "${driverSearchQuery}". This is a placeholder action.`,
-    });
   }
 
   return (
