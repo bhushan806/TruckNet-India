@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LanguageProvider } from '@/contexts/LanguageContext'; // Import LanguageProvider
+import { ToastProvider } from '@/hooks/use-toast';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -30,14 +31,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <AuthProvider>
-          <LanguageProvider> {/* Wrap AppShell (or its content) with LanguageProvider */}
-            <AppShell>
-              {children}
-            </AppShell>
-            <Toaster />
-          </LanguageProvider>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <LanguageProvider>
+              <AppShell>
+                {children}
+              </AppShell>
+              <Toaster />
+            </LanguageProvider>
+          </AuthProvider>
+        </ToastProvider>
       </body>
     </html>
   );
