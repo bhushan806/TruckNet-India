@@ -1,3 +1,4 @@
+
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
@@ -98,17 +99,6 @@ export default function FleetDashboardPage() {
   const fleetStats = sampleFleetStats;
   const alerts = sampleAlerts;
   const isLoadingData = false;
-
-  function handleSearchDriver() {
-    if (!driverSearchQuery.trim()) {
-      toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
-      return;
-    }
-    toast({
-      title: "Driver Search (Sample)",
-      description: `Searching for driver: "${driverSearchQuery}" (This is a placeholder action).`,
-    });
-  }
 
   const activeTruckForMap = liveTrucks.find(truck => truck.status === "Active" && truck.currentLat && truck.currentLng);
   const mapQueryLocation = activeTruckForMap ? `${activeTruckForMap.currentLat},${activeTruckForMap.currentLng}` : "New Delhi, India";
@@ -309,7 +299,16 @@ export default function FleetDashboardPage() {
                   value={driverSearchQuery}
                   onChange={(e) => setDriverSearchQuery(e.target.value)}
                 />
-                <Button variant="default" onClick={handleSearchDriver}>
+                <Button variant="default" onClick={() => {
+                  if (!driverSearchQuery.trim()) {
+                    toast({ variant: "destructive", title: "Search Error", description: "Please enter a driver name or ID." });
+                    return;
+                  }
+                  toast({
+                    title: "Driver Search (Sample)",
+                    description: `Searching for driver: "${driverSearchQuery}" (This is a placeholder action).`,
+                  });
+                }}>
                   <SearchIcon className="h-4 w-4 mr-2 sm:hidden md:inline-block" />
                   {t('fleetDashboard.searchDriverButton')}
                 </Button>
