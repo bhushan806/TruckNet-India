@@ -104,7 +104,8 @@ export default function SignupPage() {
 
     setIsSubmitting(true);
     try {
-      await signup(email, password); // Role selection removed from signup call
+      // The signup function now handles creating the Firestore user doc
+      await signup(email, password); 
       toast({
         title: t('signuppage.signupSuccessTitle', {defaultValue: "Signup Successful!"}),
         description: t('signuppage.accountCreatedDesc', {defaultValue: "Your account has been created. Redirecting..."}),

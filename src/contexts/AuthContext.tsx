@@ -1,4 +1,3 @@
-
 // src/contexts/AuthContext.tsx
 "use client";
 
@@ -11,27 +10,26 @@ import {
   signOut as firebaseSignOut,
   type UserCredential
 } from 'firebase/auth';
-import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase';
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { auth as firebaseAuthModule, db, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase';
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from 'lucide-react';
 
-// Simplified UserRole for this reverted state
 export type UserRole = 'admin' | 'operator' | 'driver' | 'customer' | null;
 
-// Simplified UserProfile for this reverted state
 export interface UserProfile {
   uid: string;
   email: string | null;
-  role: UserRole; // Role can be set based on email or a default, not from Firestore here
+  role: UserRole;
   displayName?: string;
 }
 
 interface AuthContextType {
   currentUser: User | null;
-  userProfile: UserProfile | null; // Simplified, not from Firestore
+  userProfile: UserProfile | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<UserCredential | null>;
-  signup: (email: string, password: string) => Promise<UserCredential | null>; // Role selection removed for simplicity
+  signup: (email: string, password: string) => Promise<UserCredential | null>;
   logout: () => Promise<void>;
   isAuthServiceAvailable: boolean;
   authServiceWarning: string | null;
@@ -53,7 +51,7 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null); // Simplified profile
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
@@ -68,22 +66,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(firebaseAuthModule, (user) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuthModule, async (user) => {
       setCurrentUser(user);
-      if (user) {
-        // Create a basic user profile locally, not from Firestore
-        let role: UserRole = 'driver'; // Default role
-        if (user.email?.includes('admin@')) role = 'admin';
-        else if (user.email?.includes('operator@')) role = 'operator';
-        else if (user.email?.includes('customer@')) role = 'customer';
-
-
-        setUserProfile({
-          uid: user.uid,
-          email: user.email,
-          role: role,
-          displayName: user.email?.split('@')[0] || 'User',
-        });
+      if (user && db) {
+        // Fetch user profile from Firestore
+        const userDocRef = doc(db, "users", user.uid);
+        try {
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+                setUserProfile(userDoc.data() as UserProfile);
+            } else {
+                // This case can happen if a user exists in Auth but not in Firestore.
+                // We can create a default profile here or log them out.
+                console.warn(`No user document found for UID: ${user.uid}. A default profile will be created.`);
+                const newUserProfile: UserProfile = {
+                    uid: user.uid,
+                    email: user.email,
+                    role: 'customer', // Assign a default role
+                    displayName: user.email?.split('@')[0] || 'New User',
+                };
+                await setDoc(userDocRef, newUserProfile);
+                setUserProfile(newUserProfile);
+            }
+        } catch (error) {
+            console.error("Error fetching user document:", error);
+            setUserProfile(null); // Clear profile on error
+        }
       } else {
         setUserProfile(null);
       }
@@ -125,7 +133,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const signup = async (email: string, password: string): Promise<UserCredential | null> => {
-    if (!isAuthServiceAvailable || !firebaseAuthModule) {
+    if (!isAuthServiceAvailable || !firebaseAuthModule || !db) {
        toast({
         variant: "destructive",
         title: "Signup Unavailable",
@@ -133,7 +141,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
       return null;
     }
-    return createUserWithEmailAndPassword(firebaseAuthModule, email, password);
+    const userCredential = await createUserWithEmailAndPassword(firebaseAuthModule, email, password);
+    const user = userCredential.user;
+
+    // Create a user document in Firestore
+    const newUserProfile: UserProfile = {
+      uid: user.uid,
+      email: user.email,
+      role: 'customer', // Default role for new signups
+      displayName: user.email?.split('@')[0] || 'New User',
+    };
+
+    await setDoc(doc(db, "users", user.uid), newUserProfile);
+    setUserProfile(newUserProfile); // Set profile immediately
+
+    return userCredential;
   };
 
   const logout = async (): Promise<void> => {

@@ -1,4 +1,3 @@
-
 // src/components/layout/SidebarNav.tsx
 "use client";
 
@@ -34,22 +33,23 @@ interface NavItem {
   labelKey: string;
   icon: React.ElementType;
   authRequired?: boolean;
+  allowedRoles?: UserRole[]; // Roles that can see this link
 }
 
 export function SidebarNav() {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { currentUser, isAuthServiceAvailable } = useAuth();
+  const { currentUser, userProfile, isAuthServiceAvailable } = useAuth();
 
   const navItems: NavItem[] = [
     { href: "/homepage", labelKey: "nav.home", icon: HomeIcon },
-    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, authRequired: true },
-    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, authRequired: true },
-    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, authRequired: true },
-    { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
-    { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
-    { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
-    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, authRequired: true },
+    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, authRequired: true, allowedRoles: ['admin', 'operator'] },
+    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, authRequired: true, allowedRoles: ['admin', 'operator'] },
+    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, authRequired: true, allowedRoles: ['driver'] },
+    { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users, authRequired: true, allowedRoles: ['customer'] },
+    { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search }, // Accessible to all
+    { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText }, // Accessible to all
+    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, authRequired: true, allowedRoles: ['admin'] },
   ];
 
   const isLinkActive = (itemHref: string) => {
@@ -58,17 +58,22 @@ export function SidebarNav() {
   };
 
   const filteredNavItems = navItems.filter(item => {
-    // If an item does not require authentication, always show it.
+    // Show if authentication is not required
     if (!item.authRequired) {
       return true;
     }
     
-    // If an item *does* require authentication, only show it if the user is logged in.
-    if (item.authRequired && currentUser && isAuthServiceAvailable) {
-      return true;
+    // If auth is required, user must be logged in
+    if (currentUser && isAuthServiceAvailable && userProfile) {
+        // If no specific roles are listed, show to any authenticated user
+        if (!item.allowedRoles) {
+            return true;
+        }
+        // If roles are specified, check if the user's role is included
+        return item.allowedRoles.includes(userProfile.role);
     }
 
-    // Otherwise, hide the item.
+    // Hide otherwise
     return false;
   });
 

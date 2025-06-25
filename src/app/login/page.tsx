@@ -10,7 +10,7 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, type UserRole } from "@/contexts/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -72,22 +72,33 @@ export default function LoginPage() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<string>('operator'); // State for selected role
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const redirectToDashboard = (role: UserRole) => {
+      switch (role) {
+        case 'admin':
+        case 'operator':
+          router.push('/fleet-dashboard');
+          break;
+        case 'driver':
+          router.push('/driver-portal');
+          break;
+        case 'customer':
+          router.push('/customer-portal');
+          break;
+        default:
+          router.push('/homepage');
+      }
+  };
+
   useEffect(() => {
-    if (!authLoading && currentUser && isAuthServiceAvailable) {
+    if (!authLoading && currentUser && userProfile) {
       toast({
         title: t('loginpage.alreadyLoggedInTitle', { defaultValue: "Already Logged In" }),
         description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting to your dashboard..." }),
         duration: 2500,
       });
-      
-      const userRole = userProfile?.role;
-      if (userRole === 'admin' || userRole === 'operator') router.push('/fleet-dashboard');
-      else if (userRole === 'driver') router.push('/driver-portal');
-      else if (userRole === 'customer') router.push('/customer-portal');
-      else router.push('/homepage');
+      redirectToDashboard(userProfile.role);
     }
   }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, userProfile, t]);
 
@@ -110,25 +121,13 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
+      // The login function in AuthContext now handles fetching the profile
       await login(email, password);
+      // The useEffect will handle redirection once the userProfile is updated
       toast({
         title: t('loginpage.loginSuccessTitle', {defaultValue: "Login Successful!"}),
         description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back! Redirecting..."}),
       });
-      
-      switch (role) {
-        case 'operator':
-          router.push('/fleet-dashboard');
-          break;
-        case 'driver':
-          router.push('/driver-portal');
-          break;
-        case 'customer':
-          router.push('/customer-portal');
-          break;
-        default:
-          router.push('/homepage');
-      }
     } catch (error: any) {
       console.error("Login Page Error:", error);
       toast({
@@ -170,38 +169,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="role">Login As</Label>
-                <Select value={role} onValueChange={setRole}>
-                    <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select a role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="operator">
-                           <div className="flex items-center gap-2">
-                            <Briefcase className="h-4 w-4 text-muted-foreground"/> Fleet Owner / Operator
-                           </div>
-                        </SelectItem>
-                        <SelectItem value="driver">
-                           <div className="flex items-center gap-2">
-                            <UserCircle className="h-4 w-4 text-muted-foreground"/> Driver
-                           </div>
-                        </SelectItem>
-                        <SelectItem value="customer">
-                           <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-muted-foreground"/> Customer / Industry
-                           </div>
-                        </SelectItem>
-                        <SelectItem value="other">
-                           <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-muted-foreground"/> Other / New User
-                           </div>
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
+               <div className="space-y-2">
                 <Label htmlFor="email">{t('loginpage.emailLabel')}</Label>
                 <Input
                   id="email"
