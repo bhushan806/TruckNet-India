@@ -1,3 +1,4 @@
+
 // src/lib/firebase.ts
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
@@ -63,6 +64,13 @@ The login form is hidden because your app is not connected to a Firebase project
 - In your Project Settings (gear icon ⚙️), scroll down to the "Your apps" card.
 - Click on the "Web" icon (\`</>\`) to create a new web app or find your existing one.
 - In the app's settings, find the "SDK setup and configuration" section and select **Config**.
+
+**Step 2.5: Create the Firestore Database (CRUCIAL STEP)**
+- In the Firebase Console, go to the **Build** section in the left menu and click on **Firestore Database**.
+- Click the **Create database** button.
+- Start in **test mode** for now. This will allow your app to read and write data while you're developing. We will secure this later.
+- Choose a location for your database (pick one close to you).
+- **If you don't do this step, you will see 'client is offline' errors.**
 
 **Step 3: Copy Your Credentials into \`.env.local\`**
 - Copy the entire code block below into your \`.env.local\` file.
