@@ -1,4 +1,3 @@
-
 // src/lib/firebase.ts
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
@@ -51,44 +50,58 @@ export const isFirebaseEffectivelyEnabled = !!app;
 
 // This is the detailed warning/guide that will be shown in the UI.
 export const firebaseConfigurationWarning = `
-## How to Fix the Login Issue (Firebase Setup)
+## Action Required: Connect Your Firebase Project
 
-The login form is hidden because your app is not connected to a Firebase project. Follow these steps to fix it:
+The login system is offline. To fix this, please follow these steps carefully. The most common errors are **not creating the database (Step 2)** and **not restarting the server (Step 4)**.
 
-**Step 1: Create a \`.env.local\` file**
-- This file MUST be in the **root directory** of your project (the same folder as \`package.json\`, not inside \`src/\`).
+---
 
-**Step 2: Get Your Firebase Credentials**
-- Go to the [Firebase Console](https://console.firebase.google.com/).
-- Select your project (or create a new one).
-- In your Project Settings (gear icon ⚙️), scroll down to the "Your apps" card.
-- Click on the "Web" icon (\`</>\`) to create a new web app or find your existing one.
-- In the app's settings, find the "SDK setup and configuration" section and select **Config**.
+### Step 1: Create the \`.env.local\` File
 
-**Step 2.5: Create the Firestore Database (CRUCIAL STEP)**
-- In the Firebase Console, go to the **Build** section in the left menu and click on **Firestore Database**.
+- In your project's **root directory** (the same level as \`package.json\`), create a new file named exactly \`.env.local\`.
+- **Important:** Do NOT place this file inside the \`src\` folder.
+
+---
+
+### Step 2: Create the Firestore Database (Most Common Error)
+
+This step is **CRUCIAL**. The "client is offline" error happens if the database does not exist.
+
+- In the Firebase Console, go to the **Build** menu on the left and click **Firestore Database**.
 - Click the **Create database** button.
-- Start in **test mode** for now. This will allow your app to read and write data while you're developing. We will secure this later.
-- Choose a location for your database (pick one close to you).
-- **If you don't do this step, you will see 'client is offline' errors.**
+- A wizard will pop up. Choose to **Start in test mode**. This is important for now so the app can write data.
+- Select a location for your database (pick one close to you).
+- Click **Enable**. This process might take a minute.
 
-**Step 3: Copy Your Credentials into \`.env.local\`**
-- Copy the entire code block below into your \`.env.local\` file.
-- **Replace ALL values** (like \`YOUR_API_KEY_HERE\`) with the actual values from your Firebase project's Config.
+---
+
+### Step 3: Get and Add Your Firebase Keys
+
+- In the Firebase Console, click the **Project Overview** gear icon ⚙️ and go to **Project settings**.
+- Scroll down to the **Your apps** card. If you don't have a web app, create one by clicking the \`</>\` (Web) icon.
+- Find your web app and in its settings, look for the **SDK setup and configuration** section and select **Config**.
+- You will see a block of code with your project's keys. **Copy the values** into your \`.env.local\` file, like the example below.
 
 \`\`\`
+# Paste this into your .env.local file
+
 NEXT_PUBLIC_FIREBASE_API_KEY=YOUR_API_KEY_HERE
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project-id.appspot.com
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_SENDER_ID
-NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_WEB_APP_ID
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_SENDER_ID_HERE
+NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_APP_ID_HERE
 \`\`\`
+- **Replace ALL placeholder values** (like \`YOUR_API_KEY_HERE\`) with the actual keys from your Firebase project.
 
-**Step 4: Restart Your Development Server**
-- This is the most important step.
-- Stop your server (press \`Ctrl+C\` in your terminal).
-- Start it again (\`npm run dev\`).
+---
 
-After restarting, this guide will disappear and the login form will become active.
+### Step 4: Restart Your Development Server (Final, Critical Step)
+
+Your app only reads the \`.env.local\` file when it starts. You **MUST** restart it for the changes to take effect.
+
+- In your terminal, stop the server by pressing **Ctrl + C**.
+- Start it again by running the command: \`npm run dev\`.
+
+After a successful restart, this guide will disappear and the login form will be active.
 `;
