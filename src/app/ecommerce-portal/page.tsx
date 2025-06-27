@@ -410,8 +410,8 @@ export default function EcommercePortalPage() {
                   <h3 className="text-lg font-semibold text-accent mb-2">Tags</h3>
                   {selectedTruck.tags && selectedTruck.tags.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
-                      {selectedTruck.tags.map(tag => (
-                        <Badge key={tag} variant="secondary">{tag}</Badge>
+                      {selectedTruck.tags.map((tag, index) => (
+                        <Badge key={`${selectedTruck.id}-${tag}-${index}`} variant="secondary">{tag}</Badge>
                       ))}
                     </div>
                   ) : (
@@ -476,8 +476,8 @@ export default function EcommercePortalPage() {
                   <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p>
                   <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
                   <div className="mb-3 min-h-[20px]">
-                    {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map(tag => (
-                      <Badge key={tag} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
+                    {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map((tag, index) => (
+                      <Badge key={`${truck.id}-${tag}-${index}`} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
                     )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
                     {truck.tags && truck.tags.length > 3 && (
                       <Badge variant="outline" className="mr-1 mb-1 text-xs">+{truck.tags.length - 3} more</Badge>

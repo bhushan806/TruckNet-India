@@ -249,7 +249,7 @@ export default function ComplianceDocumentsPage() {
         });
     }
     setIsLoading(false);
-  }, [toast]);
+  }, []);
 
   const onUploadSubmit: SubmitHandler<UploadDocumentFormValues> = (data) => {
     const newDocument: ComplianceDocument = {
@@ -504,5 +504,3 @@ export default function ComplianceDocumentsPage() {
     </div>
   );
 }
-
-    
