@@ -1,3 +1,4 @@
+
 // src/contexts/AuthContext.tsx
 "use client";
 
@@ -90,7 +91,7 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<UserCredential | null>;
-  signup: (email: string, password: string) => Promise<UserCredential | null>;
+  signup: (email: string, password: string, role: UserRole) => Promise<UserCredential | null>;
   logout: () => Promise<void>;
   isAuthServiceAvailable: boolean;
   authServiceWarning: string | null;
@@ -205,7 +206,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return signInWithEmailAndPassword(firebaseAuthModule, email, password);
   };
 
-  const signup = async (email: string, password: string): Promise<UserCredential | null> => {
+  const signup = async (email: string, password: string, role: UserRole): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule || !db) {
        toast({
         variant: "destructive",
@@ -220,7 +221,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const newUserProfile: UserProfile = {
       uid: user.uid,
       email: user.email,
-      role: 'customer',
+      role: role || 'customer', // Default to customer if role is null
       displayName: user.email?.split('@')[0] || 'New User',
     };
 

@@ -1,3 +1,4 @@
+
 // src/app/signup/page.tsx
 "use client";
 
@@ -10,11 +11,16 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, type UserRole } from "@/contexts/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Separator } from "@/components/ui/separator";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useForm, SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
 // Simple markdown-to-React converter for the setup instructions
 const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
@@ -31,7 +37,6 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
                     return <p key={index} className="ml-4 mb-1 text-sm">&bull; {line.substring(2)}</p>;
                 }
                 if (line.startsWith('```')) {
-                    // This is a simple version, not a full code block highlighter
                     return <pre key={index} className="bg-muted p-2 rounded-md text-xs my-2 whitespace-pre-wrap"><code>{line.substring(3, line.length - 3).trim()}</code></pre>;
                 }
                  if (line.trim() === '') {
@@ -42,7 +47,6 @@ const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
         </>
     );
 };
-
 
 const FirebaseSetupGuide: React.FC<{ warningText: string }> = ({ warningText }) => (
     <Card className="w-full max-w-2xl shadow-lg">
@@ -63,59 +67,66 @@ const FirebaseSetupGuide: React.FC<{ warningText: string }> = ({ warningText }) 
     </Card>
 );
 
+const signupFormSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email address."}),
+  password: z.string().min(6, { message: "Password must be at least 6 characters."}),
+  confirmPassword: z.string(),
+  role: z.enum(['customer', 'driver'], { required_error: "Please select a role." }),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
+
+type SignupFormValues = z.infer<typeof signupFormSchema>;
 
 export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { signup, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth();
   const { t } = useTranslation();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm<SignupFormValues>({
+    resolver: zodResolver(signupFormSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      confirmPassword: "",
+      role: "customer",
+    },
+  });
+
 
   useEffect(() => {
     if (!authLoading && currentUser && isAuthServiceAvailable) {
-      router.push('/homepage'); // Redirect if already logged in
+      router.push('/homepage');
     }
   }, [currentUser, authLoading, router, isAuthServiceAvailable]);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const handleSubmit: SubmitHandler<SignupFormValues> = async (data) => {
     if (!isAuthServiceAvailable) {
       toast({
         variant: "destructive",
         title: "Signup Unavailable",
-        description: "Please complete the Firebase setup instructions shown on this page.",
+        description: "Please complete the Firebase setup instructions.",
         duration: 7000,
       });
       return;
     }
 
-    if (password !== confirmPassword) {
-      toast({ variant: "destructive", title: t('signuppage.passwordsNoMatchError', { defaultValue: "Passwords do not match" }) });
-      return;
-    }
-    if (password.length < 6) {
-        toast({ variant: "destructive", title: t('signuppage.passwordTooShortErrorTitle', { defaultValue: "Password Too Short"}), description: t('signuppage.passwordTooShortErrorDesc', { defaultValue: "Password should be at least 6 characters long."}) });
-        return;
-    }
-
     setIsSubmitting(true);
     try {
-      // The signup function now handles creating the Firestore user doc
-      await signup(email, password); 
+      await signup(data.email, data.password, data.role as UserRole); 
       toast({
-        title: t('signuppage.signupSuccessTitle', {defaultValue: "Signup Successful!"}),
-        description: t('signuppage.accountCreatedDesc', {defaultValue: "Your account has been created. Redirecting..."}),
+        title: t('signuppage.signupSuccessTitle'),
+        description: t('signuppage.accountCreatedDesc'),
       });
-      router.push('/homepage'); // Redirect after successful signup
+      router.push('/homepage');
     } catch (error: any) {
       console.error("Signup Page Error:", error);
       toast({
         variant: "destructive",
-        title: t('signuppage.signupErrorTitle', {defaultValue: "Signup Error"}),
+        title: t('signuppage.signupErrorTitle'),
         description: error.message || "Could not create account.",
       });
     } finally {
@@ -148,61 +159,84 @@ export default function SignupPage() {
               <CardTitle className="text-3xl font-bold">{t('signuppage.title')}</CardTitle>
               <CardDescription>{t('signuppage.description')}</CardDescription>
             </CardHeader>
-            <form onSubmit={handleSubmit}>
-              <CardContent className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="email">{t('signuppage.emailLabel')}</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder={t('signuppage.emailPlaceholder')}
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="bg-input border-border focus:ring-primary"
-                    disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleSubmit)}>
+                <CardContent className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('signuppage.emailLabel')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={t('signuppage.emailPlaceholder')} {...field} disabled={isSubmitting} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">{t('signuppage.passwordLabel')}</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder={t('signuppage.passwordPlaceholder')}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="bg-input border-border focus:ring-primary"
-                    disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('signuppage.passwordLabel')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder={t('signuppage.passwordPlaceholder')} {...field} disabled={isSubmitting} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirm-password">{t('signuppage.confirmPasswordLabel')}</Label>
-                  <Input
-                    id="confirm-password"
-                    type="password"
-                    placeholder={t('signuppage.passwordPlaceholder')}
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="bg-input border-border focus:ring-primary"
-                    disabled={isSubmitting || !isAuthServiceAvailable || authLoading}
+                  <FormField
+                    control={form.control}
+                    name="confirmPassword"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('signuppage.confirmPasswordLabel')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" placeholder={t('signuppage.passwordPlaceholder')} {...field} disabled={isSubmitting} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-              </CardContent>
-              <CardFooter className="flex flex-col gap-4 pt-2">
-                <Button type="submit" className="w-full" disabled={isSubmitting || !isAuthServiceAvailable || authLoading}>
-                  {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
-                  {(isSubmitting || (authLoading && isAuthServiceAvailable)) ? t('signuppage.submitButtonLoading') : t('signuppage.submitButton')}
-                </Button>
-                <p className="text-xs text-center text-muted-foreground">
-                  {t('signuppage.agreement', {
-                    termsLinkText: <Link href="/terms" className="underline hover:text-primary">{t('signuppage.termsLinkText')}</Link>,
-                    privacyLinkText: <Link href="/privacy" className="underline hover:text-primary">{t('signuppage.privacyLinkText')}</Link>
-                  })}
-                </p>
-              </CardFooter>
-            </form>
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('signuppage.roleLabel')}</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder={t('signuppage.rolePlaceholder')} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="customer">{t('signuppage.roleCustomer')}</SelectItem>
+                            <SelectItem value="driver">{t('signuppage.roleDriver')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+                <CardFooter className="flex flex-col gap-4 pt-2">
+                  <Button type="submit" className="w-full" disabled={isSubmitting || !isAuthServiceAvailable || authLoading}>
+                    {(isSubmitting || authLoading) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
+                    {isSubmitting ? t('signuppage.submitButtonLoading') : t('signuppage.submitButton')}
+                  </Button>
+                  <p className="text-xs text-center text-muted-foreground px-4">
+                    By creating an account, you agree to our{' '}
+                    <Link href="/terms" className="underline hover:text-primary">Terms of Service</Link>
+                    {' '}and{' '}
+                    <Link href="/privacy" className="underline hover:text-primary">Privacy Policy</Link>.
+                  </p>
+                </CardFooter>
+              </form>
+            </Form>
           </Card>
           <p className="mt-8 text-center text-sm text-muted-foreground">
             {t('signuppage.loginPrompt')}{' '}
