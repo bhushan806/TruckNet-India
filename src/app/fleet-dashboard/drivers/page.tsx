@@ -64,8 +64,7 @@ export default function ManageDriversPage() {
   const { data: driversData, isLoading: isLoadingDrivers, error } = useFirestoreQuery(
     ['drivers'],
     driversQuery,
-    { subscribe: true },
-    { enabled: !!currentUser && !!driversQuery }
+    { subscribe: true, enabled: !!currentUser && !!driversQuery }
   );
 
   const drivers: Driver[] = driversData?.docs.map(doc => ({ id: doc.id, ...doc.data() } as Driver)) || [];

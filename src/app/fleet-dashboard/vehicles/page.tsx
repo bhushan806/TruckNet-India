@@ -78,8 +78,7 @@ export default function ManageVehiclesPage() {
   const { data: vehiclesData, isLoading: isLoadingVehicles, error } = useFirestoreQuery(
     ['vehicles'],
     vehiclesQuery,
-    { subscribe: true },
-    { enabled: !!currentUser && !!vehiclesQuery }
+    { subscribe: true, enabled: !!currentUser && !!vehiclesQuery }
   );
 
   const vehicles: Vehicle[] = vehiclesData?.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)) || [];
