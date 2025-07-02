@@ -15,12 +15,9 @@ import {
   Fingerprint, 
   Star, 
   UserSquare2,
-  Loader2,
-  AlertTriangle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link"; 
-import { useAuth } from "@/contexts/AuthContext";
 
 const customerData = {
   industryName: "Precision Auto Parts Ltd.",
@@ -36,7 +33,6 @@ const customerData = {
 export default function CustomerPortalPage() {
   const { toast } = useToast();
   const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
-  const { userProfile, loading: authLoading } = useAuth();
 
   const handleSearchShipment = () => {
     if (!shipmentSearchQuery.trim()) {
@@ -59,30 +55,6 @@ export default function CustomerPortalPage() {
       description: "This feature is coming soon!",
     });
   };
-
-  if (authLoading) {
-    return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Verifying access...</p>
-      </div>
-    );
-  }
-
-  if (userProfile?.role !== 'customer') {
-    return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center text-center p-4">
-        <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
-        <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
-        <p className="mt-2 text-muted-foreground">You do not have permission to view the Customer Portal.</p>
-        <p className="text-sm text-muted-foreground">This page is for customers only.</p>
-        <Button asChild variant="default" className="mt-6">
-          <Link href="/homepage">Go to Homepage</Link>
-        </Button>
-      </div>
-    );
-  }
-
 
   return (
     <div className="space-y-8">

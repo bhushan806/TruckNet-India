@@ -30,16 +30,13 @@ import {
   Search,
   BarChart3,
   MapPin,
-  Loader2,
   FileText,
   UserCheck,
   ShieldCheck,
   Sparkles,
-  AlertTriangle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
-import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   Bar,
@@ -112,33 +109,9 @@ const getStatusBadgeClass = (status: TruckStatus) => {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  const { userProfile, loading: authLoading } = useAuth();
   const { t } = useTranslation();
 
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
-
-  if (authLoading) {
-    return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Verifying Access...</p>
-      </div>
-    );
-  }
-
-  if (userProfile?.role !== 'admin' && userProfile?.role !== 'operator') {
-    return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center text-center p-4">
-        <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
-        <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
-        <p className="mt-2 text-muted-foreground">You do not have permission to view the Fleet Dashboard.</p>
-        <p className="text-sm text-muted-foreground">This page is restricted to Admins and Operators.</p>
-        <Button asChild variant="default" className="mt-6">
-          <Link href="/homepage">Go to Homepage</Link>
-        </Button>
-      </div>
-    );
-  }
 
   const onDriverSearch = () => {
     if (!driverSearchQuery) {
