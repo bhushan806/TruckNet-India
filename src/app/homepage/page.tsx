@@ -68,10 +68,10 @@ export default function HomePage() {
             {t('homepage.tagline')}
           </p>
           <div className="flex justify-center items-center gap-4 mb-12">
-            <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-shadow">
+            <Button asChild className="rounded-full px-6 py-3 text-base shadow-lg transition-shadow hover:shadow-xl md:px-8 md:py-4 md:text-lg">
               <Link href="/">{t('homepage.exploreAIButton')}</Link>
             </Button>
-             <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-shadow">
+             <Button asChild variant="outline" className="rounded-full px-6 py-3 text-base shadow-lg transition-shadow hover:shadow-xl md:px-8 md:py-4 md:text-lg">
               <Link href="#features">{t('homepage.learnMoreButton')}</Link>
             </Button>
           </div>

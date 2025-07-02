@@ -220,12 +220,11 @@ export default function CustomerPortalPage() {
              <iframe
                 src="https://maps.google.com/maps?saddr=Mumbai%20Port%2C%20India&daddr=Delhi%20Warehouse%2C%20India&output=embed"
                 width="100%"
-                height="600" 
                 style={{ border:0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="rounded-b-md"
+                className="rounded-b-md h-[400px] md:h-[600px]"
                 title="Customer Shipment Route Map"
                 data-ai-hint="route map logistics"
              ></iframe>

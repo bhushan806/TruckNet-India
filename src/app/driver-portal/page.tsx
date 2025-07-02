@@ -263,12 +263,11 @@ export default function DriverPortalPage() {
             <iframe
               src={`https://maps.google.com/maps?q=${encodeURIComponent(assignedTruckLocation)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
               width="100%"
-              height="450"
               style={{ border:0 }}
               allowFullScreen={true}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="rounded-b-md"
+              className="rounded-b-md h-[350px] md:h-[450px]"
               title="Driver Current Location Map"
               data-ai-hint="street map"
             ></iframe>
