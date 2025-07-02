@@ -33,6 +33,24 @@ export function FooterActions() {
           >
               {t('hindi')}
           </Button>
+          <Button
+              variant={currentLanguage === 'es' ? "default" : "outline"}
+              size="sm"
+              onClick={() => changeLanguage('es')}
+              className="text-xs px-2 py-1 h-auto sm:px-3"
+              disabled={translationsLoading}
+          >
+              {t('spanish')}
+          </Button>
+          <Button
+              variant={currentLanguage === 'fr' ? "default" : "outline"}
+              size="sm"
+              onClick={() => changeLanguage('fr')}
+              className="text-xs px-2 py-1 h-auto sm:px-3"
+              disabled={translationsLoading}
+          >
+              {t('french')}
+          </Button>
         </div>
       </div>
     </footer>
