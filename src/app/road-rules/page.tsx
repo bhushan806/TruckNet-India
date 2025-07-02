@@ -144,7 +144,7 @@ export default function RoadRulesPage() {
             </Link>
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2">
-            <BookText className="h-8 w-8" /> Rules of Road & Transportation
+            <BookText className="h-8 w-8" /> Rules of the Road & Transportation
           </h1>
           <p className="text-muted-foreground">
             General guidelines and sample rules for selected countries.
