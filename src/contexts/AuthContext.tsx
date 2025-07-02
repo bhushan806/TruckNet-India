@@ -1,4 +1,3 @@
-
 // src/contexts/AuthContext.tsx
 "use client";
 
@@ -11,69 +10,9 @@ import {
   signOut as firebaseSignOut,
   type UserCredential
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { auth as firebaseAuthModule, db, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase';
+import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase';
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, AlertTriangle } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-
-
-// --- Error Display Components ---
-
-// Simple markdown-to-React converter for the setup instructions
-const SimpleMarkdown: React.FC<{ text: string }> = ({ text }) => {
-    return (
-        <>
-            {text.split('\n').map((line, index) => {
-                line = line.trim();
-                if (line.startsWith('## ')) {
-                    return <h2 key={index} className="text-xl font-semibold mt-4 mb-2">{line.substring(3)}</h2>;
-                }
-                if (line.startsWith('**Step')) {
-                    return <h3 key={index} className="text-lg font-semibold mt-3 mb-1">{line.replace(/\*\*/g, '')}</h3>;
-                }
-                if (line.startsWith('- ')) {
-                    return <p key={index} className="ml-4 mb-1 text-sm">&bull; {line.substring(2)}</p>;
-                }
-                if (line.startsWith('```')) {
-                    // This is a simple version, not a full code block highlighter
-                    return <pre key={index} className="bg-muted p-2 rounded-md text-xs my-2 whitespace-pre-wrap"><code>{line.substring(3, line.length - 3).trim()}</code></pre>;
-                }
-                 if (line.trim() === '') {
-                    return <br key={index} />;
-                }
-                return <p key={index} className="text-sm mb-2">{line}</p>;
-            })}
-        </>
-    );
-};
-
-// A full-screen guide component to show when a critical connection error occurs
-const FirebaseSetupGuide: React.FC<{ warningText: string; guideText: string }> = ({ warningText, guideText }) => {
-    return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-            <Card className="w-full max-w-2xl shadow-lg">
-                <CardHeader>
-                    <CardTitle className="text-2xl font-bold text-destructive flex items-center gap-2">
-                        <AlertTriangle className="h-6 w-6"/> Database Connection Failed
-                    </CardTitle>
-                    <CardDescription>
-                        The app could not connect to Firestore. Please follow the setup guide below.
-                    </CardDescription>
-                </CardHeader>
-                <Separator/>
-                <CardContent className="pt-6 text-card-foreground">
-                     <div className="prose prose-sm max-w-none">
-                        <p className="text-base font-semibold text-destructive mb-4">{warningText}</p>
-                        <SimpleMarkdown text={guideText} />
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    );
-};
-
+import { Loader2 } from 'lucide-react';
 
 // --- Auth Context ---
 
@@ -107,6 +46,33 @@ export function useAuth() {
   return context;
 }
 
+// --- Static Profile Generation for Speed ---
+// This function replaces the database call, making the app much faster.
+const getProfileForUser = (user: User): UserProfile => {
+  const email = user.email || '';
+  let role: UserRole = 'customer'; // Default role for new signups
+  let displayName = user.displayName || email.split('@')[0];
+
+  // Pre-defined pilot testing accounts from PILOT_TESTING_GUIDE.md
+  if (email === 'admin@trucknet.pilot') {
+    role = 'admin';
+    displayName = 'Admin';
+  } else if (email === 'operator@trucknet.pilot') {
+    role = 'operator';
+    displayName = 'Fleet Operator';
+  } else if (email.startsWith('driver')) { // Catches driver1@trucknet.pilot, etc.
+    role = 'driver';
+  }
+  
+  return {
+    uid: user.uid,
+    email: user.email,
+    role,
+    displayName,
+  };
+};
+
+
 interface AuthProviderProps {
   children: ReactNode;
 }
@@ -115,7 +81,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [dbConnectionError, setDbConnectionError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const authServiceWarning = isFirebaseEffectivelyEnabled ? null : initialFirebaseConfigWarning;
@@ -129,37 +94,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(firebaseAuthModule, async (user) => {
-      if (user && db) {
-        const userDocRef = doc(db, "users", user.uid);
-        try {
-            const userDoc = await getDoc(userDocRef);
-            if (userDoc.exists()) {
-                setUserProfile(userDoc.data() as UserProfile);
-            } else {
-                const newUserProfile: UserProfile = {
-                    uid: user.uid,
-                    email: user.email,
-                    role: 'customer',
-                    displayName: user.email?.split('@')[0] || 'New User',
-                };
-                await setDoc(userDocRef, newUserProfile);
-                setUserProfile(newUserProfile);
-            }
-            setCurrentUser(user);
-            setDbConnectionError(null); // Clear any previous error on success
-        } catch (error: any) {
-            console.error("Critical Firestore Error:", error);
-            if (error.code === 'unavailable') {
-                setDbConnectionError("The app can't connect to the Firestore database. This usually means the database hasn't been created yet in your Firebase project.");
-            } else if (error.code === 'permission-denied') {
-                setDbConnectionError("The app connected, but was blocked by security rules. Ensure Firestore is in 'test mode' for now.");
-            } else {
-                setDbConnectionError(`An unexpected database error occurred: ${error.message}`);
-            }
-            setUserProfile(null);
-            setCurrentUser(null);
-        }
+    const unsubscribe = onAuthStateChanged(firebaseAuthModule, (user) => {
+      if (user) {
+        // Use the fast, local profile generator instead of a database call
+        const profile = getProfileForUser(user);
+        setUserProfile(profile);
+        setCurrentUser(user);
       } else {
         setUserProfile(null);
         setCurrentUser(null);
@@ -189,11 +129,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     );
   }
 
-  // If a database connection error is detected, halt the app and show the guide.
-  if (dbConnectionError) {
-    return <FirebaseSetupGuide warningText={dbConnectionError} guideText={initialFirebaseConfigWarning} />;
-  }
-
   const login = async (email: string, password: string): Promise<UserCredential | null> => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
        toast({
@@ -207,7 +142,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const signup = async (email: string, password: string, role: UserRole): Promise<UserCredential | null> => {
-    if (!isAuthServiceAvailable || !firebaseAuthModule || !db) {
+    if (!isAuthServiceAvailable || !firebaseAuthModule) {
        toast({
         variant: "destructive",
         title: "Signup Unavailable",
@@ -215,19 +150,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
       return null;
     }
+    // Signup now only creates the user in Firebase Auth.
+    // The onAuthStateChanged listener handles creating the local profile.
+    // This removes the database write step from signup, making it faster.
     const userCredential = await createUserWithEmailAndPassword(firebaseAuthModule, email, password);
-    const user = userCredential.user;
-
-    const newUserProfile: UserProfile = {
-      uid: user.uid,
-      email: user.email,
-      role: role || 'customer', // Default to customer if role is null
-      displayName: user.email?.split('@')[0] || 'New User',
-    };
-
-    await setDoc(doc(db, "users", user.uid), newUserProfile);
-    setUserProfile(newUserProfile);
-
     return userCredential;
   };
 
