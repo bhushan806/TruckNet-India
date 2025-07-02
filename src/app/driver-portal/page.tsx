@@ -1,4 +1,3 @@
-
 // src/app/driver-portal/page.tsx
 "use client";
 
@@ -18,7 +17,8 @@ import {
   Truck,
   ClipboardList,
   Power,
-  Loader2
+  Loader2,
+  AlertTriangle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -65,24 +65,23 @@ const performanceChartConfig = {
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
-  const { currentUser, loading: authLoading, userProfile } = useAuth(); // userProfile is simplified in reverted AuthContext
+  const { userProfile, loading: authLoading } = useAuth();
   const [driverData, setDriverData] = useState(staticDriverData);
-  const [assignedTruckLocation] = useState<string>(staticDriverData.currentLocationQuery); // Use static location
+  const [assignedTruckLocation] = useState<string>(staticDriverData.currentLocationQuery);
   const [isLoadingPageData, setIsLoadingPageData] = useState(true);
 
   useEffect(() => {
     if (!authLoading) {
-        if (currentUser && userProfile) {
+        if (userProfile) {
             // Update driver name from simplified userProfile if available
             setDriverData(prev => ({
                 ...prev,
                 name: userProfile.displayName || userProfile.email || "Driver",
-                // Other fields remain static for MVP revert
             }));
         }
         setIsLoadingPageData(false);
     }
-  }, [authLoading, currentUser, userProfile]);
+  }, [authLoading, userProfile]);
 
 
   if (authLoading || isLoadingPageData) {
@@ -94,12 +93,14 @@ export default function DriverPortalPage() {
     );
   }
 
-  if (!currentUser) { // Simplified access check
+  if (userProfile?.role !== 'driver') {
     return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
-        <p className="text-muted-foreground">Access Denied. This portal is for drivers only.</p>
-         <Button asChild variant="link" className="mt-4">
-            <Link href="/login">Login as Driver</Link>
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4 text-center">
+        <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
+        <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
+        <p className="mt-2 text-muted-foreground">This portal is for drivers only.</p>
+        <Button asChild variant="default" className="mt-6">
+            <Link href="/homepage">Go to Homepage</Link>
         </Button>
       </div>
     );

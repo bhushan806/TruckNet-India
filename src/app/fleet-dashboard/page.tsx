@@ -1,4 +1,3 @@
-
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
@@ -36,6 +35,7 @@ import {
   UserCheck,
   ShieldCheck,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -112,7 +112,7 @@ const getStatusBadgeClass = (status: TruckStatus) => {
 
 export default function FleetDashboardPage() {
   const { toast } = useToast();
-  const { currentUser, loading: authLoading } = useAuth();
+  const { userProfile, loading: authLoading } = useAuth();
   const { t } = useTranslation();
 
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
@@ -126,12 +126,15 @@ export default function FleetDashboardPage() {
     );
   }
 
-  if (!currentUser) {
+  if (userProfile?.role !== 'admin' && userProfile?.role !== 'operator') {
     return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center">
-        <p className="text-muted-foreground">Access Denied. Please login to view this dashboard.</p>
-        <Button asChild variant="link" className="mt-4">
-          <Link href="/login">Login</Link>
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center text-center p-4">
+        <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
+        <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
+        <p className="mt-2 text-muted-foreground">You do not have permission to view the Fleet Dashboard.</p>
+        <p className="text-sm text-muted-foreground">This page is restricted to Admins and Operators.</p>
+        <Button asChild variant="default" className="mt-6">
+          <Link href="/homepage">Go to Homepage</Link>
         </Button>
       </div>
     );

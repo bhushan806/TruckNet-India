@@ -1,12 +1,13 @@
-
 // src/app/admin/page.tsx
 'use client'; 
 
-import React, { useEffect } from "react"; // useEffect might be used by chart
+import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserCog, Settings2, BarChart3, FileSpreadsheet, Settings } from "lucide-react";
-import { useToast } from "@/hooks/use-toast"; 
+import { UserCog, Settings2, BarChart3, FileSpreadsheet, Settings, Loader2, AlertTriangle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import {
@@ -44,6 +45,7 @@ const systemOverviewChartConfig = {
 
 export default function AdminPanelPage() {
   const { toast } = useToast();
+  const { userProfile, loading: authLoading } = useAuth();
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
@@ -51,6 +53,29 @@ export default function AdminPanelPage() {
       description: "This feature is coming soon!",
     });
   };
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verifying access...</p>
+      </div>
+    );
+  }
+
+  if (userProfile?.role !== 'admin') {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center text-center p-4">
+        <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
+        <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
+        <p className="mt-2 text-muted-foreground">You do not have permission to view the Admin Panel.</p>
+        <p className="text-sm text-muted-foreground">This page is restricted to administrators only.</p>
+        <Button asChild variant="default" className="mt-6">
+          <Link href="/homepage">Go to Homepage</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
