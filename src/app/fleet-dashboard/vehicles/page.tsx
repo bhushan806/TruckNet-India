@@ -2,7 +2,7 @@
 // src/app/fleet-dashboard/vehicles/page.tsx
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -27,10 +27,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useAuth } from '@/contexts/AuthContext';
-import { collection, addDoc, query, orderBy } from 'firebase/firestore';
-import { useFirestoreQuery } from '@tanstack-query-firebase/react';
-import { db } from '@/lib/firebase';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+const VEHICLES_STORAGE_KEY = "truckNetFleetVehicles";
 
 type VehicleStatus = "Active" | "Maintenance" | "Idle" | "Sold";
 
@@ -43,6 +42,14 @@ export interface Vehicle {
   assignedDriverName: string;
   lastService: string; // YYYY-MM-DD
 }
+
+const sampleVehicles: Vehicle[] = [
+    { id: 'TN-001', vehiclePlate: 'MH-01-AB-1234', model: 'BharatBenz 5528TT', type: '18-Wheeler', status: 'Active', assignedDriverName: 'Ramesh Kumar', lastService: '2024-05-10' },
+    { id: 'TN-002', vehiclePlate: 'DL-02-CD-5678', model: 'Tata Signa 4825.TK', type: 'Tipper Truck', status: 'Active', assignedDriverName: 'Suresh Singh', lastService: '2024-06-15' },
+    { id: 'TN-003', vehiclePlate: 'KA-03-EF-9101', model: 'Ashok Leyland Ecomet', type: '10-Wheeler', status: 'Maintenance', assignedDriverName: 'Anil Yadav', lastService: '2024-07-01' },
+    { id: 'TN-004', vehiclePlate: 'TN-04-GH-1121', model: 'Mahindra Blazo X 28', type: '18-Wheeler', status: 'Idle', assignedDriverName: 'N/A', lastService: '2024-04-20' },
+];
+
 
 const getStatusBadgeVariant = (status: VehicleStatus) => {
   switch (status) {
@@ -72,16 +79,25 @@ export default function ManageVehiclesPage() {
   const [isAddVehicleDialogOpen, setIsAddVehicleDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { currentUser } = useAuth();
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const vehiclesQuery = currentUser ? query(collection(db, "vehicles"), orderBy("vehiclePlate")) : null;
-
-  const { data: vehiclesData, isLoading: isLoadingVehicles, error } = useFirestoreQuery(
-    ['vehicles'],
-    vehiclesQuery,
-    { subscribe: true, enabled: !!currentUser && !!vehiclesQuery }
-  );
-
-  const vehicles: Vehicle[] = vehiclesData?.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle)) || [];
+  useEffect(() => {
+    setIsLoading(true);
+    try {
+        const storedVehicles = localStorage.getItem(VEHICLES_STORAGE_KEY);
+        if (storedVehicles) {
+            setVehicles(JSON.parse(storedVehicles));
+        } else {
+            setVehicles(sampleVehicles);
+            localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(sampleVehicles));
+        }
+    } catch (error) {
+        console.error("Error loading vehicles from localStorage:", error);
+        setVehicles(sampleVehicles);
+    }
+    setIsLoading(false);
+  }, []);
 
   const form = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
@@ -104,32 +120,28 @@ export default function ManageVehiclesPage() {
 
   const onAddVehicleSubmit: SubmitHandler<VehicleFormValues> = async (data) => {
     setIsSubmitting(true);
-    try {
-        if (!db) throw new Error("Database connection is not available.");
-        await addDoc(collection(db, "vehicles"), {
-            vehiclePlate: data.vehiclePlate,
-            model: data.model,
-            type: data.type,
-            status: data.status,
-            assignedDriverName: data.assignedDriverName || "N/A",
-            lastService: data.lastService
-        });
-        toast({
-            title: "Vehicle Added!",
-            description: `${data.model} has been successfully added to the database.`,
-        });
-        form.reset();
-        setIsAddVehicleDialogOpen(false);
-    } catch(err: any) {
-        console.error("Failed to add vehicle:", err);
-        toast({
-            variant: "destructive",
-            title: "Failed to add vehicle",
-            description: err.message
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+    const newVehicle: Vehicle = {
+        id: `TRK-${Date.now()}`,
+        vehiclePlate: data.vehiclePlate,
+        model: data.model,
+        type: data.type,
+        status: data.status,
+        assignedDriverName: data.assignedDriverName || "N/A",
+        lastService: data.lastService,
+    };
+
+    const updatedVehicles = [...vehicles, newVehicle];
+    setVehicles(updatedVehicles);
+    localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(updatedVehicles));
+
+    toast({
+        title: "Vehicle Added!",
+        description: `${data.model} has been successfully added.`,
+    });
+    
+    form.reset();
+    setIsAddVehicleDialogOpen(false);
+    setIsSubmitting(false);
   };
 
   if (!currentUser) {
@@ -170,7 +182,7 @@ export default function ManageVehiclesPage() {
             <DialogHeader>
               <DialogTitle>Add New Vehicle</DialogTitle>
               <DialogDescription>
-                Fill in the details for the new vehicle. This will be saved to Firestore.
+                Fill in the details for the new vehicle. This will be saved locally.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -284,24 +296,17 @@ export default function ManageVehiclesPage() {
         <CardHeader>
           <CardTitle>Vehicle Fleet Overview</CardTitle>
           <CardDescription>
-            A real-time list of all vehicles registered in your fleet from the database.
+            A sample list of all vehicles registered in your fleet.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoadingVehicles && (
+          {isLoading && (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="mr-2 h-8 w-8 animate-spin" />
               <span>Loading vehicles...</span>
             </div>
           )}
-          {error && (
-             <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Error Loading Vehicles</AlertTitle>
-              <AlertDescription>{error.message}</AlertDescription>
-            </Alert>
-          )}
-          {!isLoadingVehicles && !error && (
+          {!isLoading && (
             <Table>
                 <TableHeader>
                 <TableRow>
@@ -340,7 +345,7 @@ export default function ManageVehiclesPage() {
                     </TableCell>
                     </TableRow>
                 ))}
-                {vehicles.length === 0 && !isLoadingVehicles && (
+                {vehicles.length === 0 && !isLoading && (
                     <TableRow>
                         <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
                             No vehicles found. Add one to get started.

@@ -2,11 +2,11 @@
 // src/app/fleet-dashboard/drivers/page.tsx
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { UserPlus, Edit3, Eye, ArrowLeft, Loader2 } from "lucide-react";
+import { UserPlus, Edit3, Eye, ArrowLeft, Loader2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -25,23 +25,27 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useAuth } from '@/contexts/AuthContext'; // For access control
-import { collection, addDoc, query, orderBy } from 'firebase/firestore';
-import { useFirestoreQuery } from '@tanstack-query-firebase/react';
-import { db } from '@/lib/firebase';
+import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertTriangle } from "lucide-react";
+
+const DRIVERS_STORAGE_KEY = "truckNetFleetDrivers";
 
 type DriverStatus = "Active" | "On Leave" | "Inactive";
 
 export interface Driver {
-  id: string; // Firestore document ID
+  id: string; // Using a unique string for local state
   name: string;
   licenceId: string;
   contact: string;
   status: DriverStatus;
   assignedTruck: string;
 }
+
+const sampleDrivers: Driver[] = [
+  { id: "DRV1", name: 'Ramesh Kumar', licenceId: 'MH1220200012345', contact: '+919876543210', status: 'Active', assignedTruck: 'TN-001' },
+  { id: "DRV2", name: 'Suresh Singh', licenceId: 'DL0420190054321', contact: '+919123456789', status: 'Active', assignedTruck: 'TN-002' },
+  { id: "DRV3", name: 'Anil Yadav', licenceId: 'UP1420180098765', contact: '+919988776655', status: 'On Leave', assignedTruck: 'TN-003' },
+];
 
 const driverFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -57,17 +61,26 @@ export default function ManageDriversPage() {
   const { toast } = useToast();
   const [isAddDriverDialogOpen, setIsAddDriverDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const { currentUser } = useAuth();
+  const [drivers, setDrivers] = useState<Driver[]>([]);
 
-  const driversQuery = currentUser ? query(collection(db, "drivers"), orderBy("name")) : null;
-
-  const { data: driversData, isLoading: isLoadingDrivers, error } = useFirestoreQuery(
-    ['drivers'],
-    driversQuery,
-    { subscribe: true, enabled: !!currentUser && !!driversQuery }
-  );
-
-  const drivers: Driver[] = driversData?.docs.map(doc => ({ id: doc.id, ...doc.data() } as Driver)) || [];
+  useEffect(() => {
+    setIsLoading(true);
+    try {
+      const storedDrivers = localStorage.getItem(DRIVERS_STORAGE_KEY);
+      if (storedDrivers) {
+        setDrivers(JSON.parse(storedDrivers));
+      } else {
+        setDrivers(sampleDrivers);
+        localStorage.setItem(DRIVERS_STORAGE_KEY, JSON.stringify(sampleDrivers));
+      }
+    } catch (error) {
+        console.error("Error loading drivers from localStorage:", error);
+        setDrivers(sampleDrivers); // Fallback to sample data
+    }
+    setIsLoading(false);
+  }, []);
 
   const form = useForm<DriverFormValues>({
     resolver: zodResolver(driverFormSchema),
@@ -89,31 +102,27 @@ export default function ManageDriversPage() {
 
   const onAddDriverSubmit: SubmitHandler<DriverFormValues> = async (data) => {
     setIsSubmitting(true);
-    try {
-        if (!db) throw new Error("Database connection is not available.");
-        await addDoc(collection(db, "drivers"), {
-            name: data.name,
-            licenceId: data.licenceId,
-            contact: data.contact,
-            status: data.status,
-            assignedTruck: data.assignedTruck || "N/A",
-        });
-        toast({
-            title: "Driver Added!",
-            description: `${data.name} has been successfully added to the database.`,
-        });
-        form.reset();
-        setIsAddDriverDialogOpen(false);
-    } catch(err: any) {
-        console.error("Failed to add driver:", err);
-        toast({
-            variant: "destructive",
-            title: "Failed to add driver",
-            description: err.message
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+    const newDriver: Driver = {
+        id: `DRV-${Date.now()}`,
+        name: data.name,
+        licenceId: data.licenceId,
+        contact: data.contact,
+        status: data.status,
+        assignedTruck: data.assignedTruck || "N/A",
+    };
+    
+    const updatedDrivers = [...drivers, newDriver];
+    setDrivers(updatedDrivers);
+    localStorage.setItem(DRIVERS_STORAGE_KEY, JSON.stringify(updatedDrivers));
+
+    toast({
+        title: "Driver Added!",
+        description: `${data.name} has been successfully added.`,
+    });
+
+    form.reset();
+    setIsAddDriverDialogOpen(false);
+    setIsSubmitting(false);
   };
 
   if (!currentUser) {
@@ -152,7 +161,7 @@ export default function ManageDriversPage() {
             <DialogHeader>
               <DialogTitle>Add New Driver Profile</DialogTitle>
               <DialogDescription>
-                Fill in the details for the new driver. This will be saved to Firestore.
+                Fill in the details for the new driver. Data will be saved locally for this session.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -226,7 +235,7 @@ export default function ManageDriversPage() {
                       <FormItem>
                         <FormLabel>Assigned Truck ID (Optional)</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., TN-005" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., TN-005" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -252,24 +261,17 @@ export default function ManageDriversPage() {
         <CardHeader>
           <CardTitle>Driver Roster</CardTitle>
           <CardDescription>
-            A real-time list of all drivers associated with your fleet from the database.
+            A sample list of all drivers associated with your fleet.
           </CardDescription>
         </CardHeader>
         <CardContent>
-           {isLoadingDrivers && (
+           {isLoading && (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="mr-2 h-8 w-8 animate-spin" />
               <span>Loading drivers...</span>
             </div>
           )}
-          {error && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Error Loading Drivers</AlertTitle>
-              <AlertDescription>{error.message}</AlertDescription>
-            </Alert>
-          )}
-          {!isLoadingDrivers && !error && (
+          {!isLoading && (
           <Table>
             <TableHeader>
               <TableRow>
@@ -285,7 +287,7 @@ export default function ManageDriversPage() {
             <TableBody>
               {drivers.map((driver) => (
                 <TableRow key={driver.id}>
-                  <TableCell className="font-medium">{driver.id.substring(0,6)}...</TableCell>
+                  <TableCell className="font-medium">{driver.id}</TableCell>
                   <TableCell>{driver.name}</TableCell>
                   <TableCell>{driver.licenceId}</TableCell>
                   <TableCell>{driver.contact}</TableCell>
@@ -309,7 +311,7 @@ export default function ManageDriversPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {drivers.length === 0 && !isLoadingDrivers && (
+              {drivers.length === 0 && !isLoading && (
                 <TableRow>
                     <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
                         No drivers found. Add one to get started.
