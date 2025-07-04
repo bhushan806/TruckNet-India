@@ -126,19 +126,19 @@ export default function FleetDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-2 md:space-y-0">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
         <div>
             <h1 className="text-3xl font-bold text-primary">{t('fleetDashboard.pageTitle')}</h1>
             <p className="text-muted-foreground">{t('fleetDashboard.pageDescription')}</p>
         </div>
-        <div className="flex gap-2">
-            <Button variant="outline"><Bell className="mr-2 h-4 w-4" /> View Alerts</Button>
-            <Button><Sparkles className="mr-2 h-4 w-4" /> Get AI Insights</Button>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <Button variant="outline" className="w-full sm:w-auto"><Bell className="mr-2 h-4 w-4" /> View Alerts</Button>
+            <Button className="w-full sm:w-auto"><Sparkles className="mr-2 h-4 w-4" /> Get AI Insights</Button>
         </div>
       </div>
       
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium flex items-center gap-2"><Truck className="text-accent"/> {t('fleetDashboard.totalTrucks')}</CardTitle>

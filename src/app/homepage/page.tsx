@@ -67,15 +67,15 @@ export default function HomePage() {
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-10">
             {t('homepage.tagline')}
           </p>
-          <div className="flex justify-center items-center gap-4 mb-12">
-            <Button asChild className="rounded-full px-6 py-3 text-base shadow-lg transition-shadow hover:shadow-xl md:px-8 md:py-4 md:text-lg">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-12">
+            <Button asChild className="rounded-full px-6 py-3 text-base shadow-lg transition-shadow hover:shadow-xl w-full sm:w-auto md:px-8 md:py-4 md:text-lg">
               <Link href="/">{t('homepage.exploreAIButton')}</Link>
             </Button>
-             <Button asChild variant="outline" className="rounded-full px-6 py-3 text-base shadow-lg transition-shadow hover:shadow-xl md:px-8 md:py-4 md:text-lg">
+             <Button asChild variant="outline" className="rounded-full px-6 py-3 text-base shadow-lg transition-shadow hover:shadow-xl w-full sm:w-auto md:px-8 md:py-4 md:text-lg">
               <Link href="#features">{t('homepage.learnMoreButton')}</Link>
             </Button>
           </div>
-           <div className="group relative aspect-[16/7] w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl border border-border/50">
+           <div className="group relative aspect-[4/3] md:aspect-[16/7] w-full max-w-5xl mx-auto rounded-xl overflow-hidden shadow-2xl border border-border/50">
             <Image
               src="https://placehold.co/1200x525.png"
               alt="Modern fleet of trucks with digital interface overlay"

@@ -179,7 +179,7 @@ export default function DriverPortalPage() {
              <CardDescription>Your key driving metrics over the past few months.</CardDescription>
           </CardHeader>
           <CardContent className="pr-0 pt-4">
-            <ChartContainer config={performanceChartConfig} className="h-[350px] w-full">
+            <ChartContainer config={performanceChartConfig} className="h-[350px] w-full md:h-[450px]">
               <RechartsBarChart accessibilityLayer data={performanceChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis
@@ -230,7 +230,7 @@ export default function DriverPortalPage() {
               title="Driver Current Location Map"
               data-ai-hint="street map"
             ></iframe>
-            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Your current GPS location (simulated: {driverData.currentLocationQuery}).</p>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">Your current GPS location (simulated: {driverData.currentLocationQuery}).</p>
           </CardContent>
         </Card>
       </div>

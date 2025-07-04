@@ -70,7 +70,7 @@ export default function CustomerPortalPage() {
       </Card>
 
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="md:col-span-2 lg:col-span-1">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-accent">
               <UserSquare2 className="h-6 w-6" />
@@ -223,7 +223,7 @@ export default function CustomerPortalPage() {
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="rounded-b-md h-[400px] md:h-[600px]"
+                className="rounded-b-md h-[350px] md:h-[500px]"
                 title="Customer Shipment Route Map"
                 data-ai-hint="route map logistics"
              ></iframe>
