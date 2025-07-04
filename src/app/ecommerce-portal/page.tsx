@@ -60,7 +60,7 @@ const initialSampleTrucks = [
     price: "35,00,000",
     mileage: "50,000 km",
     image: "https://placehold.co/600x400.png",
-    dataAiHint: "blue semi trailer truck",
+    dataAiHint: "bharatbenz truck",
     tags: ["Heavy Duty", "Long Haul", "BS6"]
   },
   {
