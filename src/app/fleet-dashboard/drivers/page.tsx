@@ -1,4 +1,3 @@
-
 // src/app/fleet-dashboard/drivers/page.tsx
 "use client";
 
@@ -56,6 +55,15 @@ const driverFormSchema = z.object({
 });
 
 type DriverFormValues = z.infer<typeof driverFormSchema>;
+
+const getStatusBadgeVariant = (status: DriverStatus) => {
+  switch (status) {
+    case "Active": return "bg-green-100 text-green-700";
+    case "On Leave": return "bg-yellow-100 text-yellow-700";
+    case "Inactive": return "bg-red-100 text-red-700";
+    default: return "bg-secondary text-secondary-foreground";
+  }
+};
 
 export default function ManageDriversPage() {
   const { toast } = useToast();
@@ -261,7 +269,7 @@ export default function ManageDriversPage() {
         <CardHeader>
           <CardTitle>Driver Roster</CardTitle>
           <CardDescription>
-            A sample list of all drivers associated with your fleet.
+            A sample list of all drivers associated with your fleet. ({drivers.length} drivers)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -292,11 +300,7 @@ export default function ManageDriversPage() {
                   <TableCell>{driver.licenceId}</TableCell>
                   <TableCell>{driver.contact}</TableCell>
                   <TableCell>
-                     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                        driver.status === "Active" ? "bg-green-100 text-green-700" :
-                        driver.status === "On Leave" ? "bg-yellow-100 text-yellow-700" :
-                        "bg-red-100 text-red-700"
-                      }`}>
+                     <span className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}>
                       {driver.status}
                     </span>
                   </TableCell>

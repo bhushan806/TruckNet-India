@@ -1,4 +1,3 @@
-
 // src/app/fleet-dashboard/vehicles/page.tsx
 "use client";
 
@@ -296,7 +295,7 @@ export default function ManageVehiclesPage() {
         <CardHeader>
           <CardTitle>Vehicle Fleet Overview</CardTitle>
           <CardDescription>
-            A sample list of all vehicles registered in your fleet.
+            A list of all vehicles registered in your fleet. ({vehicles.length} vehicles)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -328,7 +327,7 @@ export default function ManageVehiclesPage() {
                     <TableCell>
                         <Badge
                             variant="outline"
-                            className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(vehicle.status as VehicleStatus)}`}
+                            className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(vehicle.status)}`}
                         >
                         {vehicle.status}
                         </Badge>

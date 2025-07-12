@@ -1,4 +1,3 @@
-
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
@@ -280,7 +279,7 @@ export default function EcommercePortalPage() {
       </Card>
 
       <Dialog open={isListVehicleDialogOpen} onOpenChange={setIsListVehicleDialogOpen}>
-        <Card className="shadow-lg">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-accent">
               <PlusCircle className="h-6 w-6" />
@@ -310,6 +309,12 @@ export default function EcommercePortalPage() {
           </DialogHeader>
           <form onSubmit={handleSubmit(onListTruckSubmit)}>
             <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
+              
+              <div className="space-y-2">
+                <h4 className="font-medium text-sm text-muted-foreground">Core Details</h4>
+                <Separator/>
+              </div>
+
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="name" className="text-right col-span-1">Name</Label>
                 <div className="col-span-3">
@@ -338,6 +343,12 @@ export default function EcommercePortalPage() {
                   {errors.mileage && <p className="text-destructive text-xs mt-1">{errors.mileage.message}</p>}
                 </div>
               </div>
+
+              <div className="space-y-2 pt-4">
+                <h4 className="font-medium text-sm text-muted-foreground">Media & Categorization</h4>
+                <Separator/>
+              </div>
+
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="image" className="text-right col-span-1">Image URL</Label>
                 <div className="col-span-3">
@@ -453,7 +464,7 @@ export default function EcommercePortalPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {trucks.map((truck) => (
-              <Card key={truck.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-xl border-border hover:border-primary/50">
+              <Card key={truck.id} className="flex flex-col overflow-hidden rounded-xl border-border">
                 <CardHeader className="p-0 relative aspect-[3/2] w-full">
                   <Image
                     src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE}

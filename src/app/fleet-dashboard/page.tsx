@@ -1,7 +1,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -34,6 +34,7 @@ import {
   UserCheck,
   ShieldCheck,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -56,6 +57,8 @@ import {
   ChartLegendContent as ShadChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import type { Driver } from "./drivers/page";
+import type { Vehicle } from "./vehicles/page";
 
 // --- Static Data and Helpers (defined outside the component) ---
 
@@ -77,9 +80,9 @@ const liveTrucks: LiveTruck[] = [
 ];
 
 const alertsData = [
-  { id: 1, severity: "High", message: "Truck TN-002: Harsh braking detected near Nagpur." },
-  { id: 2, severity: "Medium", message: "Vehicle TN-004: Maintenance due in 3 days." },
-  { id: 3, severity: "Low", message: "Driver Suresh P. approaching daily driving limit." },
+  { id: 1, severity: "High" as const, message: "Truck TN-002: Harsh braking detected near Nagpur." },
+  { id: 2, severity: "Medium" as const, message: "Vehicle TN-004: Maintenance due in 3 days." },
+  { id: 3, severity: "Low" as const, message: "Driver Suresh P. approaching daily driving limit." },
 ];
 
 const businessAnalyticsChartData = [
@@ -105,6 +108,18 @@ const getStatusBadgeClass = (status: TruckStatus) => {
   }
 };
 
+const getAlertIcon = (severity: 'High' | 'Medium' | 'Low') => {
+  switch (severity) {
+    case 'High':
+      return <AlertTriangle className="h-5 w-5 text-red-500 flex-shrink-0" />;
+    case 'Medium':
+      return <AlertTriangle className="h-5 w-5 text-yellow-500 flex-shrink-0" />;
+    case 'Low':
+      return <Bell className="h-5 w-5 text-blue-500 flex-shrink-0" />;
+  }
+};
+
+
 // --- Main Component ---
 
 export default function FleetDashboardPage() {
@@ -112,6 +127,24 @@ export default function FleetDashboardPage() {
   const { t } = useTranslation();
 
   const [driverSearchQuery, setDriverSearchQuery] = useState("");
+  const [driverCount, setDriverCount] = useState(0);
+  const [vehicleCount, setVehicleCount] = useState(0);
+
+  useEffect(() => {
+    // In a real app, this would be a single API call. For prototype, we read from localStorage.
+    const storedDrivers = localStorage.getItem("truckNetFleetDrivers");
+    const storedVehicles = localStorage.getItem("truckNetFleetVehicles");
+    
+    if (storedDrivers) {
+      const drivers: Driver[] = JSON.parse(storedDrivers);
+      setDriverCount(drivers.length);
+    }
+    if (storedVehicles) {
+      const vehicles: Vehicle[] = JSON.parse(storedVehicles);
+      setVehicleCount(vehicles.length);
+    }
+  }, []);
+
 
   const onDriverSearch = () => {
     if (!driverSearchQuery) {
@@ -144,7 +177,7 @@ export default function FleetDashboardPage() {
             <CardTitle className="text-sm font-medium flex items-center gap-2"><Truck className="text-accent"/> {t('fleetDashboard.totalTrucks')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">50</div>
+            <div className="text-2xl font-bold">{vehicleCount}</div>
             <p className="text-xs text-muted-foreground">{t('fleetDashboard.totalTrucksDesc')}</p>
           </CardContent>
         </Card>
@@ -230,8 +263,8 @@ export default function FleetDashboardPage() {
           <CardContent className="space-y-4">
             {alertsData.map((alert) => (
                 <div key={alert.id} className="flex items-start gap-3">
-                    <span className={`mt-1 h-2 w-2 rounded-full ${alert.severity === 'High' ? 'bg-red-500' : alert.severity === 'Medium' ? 'bg-yellow-500' : 'bg-blue-500'}`}></span>
-                    <p className="text-sm text-muted-foreground">{alert.message}</p>
+                    {getAlertIcon(alert.severity)}
+                    <p className="text-sm text-muted-foreground flex-1">{alert.message}</p>
                 </div>
             ))}
           </CardContent>
@@ -245,10 +278,8 @@ export default function FleetDashboardPage() {
                 <CardDescription>{t('fleetDashboard.driverManagementDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="flex w-full items-center space-x-2">
-                    <Input type="text" placeholder={t('fleetDashboard.searchDriverPlaceholder')} value={driverSearchQuery} onChange={(e) => setDriverSearchQuery(e.target.value)} />
-                    <Button type="submit" size="icon" onClick={onDriverSearch}><Search className="h-4 w-4" /></Button>
-                </div>
+                 <p className="text-3xl font-bold">{driverCount}</p>
+                 <p className="text-xs text-muted-foreground mb-4">Total Drivers Registered</p>
                 <Button variant="outline" className="w-full mt-3" asChild>
                     <Link href="/fleet-dashboard/drivers">{t('fleetDashboard.manageAllDriversButton')}</Link>
                 </Button>
@@ -260,6 +291,8 @@ export default function FleetDashboardPage() {
                 <CardDescription>{t('fleetDashboard.findNewDriversDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
+                <p className="text-3xl font-bold">12</p>
+                <p className="text-xs text-muted-foreground mb-4">Driver Candidates Available</p>
                  <Button className="w-full" asChild>
                     <Link href="/fleet-dashboard/find-drivers">{t('fleetDashboard.browseCandidatesButton')}</Link>
                 </Button>
@@ -271,6 +304,8 @@ export default function FleetDashboardPage() {
                 <CardDescription>{t('fleetDashboard.vehicleManagementDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
+                <p className="text-3xl font-bold">{vehicleCount}</p>
+                <p className="text-xs text-muted-foreground mb-4">Total Vehicles in Fleet</p>
                  <Button className="w-full" asChild>
                     <Link href="/fleet-dashboard/vehicles">{t('fleetDashboard.manageVehiclesButton')}</Link>
                 </Button>
