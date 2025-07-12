@@ -1,14 +1,12 @@
-
 // src/contexts/LanguageContext.tsx
 "use client";
 
 import React, { createContext, useState, useEffect, type ReactNode, useCallback } from 'react';
 import enTranslations from '@/locales/en.json';
 import hiTranslations from '@/locales/hi.json';
-import esTranslations from '@/locales/es.json';
-import frTranslations from '@/locales/fr.json';
+import mrTranslations from '@/locales/mr.json';
 
-type Language = 'en' | 'hi' | 'es' | 'fr';
+type Language = 'en' | 'hi' | 'mr';
 
 interface LanguageContextType {
   language: Language;
@@ -20,8 +18,7 @@ interface LanguageContextType {
 const translationsData: Record<Language, any> = {
   en: enTranslations,
   hi: hiTranslations,
-  es: esTranslations,
-  fr: frTranslations,
+  mr: mrTranslations,
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -33,7 +30,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem('trucknet-language') as Language | null;
-    if (storedLanguage && ['en', 'hi', 'es', 'fr'].includes(storedLanguage)) {
+    if (storedLanguage && ['en', 'hi', 'mr'].includes(storedLanguage)) {
       setLanguage(storedLanguage);
       setCurrentTranslations(translationsData[storedLanguage]);
     } else {
@@ -70,5 +67,3 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 }
 
 export default LanguageContext;
-
-    
