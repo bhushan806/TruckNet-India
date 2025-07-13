@@ -1,7 +1,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
   Card,
   CardContent,
@@ -19,7 +19,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
 import {
   Truck,
   CircleDollarSign,
@@ -27,7 +26,6 @@ import {
   Wrench,
   Activity,
   Bell,
-  Search,
   BarChart3,
   MapPin,
   FileText,
@@ -35,6 +33,7 @@ import {
   ShieldCheck,
   Sparkles,
   AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -59,6 +58,9 @@ import {
 } from "@/components/ui/chart";
 import type { Driver } from "./drivers/page";
 import type { Vehicle } from "./vehicles/page";
+import { useQuery } from "@tanstack/react-query";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 // --- Static Data and Helpers (defined outside the component) ---
 
@@ -119,43 +121,28 @@ const getAlertIcon = (severity: 'High' | 'Medium' | 'Low') => {
   }
 };
 
+const fetchDashboardCounts = async () => {
+    if (!db) throw new Error("Firestore is not enabled");
+    const driversSnapshot = await getDocs(collection(db, 'drivers'));
+    const vehiclesSnapshot = await getDocs(collection(db, 'vehicles'));
+    return {
+        driverCount: driversSnapshot.size,
+        vehicleCount: vehiclesSnapshot.size,
+    };
+};
 
 // --- Main Component ---
 
 export default function FleetDashboardPage() {
-  const { toast } = useToast();
   const { t } = useTranslation();
 
-  const [driverSearchQuery, setDriverSearchQuery] = useState("");
-  const [driverCount, setDriverCount] = useState(0);
-  const [vehicleCount, setVehicleCount] = useState(0);
+  const { data: counts, isLoading: countsLoading } = useQuery({
+      queryKey: ['dashboardCounts'],
+      queryFn: fetchDashboardCounts,
+  });
 
-  useEffect(() => {
-    // In a real app, this would be a single API call. For prototype, we read from localStorage.
-    const storedDrivers = localStorage.getItem("truckNetFleetDrivers");
-    const storedVehicles = localStorage.getItem("truckNetFleetVehicles");
-    
-    if (storedDrivers) {
-      const drivers: Driver[] = JSON.parse(storedDrivers);
-      setDriverCount(drivers.length);
-    }
-    if (storedVehicles) {
-      const vehicles: Vehicle[] = JSON.parse(storedVehicles);
-      setVehicleCount(vehicles.length);
-    }
-  }, []);
-
-
-  const onDriverSearch = () => {
-    if (!driverSearchQuery) {
-        toast({ title: "Please enter a driver name or ID.", variant: "destructive"});
-        return;
-    }
-    toast({
-      title: "Driver Search (Prototype)",
-      description: `Searching for: "${driverSearchQuery}". This is a placeholder.`,
-    });
-  };
+  const driverCount = counts?.driverCount ?? 0;
+  const vehicleCount = counts?.vehicleCount ?? 0;
 
   return (
     <div className="space-y-8">
@@ -177,7 +164,7 @@ export default function FleetDashboardPage() {
             <CardTitle className="text-sm font-medium flex items-center gap-2"><Truck className="text-accent"/> {t('fleetDashboard.totalTrucks')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{vehicleCount}</div>
+            {countsLoading ? <Loader2 className="h-6 w-6 animate-spin"/> : <div className="text-2xl font-bold">{vehicleCount}</div>}
             <p className="text-xs text-muted-foreground">{t('fleetDashboard.totalTrucksDesc')}</p>
           </CardContent>
         </Card>
@@ -278,7 +265,7 @@ export default function FleetDashboardPage() {
                 <CardDescription>{t('fleetDashboard.driverManagementDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
-                 <p className="text-3xl font-bold">{driverCount}</p>
+                 {countsLoading ? <Loader2 className="h-8 w-8 animate-spin"/> : <p className="text-3xl font-bold">{driverCount}</p>}
                  <p className="text-xs text-muted-foreground mb-4">Total Drivers Registered</p>
                 <Button variant="outline" className="w-full mt-3" asChild>
                     <Link href="/fleet-dashboard/drivers">{t('fleetDashboard.manageAllDriversButton')}</Link>
@@ -304,7 +291,7 @@ export default function FleetDashboardPage() {
                 <CardDescription>{t('fleetDashboard.vehicleManagementDesc')}</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-3xl font-bold">{vehicleCount}</p>
+                {countsLoading ? <Loader2 className="h-8 w-8 animate-spin"/> : <p className="text-3xl font-bold">{vehicleCount}</p>}
                 <p className="text-xs text-muted-foreground mb-4">Total Vehicles in Fleet</p>
                  <Button className="w-full" asChild>
                     <Link href="/fleet-dashboard/vehicles">{t('fleetDashboard.manageVehiclesButton')}</Link>

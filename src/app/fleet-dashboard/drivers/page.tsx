@@ -1,11 +1,11 @@
 // src/app/fleet-dashboard/drivers/page.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { UserPlus, Edit3, Eye, ArrowLeft, Loader2, AlertTriangle } from "lucide-react";
+import { UserPlus, Edit3, Eye, ArrowLeft, Loader2, AlertTriangle, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -26,25 +26,20 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-const DRIVERS_STORAGE_KEY = "truckNetFleetDrivers";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 type DriverStatus = "Active" | "On Leave" | "Inactive";
 
 export interface Driver {
-  id: string; // Using a unique string for local state
+  id: string; // Firestore document ID
   name: string;
   licenceId: string;
   contact: string;
   status: DriverStatus;
   assignedTruck: string;
 }
-
-const sampleDrivers: Driver[] = [
-  { id: "DRV1", name: 'Ramesh Kumar', licenceId: 'MH1220200012345', contact: '+919876543210', status: 'Active', assignedTruck: 'TN-001' },
-  { id: "DRV2", name: 'Suresh Singh', licenceId: 'DL0420190054321', contact: '+919123456789', status: 'Active', assignedTruck: 'TN-002' },
-  { id: "DRV3", name: 'Anil Yadav', licenceId: 'UP1420180098765', contact: '+919988776655', status: 'On Leave', assignedTruck: 'TN-003' },
-];
 
 const driverFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -65,30 +60,77 @@ const getStatusBadgeVariant = (status: DriverStatus) => {
   }
 };
 
+// --- Data Fetching and Mutations ---
+const fetchDrivers = async (): Promise<Driver[]> => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const driversCollection = collection(db, 'drivers');
+    const driverSnapshot = await getDocs(driversCollection);
+    const driverList = driverSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Driver));
+    return driverList;
+};
+
+const addDriver = async (newDriver: Omit<Driver, 'id'>) => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const docRef = await addDoc(collection(db, 'drivers'), newDriver);
+    return { id: docRef.id, ...newDriver };
+};
+
+const deleteDriver = async (driverId: string) => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    await deleteDoc(doc(db, "drivers", driverId));
+};
+
+
 export default function ManageDriversPage() {
   const { toast } = useToast();
   const [isAddDriverDialogOpen, setIsAddDriverDialogOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const { currentUser } = useAuth();
-  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    setIsLoading(true);
-    try {
-      const storedDrivers = localStorage.getItem(DRIVERS_STORAGE_KEY);
-      if (storedDrivers) {
-        setDrivers(JSON.parse(storedDrivers));
-      } else {
-        setDrivers(sampleDrivers);
-        localStorage.setItem(DRIVERS_STORAGE_KEY, JSON.stringify(sampleDrivers));
-      }
-    } catch (error) {
-        console.error("Error loading drivers from localStorage:", error);
-        setDrivers(sampleDrivers); // Fallback to sample data
-    }
-    setIsLoading(false);
-  }, []);
+  // --- React Query Hooks ---
+  const { data: drivers, isLoading, isError, error } = useQuery<Driver[], Error>({
+      queryKey: ['drivers'],
+      queryFn: fetchDrivers,
+      enabled: !!currentUser, // Only fetch if user is logged in
+  });
+
+  const addDriverMutation = useMutation({
+    mutationFn: addDriver,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['drivers'] });
+      toast({
+        title: "Driver Added!",
+        description: `The new driver has been successfully added to the database.`,
+      });
+      setIsAddDriverDialogOpen(false);
+      form.reset();
+    },
+    onError: (err: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Failed to Add Driver",
+        description: err.message || "An unexpected error occurred.",
+      });
+    },
+  });
+
+  const deleteDriverMutation = useMutation({
+    mutationFn: deleteDriver,
+    onSuccess: (data, driverId) => {
+        queryClient.invalidateQueries({ queryKey: ['drivers'] });
+        toast({
+            title: "Driver Removed",
+            description: `The driver has been removed from the database.`,
+        });
+    },
+    onError: (err: Error) => {
+        toast({
+            variant: "destructive",
+            title: "Failed to Remove Driver",
+            description: err.message,
+        });
+    },
+  });
 
   const form = useForm<DriverFormValues>({
     resolver: zodResolver(driverFormSchema),
@@ -108,31 +150,17 @@ export default function ManageDriversPage() {
     });
   };
 
-  const onAddDriverSubmit: SubmitHandler<DriverFormValues> = async (data) => {
-    setIsSubmitting(true);
-    const newDriver: Driver = {
-        id: `DRV-${Date.now()}`,
+  const onAddDriverSubmit: SubmitHandler<DriverFormValues> = (data) => {
+    const newDriver = {
         name: data.name,
         licenceId: data.licenceId,
         contact: data.contact,
         status: data.status,
         assignedTruck: data.assignedTruck || "N/A",
     };
-    
-    const updatedDrivers = [...drivers, newDriver];
-    setDrivers(updatedDrivers);
-    localStorage.setItem(DRIVERS_STORAGE_KEY, JSON.stringify(updatedDrivers));
-
-    toast({
-        title: "Driver Added!",
-        description: `${data.name} has been successfully added.`,
-    });
-
-    form.reset();
-    setIsAddDriverDialogOpen(false);
-    setIsSubmitting(false);
+    addDriverMutation.mutate(newDriver);
   };
-
+  
   if (!currentUser) {
     return (
         <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
@@ -156,7 +184,7 @@ export default function ManageDriversPage() {
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4">Manage Drivers</h1>
           <p className="text-muted-foreground">
-            View, add, edit, and manage all driver profiles in your fleet.
+            View, add, edit, and manage all driver profiles in your fleet from the live database.
           </p>
         </div>
         <Dialog open={isAddDriverDialogOpen} onOpenChange={setIsAddDriverDialogOpen}>
@@ -169,7 +197,7 @@ export default function ManageDriversPage() {
             <DialogHeader>
               <DialogTitle>Add New Driver Profile</DialogTitle>
               <DialogDescription>
-                Fill in the details for the new driver. Data will be saved locally for this session.
+                Fill in the details for the new driver. Data will be saved to Firestore.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -182,7 +210,7 @@ export default function ManageDriversPage() {
                       <FormItem>
                         <FormLabel>Full Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Rajesh Kumar" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., Rajesh Kumar" {...field} disabled={addDriverMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -195,7 +223,7 @@ export default function ManageDriversPage() {
                       <FormItem>
                         <FormLabel>Licence ID</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., MH1220200012345" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., MH1220200012345" {...field} disabled={addDriverMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -208,7 +236,7 @@ export default function ManageDriversPage() {
                       <FormItem>
                         <FormLabel>Contact Number</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., +919876543210" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., +919876543210" {...field} disabled={addDriverMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -220,7 +248,7 @@ export default function ManageDriversPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addDriverMutation.isPending}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select status" />
@@ -252,10 +280,10 @@ export default function ManageDriversPage() {
                 </div>
                 <DialogFooter className="mt-4 pt-4 border-t">
                   <DialogClose asChild>
-                      <Button type="button" variant="outline" disabled={isSubmitting}>Cancel</Button>
+                      <Button type="button" variant="outline" disabled={addDriverMutation.isPending}>Cancel</Button>
                   </DialogClose>
-                  <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  <Button type="submit" disabled={addDriverMutation.isPending}>
+                    {addDriverMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Add Driver
                   </Button>
                 </DialogFooter>
@@ -269,21 +297,29 @@ export default function ManageDriversPage() {
         <CardHeader>
           <CardTitle>Driver Roster</CardTitle>
           <CardDescription>
-            A sample list of all drivers associated with your fleet. ({drivers.length} drivers)
+            A live list of all drivers in your fleet from the database. ({drivers?.length || 0} drivers)
           </CardDescription>
         </CardHeader>
         <CardContent>
            {isLoading && (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="mr-2 h-8 w-8 animate-spin" />
-              <span>Loading drivers...</span>
+              <span>Loading drivers from Firestore...</span>
             </div>
           )}
-          {!isLoading && (
+          {isError && (
+             <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Error Loading Drivers</AlertTitle>
+                <AlertDescription>
+                    {error.message || "Could not fetch drivers from the database. Please check your connection and Firebase setup."}
+                </AlertDescription>
+            </Alert>
+          )}
+          {!isLoading && !isError && (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Driver ID</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Licence ID</TableHead>
                 <TableHead>Contact</TableHead>
@@ -293,9 +329,8 @@ export default function ManageDriversPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {drivers.map((driver) => (
+              {drivers?.map((driver) => (
                 <TableRow key={driver.id}>
-                  <TableCell className="font-medium">{driver.id}</TableCell>
                   <TableCell>{driver.name}</TableCell>
                   <TableCell>{driver.licenceId}</TableCell>
                   <TableCell>{driver.contact}</TableCell>
@@ -312,13 +347,16 @@ export default function ManageDriversPage() {
                     <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", driver.name)} title="Edit Driver">
                       <Edit3 className="h-4 w-4" />
                     </Button>
+                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteDriverMutation.mutate(driver.id)} title="Delete Driver" disabled={deleteDriverMutation.isPending && deleteDriverMutation.variables === driver.id}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
-              {drivers.length === 0 && !isLoading && (
+              {drivers?.length === 0 && !isLoading && (
                 <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
-                        No drivers found. Add one to get started.
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-10">
+                        No drivers found in the database. Add one to get started.
                     </TableCell>
                 </TableRow>
               )}

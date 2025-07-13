@@ -1,12 +1,12 @@
 // src/app/fleet-dashboard/vehicles/page.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, PlusCircle, Eye, Edit3, Truck as TruckIcon, Loader2, AlertTriangle } from "lucide-react";
+import { ArrowLeft, PlusCircle, Eye, Edit3, Truck as TruckIcon, Loader2, AlertTriangle, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -27,8 +27,9 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-const VEHICLES_STORAGE_KEY = "truckNetFleetVehicles";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 type VehicleStatus = "Active" | "Maintenance" | "Idle" | "Sold";
 
@@ -41,14 +42,6 @@ export interface Vehicle {
   assignedDriverName: string;
   lastService: string; // YYYY-MM-DD
 }
-
-const sampleVehicles: Vehicle[] = [
-    { id: 'TN-001', vehiclePlate: 'MH-01-AB-1234', model: 'BharatBenz 5528TT', type: '18-Wheeler', status: 'Active', assignedDriverName: 'Ramesh Kumar', lastService: '2024-05-10' },
-    { id: 'TN-002', vehiclePlate: 'DL-02-CD-5678', model: 'Tata Signa 4825.TK', type: 'Tipper Truck', status: 'Active', assignedDriverName: 'Suresh Singh', lastService: '2024-06-15' },
-    { id: 'TN-003', vehiclePlate: 'KA-03-EF-9101', model: 'Ashok Leyland Ecomet', type: '10-Wheeler', status: 'Maintenance', assignedDriverName: 'Anil Yadav', lastService: '2024-07-01' },
-    { id: 'TN-004', vehiclePlate: 'TN-04-GH-1121', model: 'Mahindra Blazo X 28', type: '18-Wheeler', status: 'Idle', assignedDriverName: 'N/A', lastService: '2024-04-20' },
-];
-
 
 const getStatusBadgeVariant = (status: VehicleStatus) => {
   switch (status) {
@@ -73,30 +66,76 @@ const vehicleFormSchema = z.object({
 
 type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
 
+// --- Data Fetching and Mutations ---
+const fetchVehicles = async (): Promise<Vehicle[]> => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const vehiclesCollection = collection(db, 'vehicles');
+    const vehicleSnapshot = await getDocs(vehiclesCollection);
+    const vehicleList = vehicleSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
+    return vehicleList;
+};
+
+const addVehicle = async (newVehicle: Omit<Vehicle, 'id'>) => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const docRef = await addDoc(collection(db, 'vehicles'), newVehicle);
+    return { id: docRef.id, ...newVehicle };
+};
+
+const deleteVehicle = async (vehicleId: string) => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    await deleteDoc(doc(db, "vehicles", vehicleId));
+};
+
 export default function ManageVehiclesPage() {
   const { toast } = useToast();
   const [isAddVehicleDialogOpen, setIsAddVehicleDialogOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { currentUser } = useAuth();
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    setIsLoading(true);
-    try {
-        const storedVehicles = localStorage.getItem(VEHICLES_STORAGE_KEY);
-        if (storedVehicles) {
-            setVehicles(JSON.parse(storedVehicles));
-        } else {
-            setVehicles(sampleVehicles);
-            localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(sampleVehicles));
-        }
-    } catch (error) {
-        console.error("Error loading vehicles from localStorage:", error);
-        setVehicles(sampleVehicles);
+  const { data: vehicles, isLoading, isError, error } = useQuery<Vehicle[], Error>({
+      queryKey: ['vehicles'],
+      queryFn: fetchVehicles,
+      enabled: !!currentUser,
+  });
+
+  const addVehicleMutation = useMutation({
+    mutationFn: addVehicle,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      toast({
+        title: "Vehicle Added!",
+        description: `The new vehicle has been successfully added to Firestore.`,
+      });
+      setIsAddVehicleDialogOpen(false);
+      form.reset();
+    },
+    onError: (err: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Failed to Add Vehicle",
+        description: err.message,
+      });
+    },
+  });
+  
+  const deleteVehicleMutation = useMutation({
+    mutationFn: deleteVehicle,
+    onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+        toast({
+            title: "Vehicle Removed",
+            description: "The vehicle has been removed from the database."
+        });
+    },
+    onError: (err: Error) => {
+        toast({
+            variant: "destructive",
+            title: "Failed to Remove Vehicle",
+            description: err.message,
+        });
     }
-    setIsLoading(false);
-  }, []);
+  });
+
 
   const form = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
@@ -113,34 +152,20 @@ export default function ManageVehiclesPage() {
   const handleActionClick = (action: string, vehicleId: string) => {
     toast({
       title: `${action} Vehicle`,
-      description: `The '${action.toLowerCase()}' functionality for vehicle ${vehicleId} is a placeholder for a future update.`,
+      description: `The '${action.toLowerCase()}' functionality for vehicle ${vehicleId} is a placeholder.`,
     });
   };
 
-  const onAddVehicleSubmit: SubmitHandler<VehicleFormValues> = async (data) => {
-    setIsSubmitting(true);
-    const newVehicle: Vehicle = {
-        id: `TRK-${Date.now()}`,
-        vehiclePlate: data.vehiclePlate,
-        model: data.model,
-        type: data.type,
-        status: data.status,
-        assignedDriverName: data.assignedDriverName || "N/A",
-        lastService: data.lastService,
+  const onAddVehicleSubmit: SubmitHandler<VehicleFormValues> = (data) => {
+    const newVehicle = {
+      vehiclePlate: data.vehiclePlate,
+      model: data.model,
+      type: data.type,
+      status: data.status,
+      assignedDriverName: data.assignedDriverName || "N/A",
+      lastService: data.lastService,
     };
-
-    const updatedVehicles = [...vehicles, newVehicle];
-    setVehicles(updatedVehicles);
-    localStorage.setItem(VEHICLES_STORAGE_KEY, JSON.stringify(updatedVehicles));
-
-    toast({
-        title: "Vehicle Added!",
-        description: `${data.model} has been successfully added.`,
-    });
-    
-    form.reset();
-    setIsAddVehicleDialogOpen(false);
-    setIsSubmitting(false);
+    addVehicleMutation.mutate(newVehicle);
   };
 
   if (!currentUser) {
@@ -168,7 +193,7 @@ export default function ManageVehiclesPage() {
             <TruckIcon className="h-8 w-8" /> Manage Vehicles
           </h1>
           <p className="text-muted-foreground">
-            View, add, edit, and manage all vehicles in your fleet.
+            View, add, and manage all vehicles in your fleet from the live database.
           </p>
         </div>
         <Dialog open={isAddVehicleDialogOpen} onOpenChange={setIsAddVehicleDialogOpen}>
@@ -181,7 +206,7 @@ export default function ManageVehiclesPage() {
             <DialogHeader>
               <DialogTitle>Add New Vehicle</DialogTitle>
               <DialogDescription>
-                Fill in the details for the new vehicle. This will be saved locally.
+                Fill in the details for the new vehicle. This will be saved to Firestore.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -194,7 +219,7 @@ export default function ManageVehiclesPage() {
                       <FormItem>
                         <FormLabel>Vehicle Plate / ID</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., MH-01-AB-1234" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., MH-01-AB-1234" {...field} disabled={addVehicleMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -207,7 +232,7 @@ export default function ManageVehiclesPage() {
                       <FormItem>
                         <FormLabel>Vehicle Model</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., BharatBenz 5528TT" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., BharatBenz 5528TT" {...field} disabled={addVehicleMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -220,7 +245,7 @@ export default function ManageVehiclesPage() {
                       <FormItem>
                         <FormLabel>Vehicle Type</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., 18-Wheeler" {...field} disabled={isSubmitting} />
+                          <Input placeholder="e.g., 18-Wheeler" {...field} disabled={addVehicleMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -232,7 +257,7 @@ export default function ManageVehiclesPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addVehicleMutation.isPending}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select vehicle status" />
@@ -256,7 +281,7 @@ export default function ManageVehiclesPage() {
                       <FormItem>
                         <FormLabel>Assigned Driver Name (Optional)</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Ramesh Kumar or N/A" {...field} value={field.value || ""} disabled={isSubmitting} />
+                          <Input placeholder="e.g., Ramesh Kumar or N/A" {...field} value={field.value || ""} disabled={addVehicleMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -269,7 +294,7 @@ export default function ManageVehiclesPage() {
                       <FormItem>
                         <FormLabel>Last Service Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} disabled={isSubmitting} />
+                          <Input type="date" {...field} disabled={addVehicleMutation.isPending} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -278,10 +303,10 @@ export default function ManageVehiclesPage() {
                 </div>
                 <DialogFooter className="mt-4 pt-4 border-t">
                    <DialogClose asChild>
-                      <Button type="button" variant="outline" disabled={isSubmitting}>Cancel</Button>
+                      <Button type="button" variant="outline" disabled={addVehicleMutation.isPending}>Cancel</Button>
                   </DialogClose>
-                  <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  <Button type="submit" disabled={addVehicleMutation.isPending}>
+                    {addVehicleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Add Vehicle
                   </Button>
                 </DialogFooter>
@@ -295,17 +320,26 @@ export default function ManageVehiclesPage() {
         <CardHeader>
           <CardTitle>Vehicle Fleet Overview</CardTitle>
           <CardDescription>
-            A list of all vehicles registered in your fleet. ({vehicles.length} vehicles)
+            A live list of all vehicles registered in your fleet. ({vehicles?.length || 0} vehicles)
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading && (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="mr-2 h-8 w-8 animate-spin" />
-              <span>Loading vehicles...</span>
+              <span>Loading vehicles from Firestore...</span>
             </div>
           )}
-          {!isLoading && (
+          {isError && (
+             <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Error Loading Vehicles</AlertTitle>
+                <AlertDescription>
+                    {error.message || "Could not fetch vehicles from the database. Please check your connection and Firebase setup."}
+                </AlertDescription>
+            </Alert>
+          )}
+          {!isLoading && !isError && (
             <Table>
                 <TableHeader>
                 <TableRow>
@@ -319,7 +353,7 @@ export default function ManageVehiclesPage() {
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                {vehicles.map((vehicle) => (
+                {vehicles?.map((vehicle) => (
                     <TableRow key={vehicle.id}>
                     <TableCell className="font-medium">{vehicle.vehiclePlate}</TableCell>
                     <TableCell>{vehicle.model}</TableCell>
@@ -341,13 +375,16 @@ export default function ManageVehiclesPage() {
                         <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", vehicle.vehiclePlate)} title="Edit Vehicle">
                         <Edit3 className="h-4 w-4" />
                         </Button>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteVehicleMutation.mutate(vehicle.id)} title="Delete Vehicle" disabled={deleteVehicleMutation.isPending && deleteVehicleMutation.variables === vehicle.id}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                     </TableCell>
                     </TableRow>
                 ))}
-                {vehicles.length === 0 && !isLoading && (
+                {vehicles?.length === 0 && !isLoading && (
                     <TableRow>
                         <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
-                            No vehicles found. Add one to get started.
+                            No vehicles found in the database. Add one to get started.
                         </TableCell>
                     </TableRow>
                 )}

@@ -10,9 +10,10 @@ import {
   signOut as firebaseSignOut,
   type UserCredential
 } from 'firebase/auth';
-import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning } from '@/lib/firebase';
+import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning, db } from '@/lib/firebase';
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from 'lucide-react';
+import { doc, setDoc, getDoc } from "firebase/firestore";
 
 // --- Auth Context ---
 
@@ -46,30 +47,36 @@ export function useAuth() {
   return context;
 }
 
-// --- Static Profile Generation for Speed ---
-// This function replaces the database call, making the app much faster.
-const getProfileForUser = (user: User): UserProfile => {
-  const email = user.email || '';
-  let role: UserRole = 'customer'; // Default role for new signups
-  let displayName = user.displayName || email.split('@')[0];
-
-  // Pre-defined pilot testing accounts from PILOT_TESTING_GUIDE.md
-  if (email === 'admin@trucknet.pilot') {
-    role = 'admin';
-    displayName = 'Admin';
-  } else if (email === 'operator@trucknet.pilot') {
-    role = 'operator';
-    displayName = 'Fleet Operator';
-  } else if (email.startsWith('driver')) { // Catches driver1@trucknet.pilot, etc.
-    role = 'driver';
+const getProfileFromFirestore = async (user: User): Promise<UserProfile> => {
+  if (!db) {
+      console.warn("Firestore not available, falling back to static profile.");
+      // Fallback for when DB is not ready, similar to the old static method
+      const email = user.email || '';
+      let role: UserRole = 'customer';
+      if (email === 'admin@trucknet.pilot') role = 'admin';
+      else if (email === 'operator@trucknet.pilot') role = 'operator';
+      else if (email.startsWith('driver')) role = 'driver';
+      return { uid: user.uid, email: user.email, role, displayName: user.displayName || email.split('@')[0]};
   }
-  
-  return {
-    uid: user.uid,
-    email: user.email,
-    role,
-    displayName,
-  };
+
+  const userDocRef = doc(db, "users", user.uid);
+  const docSnap = await getDoc(userDocRef);
+
+  if (docSnap.exists()) {
+    return docSnap.data() as UserProfile;
+  } else {
+    // This case handles users created via Firebase Console or other means
+    // without a corresponding profile document.
+    console.warn(`No profile found for user ${user.uid}, creating a default 'customer' profile.`);
+    const defaultProfile: UserProfile = {
+      uid: user.uid,
+      email: user.email,
+      role: 'customer',
+      displayName: user.displayName || user.email?.split('@')[0]
+    };
+    await setDoc(userDocRef, defaultProfile);
+    return defaultProfile;
+  }
 };
 
 
@@ -94,12 +101,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(firebaseAuthModule, (user) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuthModule, async (user) => {
       if (user) {
-        // Use the fast, local profile generator instead of a database call
-        const profile = getProfileForUser(user);
-        setUserProfile(profile);
-        setCurrentUser(user);
+        try {
+          const profile = await getProfileFromFirestore(user);
+          setUserProfile(profile);
+          setCurrentUser(user);
+        } catch (error) {
+          console.error("Failed to fetch user profile:", error);
+          toast({ variant: "destructive", title: "Profile Error", description: "Could not load user profile." });
+          // Log out the user if their profile is inaccessible
+          await firebaseSignOut(firebaseAuthModule);
+          setUserProfile(null);
+          setCurrentUser(null);
+        }
       } else {
         setUserProfile(null);
         setCurrentUser(null);
@@ -142,7 +157,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const signup = async (email: string, password: string, role: UserRole): Promise<UserCredential | null> => {
-    if (!isAuthServiceAvailable || !firebaseAuthModule) {
+    if (!isAuthServiceAvailable || !firebaseAuthModule || !db) {
        toast({
         variant: "destructive",
         title: "Signup Unavailable",
@@ -150,10 +165,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
       return null;
     }
-    // Signup now only creates the user in Firebase Auth.
-    // The onAuthStateChanged listener handles creating the local profile.
-    // This removes the database write step from signup, making it faster.
+    
     const userCredential = await createUserWithEmailAndPassword(firebaseAuthModule, email, password);
+    const user = userCredential.user;
+
+    // Create user profile document in Firestore
+    const userProfileData: UserProfile = {
+      uid: user.uid,
+      email: user.email,
+      role: role,
+      displayName: user.email?.split('@')[0],
+    };
+
+    await setDoc(doc(db, "users", user.uid), userProfileData);
+    setUserProfile(userProfileData); // Manually set profile for immediate use
+
     return userCredential;
   };
 
