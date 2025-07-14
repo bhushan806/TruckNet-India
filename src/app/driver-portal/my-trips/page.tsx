@@ -11,17 +11,16 @@ import { ArrowLeft, Eye, CalendarDays, Route, Package, Loader2 } from "lucide-re
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/contexts/AuthContext';
-import { Timestamp } from 'firebase/firestore'; // Keep for type, though not used with Firestore in this version
 
 type TripStatus = "Completed" | "In Progress" | "Scheduled" | "Cancelled";
 
 export interface Trip {
-  id: string; // Using simple ID for sample data
+  id: string;
   tripRefId: string;
   origin: string;
   destination: string;
-  startDate: string; // Using string for sample data
-  endDate: string;   // Using string for sample data
+  startDate: string; // Ensure this is a plain string for serialization
+  endDate: string;   // Ensure this is a plain string for serialization
   cargo: string;
   status: TripStatus;
 }
@@ -47,7 +46,13 @@ const getStatusBadgeVariant = (status: TripStatus) => {
 const formatDate = (dateInput: string | undefined): string => {
     if (!dateInput) return 'N/A';
     try {
-        return new Date(dateInput).toLocaleDateString();
+        // Assuming dateInput is a string like 'YYYY-MM-DD'
+        return new Date(dateInput).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC', // Assume UTC to avoid timezone issues with string-only dates
+        });
     } catch (e) {
         return 'Invalid Date';
     }

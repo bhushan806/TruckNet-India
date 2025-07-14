@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, UploadCloud, Eye, Edit3, FileText, ShieldAlert, CalendarClock, UserCheck, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, UploadCloud, Eye, Edit3, FileText, ShieldAlert, CalendarClock, UserCheck, Loader2, Trash2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -28,7 +28,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format, differenceInDays, addMonths, isValid, parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, deleteDoc, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -93,17 +93,25 @@ const fetchComplianceDocs = async (): Promise<ComplianceDocument[]> => {
     const docsSnapshot = await getDocs(docsCollection);
     const docsList = docsSnapshot.docs.map(doc => {
         const data = doc.data();
+        // Convert Firestore Timestamps to string dates (YYYY-MM-DD)
+        const issueDate = data.issueDate instanceof Timestamp ? data.issueDate.toDate().toISOString().split('T')[0] : data.issueDate;
+        const expiryDate = data.expiryDate instanceof Timestamp ? data.expiryDate.toDate().toISOString().split('T')[0] : data.expiryDate;
+        
         return {
             id: doc.id,
             ...data,
-            status: calculateStatus(data.expiryDate), // Recalculate status on fetch
+            issueDate,
+            expiryDate,
+            status: calculateStatus(expiryDate), // Recalculate status on fetch
         } as ComplianceDocument;
     });
     return docsList;
 };
 
+
 const addComplianceDoc = async (newDoc: Omit<ComplianceDocument, 'id' | 'status'>) => {
     if (!db) throw new Error("Firestore is not initialized.");
+    // Firestore will store these as string dates, which is fine for this app
     const docRef = await addDoc(collection(db, 'complianceDocuments'), newDoc);
     return { id: docRef.id, ...newDoc };
 };
