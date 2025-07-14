@@ -1,3 +1,4 @@
+
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
@@ -139,7 +140,7 @@ const listTruckSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   year: z.coerce.number().min(1980, "Year must be 1980 or newer").max(new Date().getFullYear() + 1, `Year cannot be in the far future`),
   price: z.string().min(1, "Price is required").regex(/^\d{1,3}(,\d{3})*(\.\d+)?$|^\d+(\.\d+)?$/, "Enter a valid price format (e.g., 1,23,456 or 123456.78)"),
-  mileage: z.string().min(1, "Mileage is required").regex(/^((\d{1,3}(,\d{3})*|\d+)\s*km)$/i, "Enter mileage like '50,000 km' or '50000 km'"),
+  mileage: z.coerce.number().positive("Mileage must be a positive number"),
   image: z.string().url("Must be a valid URL (e.g., https://example.com/image.png)").optional().or(z.literal('')),
   dataAiHint: z.string().optional(),
   tags: z.string().optional(), // Comma-separated
@@ -184,7 +185,7 @@ export default function EcommercePortalPage() {
       name: "",
       year: new Date().getFullYear(),
       price: "",
-      mileage: "",
+      mileage: 0,
       image: "",
       dataAiHint: "",
       tags: "",
@@ -248,7 +249,7 @@ export default function EcommercePortalPage() {
       name: data.name,
       year: data.year,
       price: data.price,
-      mileage: data.mileage,
+      mileage: `${data.mileage.toLocaleString()} km`,
       image: validatedImage || DEFAULT_PLACEHOLDER_IMAGE,
       dataAiHint: data.dataAiHint || "truck vehicle",
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(tag => tag) : [],
@@ -337,9 +338,9 @@ export default function EcommercePortalPage() {
                 </div>
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="mileage" className="text-right col-span-1">Mileage</Label>
+                <Label htmlFor="mileage" className="text-right col-span-1">Mileage (km)</Label>
                 <div className="col-span-3">
-                  <Input id="mileage" {...register("mileage")} placeholder="e.g., 50,000 km" />
+                  <Input id="mileage" type="number" {...register("mileage")} placeholder="e.g., 50000" />
                   {errors.mileage && <p className="text-destructive text-xs mt-1">{errors.mileage.message}</p>}
                 </div>
               </div>
