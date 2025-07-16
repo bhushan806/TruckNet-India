@@ -22,7 +22,7 @@ export type UserRole = 'admin' | 'operator' | 'driver' | 'customer';
 export interface UserProfile {
   uid: string;
   email: string | null;
-  roles: UserRole[];
+  role: UserRole; // Reverted to single role
   displayName?: string;
 }
 
@@ -35,8 +35,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   isAuthServiceAvailable: boolean;
   authServiceWarning: string | null;
-  activeRole: UserRole | null;
-  setActiveRole: (role: UserRole) => void;
+  // Removed activeRole and setActiveRole
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -59,14 +58,7 @@ const getProfileFromFirestore = async (user: User): Promise<UserProfile | null> 
   const docSnap = await getDoc(userDocRef);
 
   if (docSnap.exists()) {
-    const data = docSnap.data();
-    // Ensure roles is always an array for consistency
-    if (!Array.isArray(data.roles) || data.roles.length === 0) {
-        // Fallback for profiles that might have a single 'role' property from older structure
-        const singleRole = data.role as UserRole;
-        return { ...data, roles: singleRole ? [singleRole] : ['customer'] } as UserProfile;
-    }
-    return data as UserProfile;
+    return docSnap.data() as UserProfile;
   } else {
     console.warn(`No profile found for user ${user.uid}. A default profile will be created on next sign-up.`);
     return null;
@@ -81,26 +73,16 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [activeRole, setActiveRoleState] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   const authServiceWarning = isFirebaseEffectivelyEnabled ? null : initialFirebaseConfigWarning;
   const isAuthServiceAvailable = isFirebaseEffectivelyEnabled;
 
-  const setActiveRole = (role: UserRole) => {
-    setActiveRoleState(role);
-    if(typeof window !== "undefined") {
-      localStorage.setItem('activeRole', role);
-    }
-  };
-
-
   useEffect(() => {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
       setCurrentUser(null);
       setUserProfile(null);
-      setActiveRoleState(null);
       setLoading(false);
       return;
     }
@@ -112,15 +94,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           const profile = await getProfileFromFirestore(user);
           setUserProfile(profile);
           setCurrentUser(user);
-
-          if (profile && profile.roles.length > 0) {
-            const storedRole = localStorage.getItem('activeRole') as UserRole;
-            // Set active role to stored role if valid, otherwise default to first role
-            setActiveRoleState(profile.roles.includes(storedRole) ? storedRole : profile.roles[0]);
-          } else {
-            setActiveRoleState(null);
-          }
-
         } catch (error) {
           console.error("Failed to fetch user profile:", error);
           toast({ variant: "destructive", title: "Profile Error", description: "Could not load user profile." });
@@ -129,7 +102,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       } else {
         setUserProfile(null);
         setCurrentUser(null);
-        setActiveRoleState(null);
       }
       setLoading(false);
     }, (error) => {
@@ -141,7 +113,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       });
       setCurrentUser(null);
       setUserProfile(null);
-      setActiveRoleState(null);
       setLoading(false);
     });
 
@@ -178,7 +149,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const userProfileData: UserProfile = {
       uid: user.uid,
       email: user.email,
-      roles: [role], // Store roles as an array
+      role: role, // Reverted to single role
       displayName: user.email?.split('@')[0],
     };
 
@@ -186,7 +157,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     
     // Manually set profile for immediate use after signup
     setUserProfile(userProfileData); 
-    setActiveRole(role);
 
     return userCredential;
   };
@@ -195,14 +165,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!isAuthServiceAvailable || !firebaseAuthModule) {
       setCurrentUser(null);
       setUserProfile(null);
-      setActiveRoleState(null);
       return Promise.resolve();
     }
     try {
       await firebaseSignOut(firebaseAuthModule);
-       if(typeof window !== "undefined") {
-         localStorage.removeItem('activeRole');
-       }
     } catch (error) {
       console.error("[AuthContext] Firebase sign out error:", error);
       throw error;
@@ -218,8 +184,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logout,
     isAuthServiceAvailable,
     authServiceWarning,
-    activeRole,
-    setActiveRole,
   };
 
   if (loading && !currentUser) {

@@ -46,22 +46,9 @@ const systemOverviewChartConfig = {
 
 export default function AdminPanelPage() {
   const { toast } = useToast();
-  const router = useRouter();
-  const { currentUser, activeRole, loading } = useAuth();
+  const { currentUser, loading } = useAuth(); // Removed role-specific state
 
-  // --- Access Control ---
-  React.useEffect(() => {
-    if (!loading && (!currentUser || activeRole !== 'admin')) {
-      toast({
-        variant: "destructive",
-        title: "Access Denied",
-        description: "You must be an administrator to view this page.",
-      });
-      router.replace('/homepage');
-    }
-  }, [currentUser, activeRole, loading, router, toast]);
-
-  if (loading || !currentUser || activeRole !== 'admin') {
+  if (loading) {
     return (
       <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />

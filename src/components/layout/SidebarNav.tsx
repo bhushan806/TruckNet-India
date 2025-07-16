@@ -26,20 +26,29 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useAuth, type UserRole } from "@/contexts/AuthContext";
-import { getNavConfig, type NavItem } from '@/lib/navConfig';
+import { useAuth } from "@/contexts/AuthContext";
 
 export function SidebarNav() {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { activeRole, userProfile } = useAuth();
-  
-  const navConfig = getNavConfig();
-  const currentNavItems = navConfig[activeRole || 'public'] || [];
+  const { userProfile } = useAuth(); // Use the auth context
+
+  const navItems = [
+    { href: "/homepage", labelKey: "nav.home", icon: HomeIcon },
+    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles },
+    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard },
+    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle },
+    { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
+    { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
+    { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
+    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings },
+  ];
 
   const isLinkActive = (itemHref: string) => {
+    // Exact match for the AI Assistant page
     if (itemHref === "/") return pathname === "/";
-    return pathname === itemHref || pathname.startsWith(`${itemHref}/`);
+    // Otherwise, check if the pathname starts with the item's href for nested routes
+    return pathname.startsWith(itemHref);
   };
 
   return (
@@ -61,7 +70,7 @@ export function SidebarNav() {
       <SidebarSeparator />
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {currentNavItems.map((item) => (
+          {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} className="flex w-full">
                 <SidebarMenuButton

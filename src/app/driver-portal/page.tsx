@@ -67,22 +67,9 @@ export default function DriverPortalPage() {
   const { toast } = useToast();
   const [driverData] = useState(staticDriverData);
   const [assignedTruckLocation] = useState<string>(staticDriverData.currentLocationQuery);
-  const router = useRouter();
-  const { currentUser, activeRole, loading } = useAuth();
+  const { currentUser, loading } = useAuth();
 
-  // --- Access Control ---
-  React.useEffect(() => {
-    if (!loading && (!currentUser || activeRole !== 'driver')) {
-      toast({
-        variant: "destructive",
-        title: "Access Denied",
-        description: "You do not have permission to view the Driver Portal.",
-      });
-      router.replace('/homepage');
-    }
-  }, [currentUser, activeRole, loading, router, toast]);
-
-  if (loading || !currentUser || activeRole !== 'driver') {
+  if (loading) {
     return (
       <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />

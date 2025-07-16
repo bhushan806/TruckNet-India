@@ -136,8 +136,7 @@ const fetchDashboardCounts = async () => {
 
 export default function FleetDashboardPage() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const { currentUser, userProfile, activeRole, loading } = useAuth();
+  const { currentUser, loading } = useAuth(); // Reverted to simpler auth state
   const { toast } = useToast();
 
   const { data: counts, isLoading: countsLoading } = useQuery({
@@ -148,19 +147,7 @@ export default function FleetDashboardPage() {
   const driverCount = counts?.driverCount ?? 0;
   const vehicleCount = counts?.vehicleCount ?? 0;
 
-  // --- Access Control ---
-  React.useEffect(() => {
-    if (!loading && (!currentUser || !['admin', 'operator'].includes(activeRole || ''))) {
-      toast({
-        variant: "destructive",
-        title: "Access Denied",
-        description: "You do not have permission to view the Fleet Dashboard.",
-      });
-      router.replace('/homepage');
-    }
-  }, [currentUser, activeRole, loading, router, toast]);
-
-  if (loading || !currentUser || !['admin', 'operator'].includes(activeRole || '')) {
+  if (loading) {
     return (
       <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
