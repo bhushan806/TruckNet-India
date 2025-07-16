@@ -74,23 +74,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectToDashboard = (role: UserRole) => {
-      switch (role) {
-        case 'admin':
-        case 'operator':
-          router.push('/fleet-dashboard');
-          break;
-        case 'driver':
-          router.push('/driver-portal');
-          break;
-        case 'customer':
-          router.push('/customer-portal');
-          break;
-        default:
-          router.push('/homepage');
-      }
-  };
-
   useEffect(() => {
     if (!authLoading && currentUser && userProfile) {
       toast({
@@ -98,7 +81,7 @@ export default function LoginPage() {
         description: t('loginpage.redirectingDesc', { defaultValue: "Redirecting to your dashboard..." }),
         duration: 2500,
       });
-      redirectToDashboard(userProfile.role);
+      router.replace('/homepage');
     }
   }, [currentUser, authLoading, router, toast, isAuthServiceAvailable, userProfile, t]);
 
@@ -128,6 +111,7 @@ export default function LoginPage() {
         title: t('loginpage.loginSuccessTitle', {defaultValue: "Login Successful!"}),
         description: t('loginpage.welcomeBackDesc', {defaultValue: "Welcome back! Redirecting..."}),
       });
+      router.push('/homepage'); // Redirect to homepage, AuthContext will handle role-based redirection if needed
     } catch (error: any) {
       console.error("Login Page Error:", error);
       toast({

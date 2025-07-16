@@ -34,6 +34,7 @@ import {
   Sparkles,
   AlertTriangle,
   Loader2,
+  Lock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -56,11 +57,11 @@ import {
   ChartLegendContent as ShadChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import type { Driver } from "./drivers/page";
-import type { Vehicle } from "./vehicles/page";
 import { useQuery } from "@tanstack/react-query";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 // --- Static Data and Helpers (defined outside the component) ---
 
@@ -135,6 +136,9 @@ const fetchDashboardCounts = async () => {
 
 export default function FleetDashboardPage() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const { currentUser, userProfile, activeRole, loading } = useAuth();
+  const { toast } = useToast();
 
   const { data: counts, isLoading: countsLoading } = useQuery({
       queryKey: ['dashboardCounts'],
@@ -143,6 +147,26 @@ export default function FleetDashboardPage() {
 
   const driverCount = counts?.driverCount ?? 0;
   const vehicleCount = counts?.vehicleCount ?? 0;
+
+  // --- Access Control ---
+  React.useEffect(() => {
+    if (!loading && (!currentUser || !['admin', 'operator'].includes(activeRole || ''))) {
+      toast({
+        variant: "destructive",
+        title: "Access Denied",
+        description: "You do not have permission to view the Fleet Dashboard.",
+      });
+      router.replace('/homepage');
+    }
+  }, [currentUser, activeRole, loading, router, toast]);
+
+  if (loading || !currentUser || !['admin', 'operator'].includes(activeRole || '')) {
+    return (
+      <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

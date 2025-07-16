@@ -84,7 +84,6 @@ export default function SignupPage() {
   const router = useRouter();
   const { signup, currentUser, loading: authLoading, isAuthServiceAvailable, authServiceWarning } = useAuth();
   const { t } = useTranslation();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
@@ -113,8 +112,9 @@ export default function SignupPage() {
       });
       return;
     }
+    
+    form.clearErrors(); // Clear previous errors
 
-    setIsSubmitting(true);
     try {
       await signup(data.email, data.password, data.role as UserRole); 
       toast({
@@ -129,8 +129,6 @@ export default function SignupPage() {
         title: t('signuppage.signupErrorTitle'),
         description: error.message || "Could not create account.",
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -160,7 +158,7 @@ export default function SignupPage() {
               <CardDescription>{t('signuppage.description')}</CardDescription>
             </CardHeader>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleSubmit)}>
+              <form onSubmit={form.handleSubmit(handleSubmit, (errors) => console.log(errors))}>
                 <CardContent className="space-y-4">
                   <FormField
                     control={form.control}
@@ -169,7 +167,7 @@ export default function SignupPage() {
                       <FormItem>
                         <FormLabel>{t('signuppage.emailLabel')}</FormLabel>
                         <FormControl>
-                          <Input placeholder={t('signuppage.emailPlaceholder')} {...field} disabled={isSubmitting} />
+                          <Input placeholder={t('signuppage.emailPlaceholder')} {...field} disabled={form.formState.isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -182,7 +180,7 @@ export default function SignupPage() {
                       <FormItem>
                         <FormLabel>{t('signuppage.passwordLabel')}</FormLabel>
                         <FormControl>
-                          <Input type="password" placeholder={t('signuppage.passwordPlaceholder')} {...field} disabled={isSubmitting} />
+                          <Input type="password" placeholder={t('signuppage.passwordPlaceholder')} {...field} disabled={form.formState.isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -195,7 +193,7 @@ export default function SignupPage() {
                       <FormItem>
                         <FormLabel>{t('signuppage.confirmPasswordLabel')}</FormLabel>
                         <FormControl>
-                          <Input type="password" placeholder={t('signuppage.passwordPlaceholder')} {...field} disabled={isSubmitting} />
+                          <Input type="password" placeholder={t('signuppage.passwordPlaceholder')} {...field} disabled={form.formState.isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -207,7 +205,7 @@ export default function SignupPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('signuppage.roleLabel')}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isSubmitting}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={form.formState.isSubmitting}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder={t('signuppage.rolePlaceholder')} />
@@ -224,9 +222,9 @@ export default function SignupPage() {
                   />
                 </CardContent>
                 <CardFooter className="flex flex-col gap-4 pt-2">
-                  <Button type="submit" className="w-full" disabled={isSubmitting || !isAuthServiceAvailable || authLoading}>
-                    {(isSubmitting || authLoading) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
-                    {isSubmitting ? t('signuppage.submitButtonLoading') : t('signuppage.submitButton')}
+                  <Button type="submit" className="w-full" disabled={form.formState.isSubmitting || !isAuthServiceAvailable || authLoading}>
+                    {(form.formState.isSubmitting || authLoading) ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <UserPlus className="mr-2 h-5 w-5" />}
+                    {form.formState.isSubmitting ? t('signuppage.submitButtonLoading') : t('signuppage.submitButton')}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground px-4">
                     By creating an account, you agree to our{' '}

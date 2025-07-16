@@ -15,9 +15,12 @@ import {
   Fingerprint, 
   Star, 
   UserSquare2,
+  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link"; 
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 const customerData = {
   industryName: "Precision Auto Parts Ltd.",
@@ -33,6 +36,29 @@ const customerData = {
 export default function CustomerPortalPage() {
   const { toast } = useToast();
   const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
+  const router = useRouter();
+  const { currentUser, activeRole, loading } = useAuth();
+
+  // --- Access Control ---
+  React.useEffect(() => {
+    if (!loading && (!currentUser || activeRole !== 'customer')) {
+      toast({
+        variant: "destructive",
+        title: "Access Denied",
+        description: "You do not have permission to view the Customer Portal.",
+      });
+      router.replace('/homepage');
+    }
+  }, [currentUser, activeRole, loading, router, toast]);
+
+  if (loading || !currentUser || activeRole !== 'customer') {
+    return (
+      <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
 
   const handleSearchShipment = () => {
     if (!shipmentSearchQuery.trim()) {

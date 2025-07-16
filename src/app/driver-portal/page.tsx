@@ -17,9 +17,12 @@ import {
   Truck,
   ClipboardList,
   Power,
+  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -64,6 +67,28 @@ export default function DriverPortalPage() {
   const { toast } = useToast();
   const [driverData] = useState(staticDriverData);
   const [assignedTruckLocation] = useState<string>(staticDriverData.currentLocationQuery);
+  const router = useRouter();
+  const { currentUser, activeRole, loading } = useAuth();
+
+  // --- Access Control ---
+  React.useEffect(() => {
+    if (!loading && (!currentUser || activeRole !== 'driver')) {
+      toast({
+        variant: "destructive",
+        title: "Access Denied",
+        description: "You do not have permission to view the Driver Portal.",
+      });
+      router.replace('/homepage');
+    }
+  }, [currentUser, activeRole, loading, router, toast]);
+
+  if (loading || !currentUser || activeRole !== 'driver') {
+    return (
+      <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

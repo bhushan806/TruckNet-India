@@ -27,28 +27,15 @@ import {
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth, type UserRole } from "@/contexts/AuthContext";
-
-interface NavItem {
-  href: string;
-  labelKey: string;
-  icon: React.ElementType;
-}
+import { getNavConfig, type NavItem } from '@/lib/navConfig';
 
 export function SidebarNav() {
   const pathname = usePathname();
   const { t } = useTranslation();
-
-  // All nav items are now shown. Page-level logic will handle access control.
-  const navItems: NavItem[] = [
-    { href: "/homepage", labelKey: "nav.home", icon: HomeIcon },
-    { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles },
-    { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard },
-    { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle },
-    { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
-    { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
-    { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
-    { href: "/admin", labelKey: "nav.adminPanel", icon: Settings },
-  ];
+  const { activeRole, userProfile } = useAuth();
+  
+  const navConfig = getNavConfig();
+  const currentNavItems = navConfig[activeRole || 'public'] || [];
 
   const isLinkActive = (itemHref: string) => {
     if (itemHref === "/") return pathname === "/";
@@ -74,7 +61,7 @@ export function SidebarNav() {
       <SidebarSeparator />
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {navItems.map((item) => (
+          {currentNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} className="flex w-full">
                 <SidebarMenuButton

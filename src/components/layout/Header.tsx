@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { RoleSwitcher } from './RoleSwitcher';
 
 export function Header() {
   const { toast } = useToast();
@@ -66,6 +67,7 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-4">
+          <RoleSwitcher/>
           {/* Auth Buttons */}
           {authLoading && isAuthServiceAvailable ? (
             <Button variant="outline" size="sm" disabled>

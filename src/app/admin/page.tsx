@@ -4,9 +4,11 @@
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserCog, Settings2, BarChart3, FileSpreadsheet, Settings } from "lucide-react";
+import { UserCog, Settings2, BarChart3, FileSpreadsheet, Settings, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import {
@@ -44,6 +46,28 @@ const systemOverviewChartConfig = {
 
 export default function AdminPanelPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const { currentUser, activeRole, loading } = useAuth();
+
+  // --- Access Control ---
+  React.useEffect(() => {
+    if (!loading && (!currentUser || activeRole !== 'admin')) {
+      toast({
+        variant: "destructive",
+        title: "Access Denied",
+        description: "You must be an administrator to view this page.",
+      });
+      router.replace('/homepage');
+    }
+  }, [currentUser, activeRole, loading, router, toast]);
+
+  if (loading || !currentUser || activeRole !== 'admin') {
+    return (
+      <div className="flex h-full min-h-[calc(100vh-8rem)] items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   const handlePlaceholderClick = (featureName: string) => {
     toast({
