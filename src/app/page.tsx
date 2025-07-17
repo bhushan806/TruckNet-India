@@ -1,4 +1,3 @@
-
 // src/app/page.tsx
 "use client"; 
 
@@ -12,22 +11,37 @@ import { GenerateTripSummaryForm } from "@/app/trip-summary-components/GenerateT
 import { TripSummaryDisplay } from "@/app/trip-summary-components/TripSummaryDisplay";
 import type { GenerateTripSummaryOutput } from "@/ai/flows/generate-trip-summary-flow";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FindMatchingLoadsForm } from './ai-tools-components/FindMatchingLoadsForm';
+import { MatchingLoadsDisplay } from './ai-tools-components/MatchingLoadsDisplay';
+import { FindMatchingLoadsOutput } from '@/ai/flows/find-matching-loads-flow';
 
 export default function AIPoweredAssistantPage() {
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
   const [tripSummary, setTripSummary] = useState<GenerateTripSummaryOutput | null>(null);
+  const [matchingLoads, setMatchingLoads] = useState<FindMatchingLoadsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useTranslation();
 
+  const clearResults = () => {
+    setOptimizedRoute(null);
+    setTripSummary(null);
+    setMatchingLoads(null);
+  }
+
   const handleRouteOptimized = (data: OptimizeRouteOutput) => {
+    clearResults();
     setOptimizedRoute(data);
-    setTripSummary(null); // Clear other results
   };
 
   const handleSummaryGenerated = (data: GenerateTripSummaryOutput) => {
+    clearResults();
     setTripSummary(data);
-    setOptimizedRoute(null); // Clear other results
   };
+
+  const handleLoadsFound = (data: FindMatchingLoadsOutput) => {
+    clearResults();
+    setMatchingLoads(data);
+  }
 
   return (
     <div className="container mx-auto py-8 px-4 flex flex-col items-center space-y-10">
@@ -41,9 +55,10 @@ export default function AIPoweredAssistantPage() {
       </div>
       
       <Tabs defaultValue="route-optimizer" className="w-full max-w-2xl">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="route-optimizer">Route Optimizer</TabsTrigger>
-          <TabsTrigger value="trip-summary">Trip Summary Generator</TabsTrigger>
+          <TabsTrigger value="trip-summary">Trip Summary</TabsTrigger>
+          <TabsTrigger value="load-matcher">Find Loads</TabsTrigger>
         </TabsList>
         <TabsContent value="route-optimizer">
           <OptimizeRouteForm 
@@ -55,6 +70,13 @@ export default function AIPoweredAssistantPage() {
         <TabsContent value="trip-summary">
           <GenerateTripSummaryForm
             onSummaryGenerated={handleSummaryGenerated}
+            setIsLoading={setIsLoading}
+            isLoading={isLoading}
+          />
+        </TabsContent>
+        <TabsContent value="load-matcher">
+          <FindMatchingLoadsForm
+            onLoadsFound={handleLoadsFound}
             setIsLoading={setIsLoading}
             isLoading={isLoading}
           />
@@ -76,6 +98,10 @@ export default function AIPoweredAssistantPage() {
 
       {!isLoading && tripSummary && (
         <TripSummaryDisplay summaryData={tripSummary} />
+      )}
+
+      {!isLoading && matchingLoads && (
+        <MatchingLoadsDisplay result={matchingLoads} />
       )}
     </div>
   );

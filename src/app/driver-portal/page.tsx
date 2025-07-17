@@ -18,6 +18,7 @@ import {
   ClipboardList,
   Power,
   Loader2,
+  Briefcase,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -151,7 +152,7 @@ export default function DriverPortalPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -165,6 +166,23 @@ export default function DriverPortalPage() {
             <p className="text-sm text-muted-foreground">Starts: {driverData.nextTripStartTime}</p>
             <Link href="/driver-portal/my-trips" passHref>
               <Button variant="outline" size="sm" className="mt-3 w-full">View All Trips</Button>
+            </Link>
+          </CardContent>
+        </Card>
+
+         <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="h-6 w-6 text-accent" />
+              Job Board
+            </CardTitle>
+            <CardDescription>Find and accept available loads.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg font-semibold">5 New Loads Available</p>
+            <p className="text-sm text-muted-foreground">Near your current location.</p>
+            <Link href="/driver-portal/job-board" passHref>
+              <Button variant="default" size="sm" className="mt-3 w-full">View Job Board</Button>
             </Link>
           </CardContent>
         </Card>
