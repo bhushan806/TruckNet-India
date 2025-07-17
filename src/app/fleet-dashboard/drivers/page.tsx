@@ -29,6 +29,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { Badge } from '@/components/ui/badge';
 
 type DriverStatus = "Active" | "On Leave" | "Inactive";
 
@@ -335,9 +336,12 @@ export default function ManageDriversPage() {
                   <TableCell>{driver.licenceId}</TableCell>
                   <TableCell>{driver.contact}</TableCell>
                   <TableCell>
-                     <span className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}>
+                     <Badge 
+                        variant="outline"
+                        className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}
+                      >
                       {driver.status}
-                    </span>
+                    </Badge>
                   </TableCell>
                   <TableCell>{driver.assignedTruck}</TableCell>
                   <TableCell className="text-right space-x-1">
