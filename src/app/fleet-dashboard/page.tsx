@@ -62,6 +62,16 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
 
 // --- Static Data and Helpers (defined outside the component) ---
 
@@ -194,7 +204,38 @@ export default function FleetDashboardPage() {
             <p className="text-muted-foreground">{t('fleetDashboard.pageDescription')}</p>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <Button variant="outline" className="w-full sm:w-auto"><Bell className="mr-2 h-4 w-4" /> View Alerts</Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full sm:w-auto"><Bell className="mr-2 h-4 w-4" /> View Alerts</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Bell className="h-6 w-6 text-primary" />
+                    Recent Fleet Alerts
+                  </DialogTitle>
+                  <DialogDescription>
+                    A list of recent critical and warning events from your fleet.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                  {alertsData.map((alert) => (
+                    <div key={alert.id} className="flex items-start gap-4 p-3 rounded-lg border bg-muted/50">
+                      {getAlertIcon(alert.severity)}
+                      <div>
+                        <p className="font-semibold">{`Severity: ${alert.severity}`}</p>
+                        <p className="text-sm text-muted-foreground">{alert.message}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button">Close</Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
             <Button className="w-full sm:w-auto"><Sparkles className="mr-2 h-4 w-4" /> Get AI Insights</Button>
         </div>
       </div>
