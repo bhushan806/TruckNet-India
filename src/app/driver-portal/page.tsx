@@ -201,7 +201,7 @@ export default function DriverPortalPage() {
               {driverData.safetyScoreTrend === "Improving" && <TrendingUp className="h-4 w-4 mr-1 text-primary" />}
               <span>{driverData.safetyScoreTrend}</span>
             </div>
-             <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast({ title: "Safety Tips", description:"Access safety tips and training modules - Coming soon!"})}>View Safety Tips</Button>
+             <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast({ title: "Safety Tip", description:"Remember to take a 15-minute break for every 4 hours of driving to combat fatigue."})}>View Safety Tips</Button>
           </CardContent>
         </Card>
       </div>
