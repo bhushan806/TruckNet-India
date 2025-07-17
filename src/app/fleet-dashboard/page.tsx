@@ -1,7 +1,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -132,12 +132,40 @@ const fetchDashboardCounts = async () => {
     };
 };
 
+const fleetTrucks = [
+    { id: "TN-001", route: [{ lat: 19.0760, lng: 72.8777 }, { lat: 28.6139, lng: 77.2090 }] }, // Mumbai to Delhi
+    { id: "TN-002", route: [{ lat: 13.0827, lng: 80.2707 }, { lat: 22.5726, lng: 88.3639 }] }, // Chennai to Kolkata
+    { id: "TN-003", route: [{ lat: 12.9716, lng: 77.5946 }, { lat: 17.3850, lng: 78.4867 }] }, // Bangalore to Hyderabad
+];
+
 // --- Main Component ---
 
 export default function FleetDashboardPage() {
   const { t } = useTranslation();
   const { currentUser, loading } = useAuth(); // Reverted to simpler auth state
   const { toast } = useToast();
+  const [truckPositions, setTruckPositions] = useState(fleetTrucks.map(t => ({...t, currentPos: t.route[0]})));
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+        setTruckPositions(prevPositions => {
+            return prevPositions.map(truck => {
+                const isAtEnd = truck.currentPos.lat === truck.route[1].lat && truck.currentPos.lng === truck.route[1].lng;
+                if (isAtEnd) return truck; // Stay at destination
+
+                const newLat = truck.currentPos.lat + (truck.route[1].lat - truck.route[0].lat) * 0.05;
+                const newLng = truck.currentPos.lng + (truck.route[1].lng - truck.route[0].lng) * 0.05;
+
+                return {
+                    ...truck,
+                    currentPos: { lat: newLat, lng: newLng }
+                };
+            });
+        });
+    }, 4000); // Update every 4 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   const { data: counts, isLoading: countsLoading } = useQuery({
       queryKey: ['dashboardCounts'],
@@ -146,6 +174,9 @@ export default function FleetDashboardPage() {
 
   const driverCount = counts?.driverCount ?? 0;
   const vehicleCount = counts?.vehicleCount ?? 0;
+
+  const mapMarkers = truckPositions.map(truck => `&markers=color:blue%7Clabel:${truck.id}%7C${truck.currentPos.lat},${truck.currentPos.lng}`).join('');
+  const mapUrl = `https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed${mapMarkers}`;
 
   if (loading) {
     return (
@@ -375,7 +406,8 @@ export default function FleetDashboardPage() {
           </CardHeader>
           <CardContent className="p-0">
             <iframe
-              src="https://maps.google.com/maps?q=Mumbai&t=&z=11&ie=UTF8&iwloc=&output=embed"
+              src={mapUrl}
+              key={mapUrl}
               width="100%"
               height="300"
               style={{ border: 0 }}

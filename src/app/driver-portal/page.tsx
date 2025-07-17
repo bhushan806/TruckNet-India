@@ -47,7 +47,6 @@ const staticDriverData = {
   lastPayment: "₹20,000 on 15th July (Sample)",
   safetyScore: 88,
   safetyScoreTrend: "Improving" as "Improving" | "Steady" | "Declining",
-  currentLocationQuery: "Bengaluru, India", // Static map location
 };
 
 const performanceChartData = [
@@ -63,11 +62,33 @@ const performanceChartConfig = {
   safetyScore: { label: "Safety Score", color: "hsl(var(--chart-4))" },
 } satisfies ChartConfig;
 
+// Simulated route for driver's GPS
+const driverRoute = [
+    { lat: 12.9716, lng: 77.5946, name: "Bengaluru" },
+    { lat: 12.9829, lng: 77.7289, name: "Hoskote" },
+    { lat: 13.3364, lng: 77.7233, name: "Chikkaballapur" },
+    { lat: 13.9299, lng: 75.5681, name: "Shivamogga" },
+    { lat: 12.9141, lng: 74.8560, name: "Mangaluru" },
+];
+
+
 export default function DriverPortalPage() {
   const { toast } = useToast();
   const [driverData] = useState(staticDriverData);
-  const [assignedTruckLocation] = useState<string>(staticDriverData.currentLocationQuery);
   const { currentUser, loading } = useAuth();
+  const [currentLocationIndex, setCurrentLocationIndex] = useState(0);
+
+  useEffect(() => {
+      const interval = setInterval(() => {
+          setCurrentLocationIndex(prevIndex => (prevIndex + 1) % driverRoute.length);
+      }, 7000); // Update every 7 seconds for a different pace
+
+      return () => clearInterval(interval);
+  }, []);
+
+  const assignedTruckLocation = driverRoute[currentLocationIndex];
+  const mapSrc = `https://maps.google.com/maps?q=${assignedTruckLocation.lat},${assignedTruckLocation.lng}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+  const mapDescription = `Your current GPS location (simulated: ${assignedTruckLocation.name}).`;
 
   if (loading) {
     return (
@@ -232,7 +253,7 @@ export default function DriverPortalPage() {
           </CardHeader>
           <CardContent className="p-0">
             <iframe
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(assignedTruckLocation)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
+              src={mapSrc}
               width="100%"
               style={{ border:0 }}
               allowFullScreen={true}
@@ -242,7 +263,7 @@ export default function DriverPortalPage() {
               title="Driver Current Location Map"
               data-ai-hint="street map"
             ></iframe>
-            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">Your current GPS location (simulated: {driverData.currentLocationQuery}).</p>
+            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">{mapDescription}</p>
           </CardContent>
         </Card>
       </div>

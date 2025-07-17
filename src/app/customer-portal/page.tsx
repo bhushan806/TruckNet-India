@@ -1,7 +1,7 @@
 // src/app/customer-portal/page.tsx
 'use client';
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -33,10 +33,41 @@ const customerData = {
   },
 };
 
+// Simulated route for customer shipment tracking
+const shipmentRoute = [
+    { lat: 19.0760, lng: 72.8777, name: "Mumbai" }, // Mumbai
+    { lat: 19.4974, lng: 72.8687, name: "Vasai" },
+    { lat: 21.1702, lng: 72.8311, name: "Surat" },
+    { lat: 22.3072, lng: 73.1812, name: "Vadodara" },
+    { lat: 23.0225, lng: 72.5714, name: "Ahmedabad" },
+    { lat: 24.5854, lng: 73.7125, name: "Udaipur" },
+    { lat: 26.9124, lng: 75.7873, name: "Jaipur" },
+    { lat: 28.6139, lng: 77.2090, name: "Delhi" }  // Delhi
+];
+
+const getNextLocation = (currentIndex: number) => {
+    return shipmentRoute[(currentIndex + 1) % shipmentRoute.length];
+};
+
+
 export default function CustomerPortalPage() {
   const { toast } = useToast();
   const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
   const { currentUser, loading } = useAuth();
+  const [currentLocationIndex, setCurrentLocationIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+        setCurrentLocationIndex(prevIndex => (prevIndex + 1) % shipmentRoute.length);
+    }, 5000); // Update every 5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const currentShipmentLocation = shipmentRoute[currentLocationIndex];
+  const mapSrc = `https://maps.google.com/maps?q=${currentShipmentLocation.lat},${currentShipmentLocation.lng}&z=12&ie=UTF8&iwloc=&output=embed`;
+  const mapDescription = `Live map for currently tracked shipment. Current location: ${currentShipmentLocation.name}`;
+
 
   if (loading) {
     return (
@@ -229,7 +260,7 @@ export default function CustomerPortalPage() {
         </CardHeader>
         <CardContent className="p-0"> 
              <iframe
-                src="https://maps.google.com/maps?saddr=Mumbai%20Port%2C%20India&daddr=Delhi%20Warehouse%2C%20India&output=embed"
+                src={mapSrc}
                 width="100%"
                 style={{ border:0 }}
                 allowFullScreen={true}
@@ -239,7 +270,7 @@ export default function CustomerPortalPage() {
                 title="Customer Shipment Route Map"
                 data-ai-hint="route map logistics"
              ></iframe>
-             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">Live map for currently tracked shipment route (simulated: Mumbai Port to Delhi Warehouse).</p>
+             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2">{mapDescription}</p>
         </CardContent>
       </Card>
     </div>
