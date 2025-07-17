@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FindMatchingLoadsForm } from './ai-tools-components/FindMatchingLoadsForm';
 import { MatchingLoadsDisplay } from './ai-tools-components/MatchingLoadsDisplay';
 import { FindMatchingLoadsOutput } from '@/ai/flows/find-matching-loads-flow';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function AIPoweredAssistantPage() {
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
@@ -21,6 +22,7 @@ export default function AIPoweredAssistantPage() {
   const [matchingLoads, setMatchingLoads] = useState<FindMatchingLoadsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useTranslation();
+  const { userProfile } = useAuth();
 
   const clearResults = () => {
     setOptimizedRoute(null);
@@ -42,6 +44,8 @@ export default function AIPoweredAssistantPage() {
     clearResults();
     setMatchingLoads(data);
   }
+  
+  const canSeeLoadMatcher = userProfile?.role === 'admin' || userProfile?.role === 'operator';
 
   return (
     <div className="container mx-auto py-8 px-4 flex flex-col items-center space-y-10">
@@ -55,10 +59,10 @@ export default function AIPoweredAssistantPage() {
       </div>
       
       <Tabs defaultValue="route-optimizer" className="w-full max-w-2xl">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className={`grid w-full ${canSeeLoadMatcher ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <TabsTrigger value="route-optimizer">Route Optimizer</TabsTrigger>
           <TabsTrigger value="trip-summary">Trip Summary</TabsTrigger>
-          <TabsTrigger value="load-matcher">Find Loads</TabsTrigger>
+          {canSeeLoadMatcher && <TabsTrigger value="load-matcher">Find Loads</TabsTrigger>}
         </TabsList>
         <TabsContent value="route-optimizer">
           <OptimizeRouteForm 
@@ -74,13 +78,15 @@ export default function AIPoweredAssistantPage() {
             isLoading={isLoading}
           />
         </TabsContent>
-        <TabsContent value="load-matcher">
-          <FindMatchingLoadsForm
-            onLoadsFound={handleLoadsFound}
-            setIsLoading={setIsLoading}
-            isLoading={isLoading}
-          />
-        </TabsContent>
+        {canSeeLoadMatcher && (
+          <TabsContent value="load-matcher">
+            <FindMatchingLoadsForm
+              onLoadsFound={handleLoadsFound}
+              setIsLoading={setIsLoading}
+              isLoading={isLoading}
+            />
+          </TabsContent>
+        )}
       </Tabs>
       
       {isLoading && (
