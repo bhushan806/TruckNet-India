@@ -35,6 +35,7 @@ import {
   AlertTriangle,
   Loader2,
   Lock,
+  Briefcase,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -152,7 +153,7 @@ const fleetTrucks = [
 
 export default function FleetDashboardPage() {
   const { t } = useTranslation();
-  const { currentUser, loading } = useAuth(); // Reverted to simpler auth state
+  const { currentUser, loading } = useAuth();
   const { toast } = useToast();
   const [truckPositions, setTruckPositions] = useState(fleetTrucks.map(t => ({...t, currentPos: t.route[0]})));
 
@@ -368,6 +369,17 @@ export default function FleetDashboardPage() {
                 </Button>
             </CardContent>
         </Card>
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Briefcase className="text-accent"/>Find New Jobs</CardTitle>
+                <CardDescription>Use AI to find loads for idle trucks.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Button className="w-full" asChild>
+                    <Link href="/">{t('fleetDashboard.openAIAssistantButton')}</Link>
+                </Button>
+            </CardContent>
+        </Card>
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Truck className="text-accent"/>{t('fleetDashboard.vehicleManagement')}</CardTitle>
@@ -400,17 +412,6 @@ export default function FleetDashboardPage() {
             <CardContent>
                  <Button className="w-full" asChild>
                     <Link href="/fleet-dashboard/compliance">{t('fleetDashboard.viewComplianceButton')}</Link>
-                </Button>
-            </CardContent>
-        </Card>
-         <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Sparkles className="text-accent"/>{t('fleetDashboard.aiAssistant')}</CardTitle>
-                <CardDescription>{t('fleetDashboard.aiAssistantDesc')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <Button className="w-full" asChild>
-                    <Link href="/">{t('fleetDashboard.openAIAssistantButton')}</Link>
                 </Button>
             </CardContent>
         </Card>
