@@ -1,3 +1,4 @@
+
 // src/app/page.tsx
 "use client"; 
 
@@ -59,10 +60,10 @@ export default function AIPoweredAssistantPage() {
       </div>
       
       <Tabs defaultValue="route-optimizer" className="w-full max-w-2xl">
-        <TabsList className={`grid w-full ${canSeeLoadMatcher ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="route-optimizer">Route Optimizer</TabsTrigger>
           <TabsTrigger value="trip-summary">Trip Summary</TabsTrigger>
-          {canSeeLoadMatcher && <TabsTrigger value="load-matcher">Find Loads</TabsTrigger>}
+          <TabsTrigger value="load-matcher">Find Loads</TabsTrigger>
         </TabsList>
         <TabsContent value="route-optimizer">
           <OptimizeRouteForm 
@@ -78,15 +79,13 @@ export default function AIPoweredAssistantPage() {
             isLoading={isLoading}
           />
         </TabsContent>
-        {canSeeLoadMatcher && (
-          <TabsContent value="load-matcher">
+        <TabsContent value="load-matcher">
             <FindMatchingLoadsForm
               onLoadsFound={handleLoadsFound}
               setIsLoading={setIsLoading}
               isLoading={isLoading}
             />
-          </TabsContent>
-        )}
+        </TabsContent>
       </Tabs>
       
       {isLoading && (
