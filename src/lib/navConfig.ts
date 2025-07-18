@@ -8,6 +8,7 @@ import {
   HomeIcon,
   Search,
   BookText,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/contexts/AuthContext";
@@ -24,7 +25,11 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { href: "/homepage", labelKey: "nav.home", icon: HomeIcon, roles: ['admin', 'operator', 'driver', 'customer'] },
   { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, roles: ['admin', 'operator', 'driver', 'customer'] },
   { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, roles: ['admin', 'operator'] },
+  
+  // Driver specific routes
   { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, roles: ['driver'] },
+  { href: "/driver-portal/assistance", labelKey: "nav.roadsideAssistance", icon: Wrench, roles: ['driver'] },
+
   { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users, roles: ['customer'] },
   { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search, roles: ['admin', 'operator', 'driver', 'customer'] },
   { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, roles: ['admin', 'operator', 'driver', 'customer'] },
@@ -47,7 +52,10 @@ export function getNavConfig(): NavConfig {
     ALL_NAV_ITEMS.forEach(item => {
         item.roles.forEach(role => {
             if (config[role]) {
-                config[role].push(item);
+                // To avoid duplicates if a role has multiple entries (though it shouldn't here)
+                if (!config[role].some(navItem => navItem.href === item.href)) {
+                   config[role].push(item);
+                }
             }
         });
     });
@@ -59,5 +67,12 @@ export function getNavConfig(): NavConfig {
         { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, roles: [] },
     ];
     
+    // Ensure driver routes are sorted logically
+    config.driver = config.driver.sort((a, b) => {
+      if (a.href === '/driver-portal') return -1;
+      if (b.href === '/driver-portal') return 1;
+      return 0;
+    });
+
     return config;
 }
