@@ -237,7 +237,7 @@ export default function FleetDashboardPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
-            <Button className="w-full sm:w-auto"><Sparkles className="mr-2 h-4 w-4" /> Get AI Insights</Button>
+            <Button className="w-full sm:w-auto" onClick={() => toast({ title: "AI Insights", description: "This feature is coming soon!"})}><Sparkles className="mr-2 h-4 w-4" /> Get AI Insights</Button>
         </div>
       </div>
       
