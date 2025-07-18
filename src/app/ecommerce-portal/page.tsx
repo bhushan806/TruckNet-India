@@ -1,4 +1,3 @@
-
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
