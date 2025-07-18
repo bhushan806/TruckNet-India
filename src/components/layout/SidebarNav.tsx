@@ -33,16 +33,12 @@ import { getNavConfig, type NavItem } from '@/lib/navConfig';
 export function SidebarNav() {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { userProfile } = useAuth();
+  const { userProfile } = useAuth(); // Use userProfile to check if logged in
 
   const navConfig = getNavConfig();
   
-  let navItems: NavItem[] = navConfig.public; // Default to public routes
-
-  if (userProfile?.role) {
-    const roleKey = userProfile.role as keyof typeof navConfig;
-    navItems = navConfig[roleKey] || navConfig.public;
-  }
+  // If user is logged in, use the 'loggedIn' config. Otherwise, use 'public'.
+  const navItems: NavItem[] = userProfile ? navConfig.loggedIn : navConfig.public;
   
   const isLinkActive = (itemHref: string) => {
     // Exact match for the AI Assistant page and homepage
