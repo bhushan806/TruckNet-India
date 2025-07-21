@@ -7,8 +7,7 @@
   "changeLanguage": "Language:",
   "english": "English",
   "hindi": "हिन्दी",
-  "spanish": "Español",
-  "french": "Français",
+  "marathi": "मराठी",
   "processing": "Processing...",
   "aiAssistantHub": "AI Assistant Hub",
   "aiAssistantHubDescription": "Leverage artificial intelligence for route optimization, insights, and operational support.",
@@ -180,17 +179,5 @@
     "p1": "We use administrative, technical, and physical security measures to help protect your personal information. While we have taken reasonable steps to secure the personal information you provide to us, please be aware that no security measures are perfect or impenetrable, and no method of data transmission can be guaranteed against any interception or other type of misuse."
   },
   "privacy.contactUs": "If you have any questions about this Privacy Policy, please contact us at privacy@trucknet.india.",
-  "privacy.backToHome": "Back to Home",
-
-  "roadRules.pageTitle": "Rules of the Road & Transportation",
-  "roadRules.pageDescription": "General guidelines and sample rules for selected countries.",
-  "roadRules.backToHome": "Back to Home",
-  "roadRules.disclaimerTitle": "Disclaimer",
-  "roadRules.disclaimerContent": "The information provided here is for general informational and demonstration purposes only. It is sample data and may not be accurate, complete, or up-to-date. Always consult official government sources and local authorities for current and precise transportation laws and regulations.",
-  "roadRules.imageAlt": "A highway with traffic signs to illustrate road rules",
-  "roadRules.selectCountryTitle": "Select Country",
-  "roadRules.selectCountryDescription": "Choose a country to view its sample transportation rules.",
-  "roadRules.selectCountryPlaceholder": "Select a country",
-  "roadRules.rulesFor": "Sample Rules for {country}",
-  "roadRules.noRulesListed": "No specific rules listed for this category."
+  "privacy.backToHome": "Back to Home"
 }
