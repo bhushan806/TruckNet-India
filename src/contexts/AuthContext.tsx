@@ -12,7 +12,6 @@ import {
 } from 'firebase/auth';
 import { auth as firebaseAuthModule, isFirebaseEffectivelyEnabled, firebaseConfigurationWarning as initialFirebaseConfigWarning, db } from '@/lib/firebase';
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from 'lucide-react';
 import { doc, setDoc, getDoc } from "firebase/firestore";
 
 // --- Auth Context ---
@@ -185,15 +184,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isAuthServiceAvailable,
     authServiceWarning,
   };
-
-  if (loading && !currentUser) {
-     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Initializing Application...</p>
-      </div>
-    );
-  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -32,6 +32,7 @@ import { collection, addDoc, getDocs, doc, deleteDoc, Timestamp } from 'firebase
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 type DocumentStatus = "Valid" | "Expiring Soon" | "Expired";
@@ -121,6 +122,14 @@ const deleteComplianceDoc = async (docId: string) => {
     await deleteDoc(doc(db, "complianceDocuments", docId));
 };
 
+const TableSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+    </div>
+);
+
 
 const ComplianceSection: React.FC<{
   title: string;
@@ -129,7 +138,8 @@ const ComplianceSection: React.FC<{
   category: DocumentCategory;
   onDelete: (id: string) => void;
   isDeleting: boolean;
-}> = ({ title, icon: Icon, documents, category, onDelete, isDeleting }) => {
+  isLoading: boolean;
+}> = ({ title, icon: Icon, documents, category, onDelete, isDeleting, isLoading }) => {
   const { toast } = useToast();
   const handleActionClick = (action: string, docId: string) => {
     toast({
@@ -148,6 +158,7 @@ const ComplianceSection: React.FC<{
         <CardDescription>Manage and track {title.toLowerCase()}. ({filteredDocs.length} records)</CardDescription>
       </CardHeader>
       <CardContent>
+        {isLoading ? <TableSkeleton /> : (
         <Table>
           <TableHeader>
             <TableRow>
@@ -196,6 +207,7 @@ const ComplianceSection: React.FC<{
             )}
           </TableBody>
         </Table>
+        )}
       </CardContent>
     </Card>
   );
@@ -206,10 +218,10 @@ export default function ComplianceDocumentsPage() {
   const { toast } = useToast();
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [currentCategory, setCurrentCategory] = useState<DocumentCategory | ''>('');
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: allDocuments, isLoading, isError, error } = useQuery<ComplianceDocument[], Error>({
+  const { data: allDocuments, isLoading: isQueryLoading, isError, error } = useQuery<ComplianceDocument[], Error>({
       queryKey: ['complianceDocs'],
       queryFn: fetchComplianceDocs,
       enabled: !!currentUser,
@@ -261,6 +273,15 @@ export default function ComplianceDocumentsPage() {
 
   const identifierLabel = currentCategory === "License" ? "Driver Name" : "Vehicle ID";
   
+  if (authLoading) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verifying user...</p>
+      </div>
+    );
+  }
+
   if (!currentUser) {
     return (
         <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
@@ -269,15 +290,6 @@ export default function ComplianceDocumentsPage() {
                 <Link href="/login">Login</Link>
             </Button>
         </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading compliance data...</p>
-      </div>
     );
   }
 
@@ -467,6 +479,7 @@ export default function ComplianceDocumentsPage() {
         category="Permit"
         onDelete={(id) => deleteDocMutation.mutate(id)}
         isDeleting={deleteDocMutation.isPending}
+        isLoading={isQueryLoading}
       />
       <ComplianceSection
         title="Vehicle Insurance"
@@ -475,6 +488,7 @@ export default function ComplianceDocumentsPage() {
         category="Insurance"
         onDelete={(id) => deleteDocMutation.mutate(id)}
         isDeleting={deleteDocMutation.isPending}
+        isLoading={isQueryLoading}
       />
        <ComplianceSection
         title="Vehicle RC Documents"
@@ -483,6 +497,7 @@ export default function ComplianceDocumentsPage() {
         category="RC"
         onDelete={(id) => deleteDocMutation.mutate(id)}
         isDeleting={deleteDocMutation.isPending}
+        isLoading={isQueryLoading}
       />
       <ComplianceSection
         title="Driver Licenses"
@@ -491,6 +506,7 @@ export default function ComplianceDocumentsPage() {
         category="License"
         onDelete={(id) => deleteDocMutation.mutate(id)}
         isDeleting={deleteDocMutation.isPending}
+        isLoading={isQueryLoading}
       />
       <ComplianceSection
         title="PUC Certificates"
@@ -499,6 +515,7 @@ export default function ComplianceDocumentsPage() {
         category="PUC"
         onDelete={(id) => deleteDocMutation.mutate(id)}
         isDeleting={deleteDocMutation.isPending}
+        isLoading={isQueryLoading}
       />
     </div>
   );

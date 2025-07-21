@@ -30,6 +30,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type VehicleStatus = "Active" | "Maintenance" | "Idle" | "Sold";
 
@@ -86,13 +87,21 @@ const deleteVehicle = async (vehicleId: string) => {
     await deleteDoc(doc(db, "vehicles", vehicleId));
 };
 
+const TableSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+    </div>
+);
+
 export default function ManageVehiclesPage() {
   const { toast } = useToast();
   const [isAddVehicleDialogOpen, setIsAddVehicleDialogOpen] = useState(false);
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: vehicles, isLoading, isError, error } = useQuery<Vehicle[], Error>({
+  const { data: vehicles, isLoading: isQueryLoading, isError, error } = useQuery<Vehicle[], Error>({
       queryKey: ['vehicles'],
       queryFn: fetchVehicles,
       enabled: !!currentUser,
@@ -167,6 +176,15 @@ export default function ManageVehiclesPage() {
     };
     addVehicleMutation.mutate(newVehicle);
   };
+  
+  if (authLoading) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verifying user...</p>
+      </div>
+    );
+  }
 
   if (!currentUser) {
     return (
@@ -324,12 +342,7 @@ export default function ManageVehiclesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoading && (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="mr-2 h-8 w-8 animate-spin" />
-              <span>Loading vehicles from Firestore...</span>
-            </div>
-          )}
+          {isQueryLoading && <TableSkeleton /> }
           {isError && (
              <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
@@ -339,7 +352,7 @@ export default function ManageVehiclesPage() {
                 </AlertDescription>
             </Alert>
           )}
-          {!isLoading && !isError && (
+          {!isQueryLoading && !isError && (
             <Table>
                 <TableHeader>
                 <TableRow>
@@ -381,7 +394,7 @@ export default function ManageVehiclesPage() {
                     </TableCell>
                     </TableRow>
                 ))}
-                {vehicles?.length === 0 && !isLoading && (
+                {vehicles?.length === 0 && !isQueryLoading && (
                     <TableRow>
                         <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
                             No vehicles found in the database. Add one to get started.

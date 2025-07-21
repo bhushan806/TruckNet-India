@@ -30,6 +30,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type DriverStatus = "Active" | "On Leave" | "Inactive";
 
@@ -81,15 +82,23 @@ const deleteDriver = async (driverId: string) => {
     await deleteDoc(doc(db, "drivers", driverId));
 };
 
+const TableSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+    </div>
+);
+
 
 export default function ManageDriversPage() {
   const { toast } = useToast();
   const [isAddDriverDialogOpen, setIsAddDriverDialogOpen] = useState(false);
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
 
   // --- React Query Hooks ---
-  const { data: drivers, isLoading, isError, error } = useQuery<Driver[], Error>({
+  const { data: drivers, isLoading: isQueryLoading, isError, error } = useQuery<Driver[], Error>({
       queryKey: ['drivers'],
       queryFn: fetchDrivers,
       enabled: !!currentUser, // Only fetch if user is logged in
@@ -162,6 +171,15 @@ export default function ManageDriversPage() {
     addDriverMutation.mutate(newDriver);
   };
   
+  if (authLoading) {
+    return (
+      <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Verifying user...</p>
+      </div>
+    );
+  }
+
   if (!currentUser) {
     return (
         <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
@@ -302,12 +320,7 @@ export default function ManageDriversPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-           {isLoading && (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="mr-2 h-8 w-8 animate-spin" />
-              <span>Loading drivers from Firestore...</span>
-            </div>
-          )}
+           {isQueryLoading && <TableSkeleton />}
           {isError && (
              <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
@@ -317,7 +330,7 @@ export default function ManageDriversPage() {
                 </AlertDescription>
             </Alert>
           )}
-          {!isLoading && !isError && (
+          {!isQueryLoading && !isError && (
           <Table>
             <TableHeader>
               <TableRow>
@@ -357,7 +370,7 @@ export default function ManageDriversPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {drivers?.length === 0 && !isLoading && (
+              {drivers?.length === 0 && !isQueryLoading && (
                 <TableRow>
                     <TableCell colSpan={6} className="text-center text-muted-foreground py-10">
                         No drivers found in the database. Add one to get started.
