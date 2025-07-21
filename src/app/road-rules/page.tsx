@@ -1,4 +1,3 @@
-
 // src/app/road-rules/page.tsx
 "use client";
 
@@ -11,6 +10,7 @@ import { ArrowLeft, BookText, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Image from 'next/image';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface Rule {
   id: string;
@@ -130,6 +130,7 @@ const allCountryRules: CountryRules[] = [
 
 export default function RoadRulesPage() {
   const [selectedCountryCode, setSelectedCountryCode] = useState<string>(allCountryRules[0].countryCode);
+  const { t } = useTranslation();
 
   const selectedCountry = allCountryRules.find(c => c.countryCode === selectedCountryCode) || allCountryRules[0];
 
@@ -140,25 +141,23 @@ export default function RoadRulesPage() {
           <Button variant="outline" size="sm" asChild>
             <Link href="/homepage">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Home
+              {t('roadRules.backToHome')}
             </Link>
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2">
-            <BookText className="h-8 w-8" /> Rules of the Road & Transportation
+            <BookText className="h-8 w-8" /> {t('roadRules.pageTitle')}
           </h1>
           <p className="text-muted-foreground">
-            General guidelines and sample rules for selected countries.
+            {t('roadRules.pageDescription')}
           </p>
         </div>
       </div>
 
       <Alert variant="default" className="bg-amber-50 border-amber-300 text-amber-800">
         <AlertTriangle className="h-5 w-5 !text-amber-600" />
-        <AlertTitle className="font-semibold">Disclaimer</AlertTitle>
+        <AlertTitle className="font-semibold">{t('roadRules.disclaimerTitle')}</AlertTitle>
         <AlertDescription>
-          The information provided here is for general informational and demonstration purposes only.
-          It is sample data and may not be accurate, complete, or up-to-date.
-          Always consult official government sources and local authorities for current and precise transportation laws and regulations.
+          {t('roadRules.disclaimerContent')}
         </AlertDescription>
       </Alert>
 
@@ -166,7 +165,7 @@ export default function RoadRulesPage() {
         <div className="relative aspect-[3/2] w-full">
             <Image
                 src="https://placehold.co/600x400.png"
-                alt="A highway with traffic signs to illustrate road rules"
+                alt={t('roadRules.imageAlt')}
                 data-ai-hint="highway road signs"
                 fill
                 className="object-cover"
@@ -176,13 +175,13 @@ export default function RoadRulesPage() {
 
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle>Select Country</CardTitle>
-          <CardDescription>Choose a country to view its sample transportation rules.</CardDescription>
+          <CardTitle>{t('roadRules.selectCountryTitle')}</CardTitle>
+          <CardDescription>{t('roadRules.selectCountryDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Select value={selectedCountryCode} onValueChange={setSelectedCountryCode}>
             <SelectTrigger className="w-full md:w-[280px]">
-              <SelectValue placeholder="Select a country" />
+              <SelectValue placeholder={t('roadRules.selectCountryPlaceholder')} />
             </SelectTrigger>
             <SelectContent>
               {allCountryRules.map((country) => (
@@ -198,7 +197,7 @@ export default function RoadRulesPage() {
       {selectedCountry && (
         <div className="space-y-6">
           <h2 className="text-2xl font-semibold text-foreground">
-            Sample Rules for {selectedCountry.countryName}
+            {t('roadRules.rulesFor', { country: selectedCountry.countryName })}
           </h2>
           {selectedCountry.categories.map((category) => (
             <Card key={category.categoryId} className="overflow-hidden">
@@ -220,7 +219,7 @@ export default function RoadRulesPage() {
                     ))}
                   </Accordion>
                 ) : (
-                  <p className="p-6 text-muted-foreground">No specific rules listed for this category.</p>
+                  <p className="p-6 text-muted-foreground">{t('roadRules.noRulesListed')}</p>
                 )}
               </CardContent>
             </Card>
