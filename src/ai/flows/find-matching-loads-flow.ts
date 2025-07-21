@@ -13,17 +13,18 @@ import {z} from 'genkit';
 
 // Sample database of available loads. In a real app, this would come from a database.
 const availableLoads = [
-  { loadId: "LD501", origin: "Pune, MH", destination: "Bengaluru, KA", cargo: "Auto Parts, 12 Tons", payout: 45000 },
-  { loadId: "LD502", origin: "Mumbai, MH", destination: "Ahmedabad, GJ", cargo: "Textiles, 8 Tons", payout: 30000 },
-  { loadId: "LD503", origin: "Nagpur, MH", destination: "Hyderabad, TS", cargo: "Oranges, 15 Tons", payout: 40000 },
-  { loadId: "LD504", origin: "Nashik, MH", destination: "Surat, GJ", cargo: "Grapes, 10 Tons", payout: 22000 },
-  { loadId: "LD505", origin: "Delhi", destination: "Jaipur, RJ", cargo: "Electronics, 5 Tons", payout: 18000 },
+  { loadId: "LD501", origin: "Pune, MH", destination: "Bengaluru, KA", cargo: "Auto Parts, 12 Tons", requirements: "Standard Dry Van", payout: 45000, contactPerson: "Ravi Sharma", contactPhone: "+91 9876543210" },
+  { loadId: "LD502", origin: "Mumbai, MH", destination: "Ahmedabad, GJ", cargo: "Textiles, 8 Tons", requirements: "Standard Dry Van", payout: 30000, contactPerson: "Sunita Patel", contactPhone: "+91 9876543211" },
+  { loadId: "LD503", origin: "Nagpur, MH", destination: "Hyderabad, TS", cargo: "Oranges, 15 Tons", requirements: "Refrigerated", payout: 40000, contactPerson: "Anil Kumar", contactPhone: "+91 9876543212" },
+  { loadId: "LD504", origin: "Nashik, MH", destination: "Surat, GJ", cargo: "Grapes, 10 Tons", requirements: "Refrigerated", payout: 22000, contactPerson: "Priya Singh", contactPhone: "+91 9876543213" },
+  { loadId: "LD505", origin: "Delhi", destination: "Jaipur, RJ", cargo: "Electronics, 5 Tons", requirements: "Standard Dry Van", payout: 18000, contactPerson: "Vikram Rathod", contactPhone: "+91 9876543214" },
+  { loadId: "LD506", origin: "Mumbai, MH", destination: "Goa", cargo: "Industrial Chemicals, 18 Tons", requirements: "Hazardous Materials Permit", payout: 55000, contactPerson: "John D'Souza", contactPhone: "+91 9876543215" },
 ];
 
 const FindMatchingLoadsInputSchema = z.object({
   truckId: z.string().describe('The ID of the idle truck.'),
   currentLocation: z.string().describe('The current city and state of the truck (e.g., "Pune, MH").'),
-  truckType: z.string().optional().describe('The type of truck (e.g., "Flatbed", "Refrigerated").'),
+  truckType: z.string().optional().describe('The type of truck and any special capabilities (e.g., "Flatbed", "Refrigerated", "Hazardous Materials Permit").'),
   maxCapacityTons: z.coerce.number().positive().describe('The maximum carrying capacity of the truck in tons.'),
 });
 export type FindMatchingLoadsInput = z.infer<typeof FindMatchingLoadsInputSchema>;
@@ -33,8 +34,11 @@ const MatchedLoadSchema = z.object({
     origin: z.string().describe("The starting point of the load's journey."),
     destination: z.string().describe("The ending point of the load's journey."),
     cargo: z.string().describe("A description of the cargo, including type and weight."),
+    requirements: z.string().describe("The specific requirements for the truck to carry this load."),
     payout: z.coerce.number().describe("The estimated payment for completing the delivery."),
     justification: z.string().describe("A brief explanation of why this load is a good match for the specified truck."),
+    contactPerson: z.string().describe("The name of the person to contact for this load."),
+    contactPhone: z.string().describe("The phone number of the contact person."),
 });
 
 const FindMatchingLoadsOutputSchema = z.object({
@@ -50,25 +54,28 @@ const findMatchingLoadsPrompt = ai.definePrompt({
   name: 'findMatchingLoadsPrompt',
   input: {schema: FindMatchingLoadsInputSchema},
   output: {schema: FindMatchingLoadsOutputSchema},
-  prompt: `You are an AI logistics coordinator for a trucking company. Your task is to find suitable loads for an idle truck based on its current location and capabilities.
+  prompt: `You are an advanced AI logistics coordinator. Your task is to find the best matching loads for an idle truck from a list of available loads.
 
-  Here is the list of currently available loads:
+  Here is the list of currently available loads with their requirements and contact details:
   ${JSON.stringify(availableLoads, null, 2)}
 
   And here are the details of the idle truck:
   - Truck ID: {{{truckId}}}
   - Current Location: {{{currentLocation}}}
-  {{#if truckType}}- Truck Type: {{{truckType}}}{{/if}}
+  {{#if truckType}}- Truck Type/Capabilities: {{{truckType}}}{{/if}}
   - Max Capacity: {{{maxCapacityTons}}} tons
 
   Please analyze the list of available loads and identify up to 3 of the best matches for this truck.
 
-  Your matching criteria should be:
+  Your matching criteria must be:
   1.  **Proximity:** The load's origin should be as close as possible to the truck's current location.
   2.  **Capacity:** The load's weight must not exceed the truck's maximum capacity.
-  3.  **Type (if provided):** If a truck type is specified (e.g., "Refrigerated"), it should match the cargo requirements (though for this exercise, you can assume general cargo unless specified).
+  3.  **Requirements Match:** The truck's type/capabilities must match the load's 'requirements'. For example, a 'Refrigerated' load needs a 'Refrigerated' truck. If the truck type is 'Standard Dry Van' or not specified, it can only take loads with 'Standard Dry Van' requirements.
 
-  For each matched load, provide a 'justification' that explains why it's a good match, focusing on the proximity and capacity.
+  For each matched load:
+  - Provide a 'justification' that explains why it's a good match, focusing on proximity, capacity, and how the truck meets the specific requirements.
+  - Ensure you include the 'contactPerson' and 'contactPhone' in the output.
+
   If no suitable loads are found, return an empty array for 'matchedLoads'.
   `,
 });

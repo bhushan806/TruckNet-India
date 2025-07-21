@@ -44,7 +44,7 @@ export function FindMatchingLoadsForm({ onLoadsFound, setIsLoading, isLoading }:
     defaultValues: {
       truckId: "TN-003",
       currentLocation: "Nagpur, MH",
-      truckType: "Standard Dry Van",
+      truckType: "Refrigerated",
       maxCapacityTons: 20,
     },
   });
@@ -129,10 +129,11 @@ export function FindMatchingLoadsForm({ onLoadsFound, setIsLoading, isLoading }:
                 name="truckType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Truck Type (Optional)</FormLabel>
+                    <FormLabel>Truck Type / Capabilities</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Refrigerated" {...field} />
+                      <Input placeholder="e.g., Refrigerated, Flatbed" {...field} />
                     </FormControl>
+                     <FormDescription>Mention special capabilities like "Refrigerated".</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
