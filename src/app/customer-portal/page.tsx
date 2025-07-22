@@ -1,7 +1,7 @@
 // src/app/customer-portal/page.tsx
 'use client';
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
@@ -45,11 +45,6 @@ const shipmentRoute = [
     { lat: 28.6139, lng: 77.2090, name: "Delhi" }  // Delhi
 ];
 
-const getNextLocation = (currentIndex: number) => {
-    return shipmentRoute[(currentIndex + 1) % shipmentRoute.length];
-};
-
-
 export default function CustomerPortalPage() {
   const { toast } = useToast();
   const [shipmentSearchQuery, setShipmentSearchQuery] = useState("");
@@ -65,7 +60,12 @@ export default function CustomerPortalPage() {
   }, []);
 
   const currentShipmentLocation = shipmentRoute[currentLocationIndex];
-  const mapSrc = `https://maps.google.com/maps?q=${currentShipmentLocation.lat},${currentShipmentLocation.lng}&z=12&ie=UTF8&iwloc=&output=embed`;
+  
+  const mapSrc = useMemo(() => 
+    `https://maps.google.com/maps?q=${currentShipmentLocation.lat},${currentShipmentLocation.lng}&z=12&ie=UTF8&iwloc=&output=embed`,
+    [currentShipmentLocation]
+  );
+  
   const mapDescription = `Live map for currently tracked shipment. Current location: ${currentShipmentLocation.name}`;
 
 
@@ -260,6 +260,7 @@ export default function CustomerPortalPage() {
         </CardHeader>
         <CardContent className="p-0"> 
              <iframe
+                key={mapSrc}
                 src={mapSrc}
                 width="100%"
                 style={{ border:0 }}

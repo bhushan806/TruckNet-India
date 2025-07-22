@@ -1,7 +1,7 @@
 // src/app/driver-portal/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,12 @@ export default function DriverPortalPage() {
   }, []);
 
   const assignedTruckLocation = driverRoute[currentLocationIndex];
-  const mapSrc = `https://maps.google.com/maps?q=${assignedTruckLocation.lat},${assignedTruckLocation.lng}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+  
+  const mapSrc = useMemo(() => 
+    `https://maps.google.com/maps?q=${assignedTruckLocation.lat},${assignedTruckLocation.lng}&t=&z=12&ie=UTF8&iwloc=&output=embed`,
+    [assignedTruckLocation]
+  );
+  
   const mapDescription = `Your current GPS location (simulated: ${assignedTruckLocation.name}).`;
 
   if (loading) {
@@ -272,6 +277,7 @@ export default function DriverPortalPage() {
           </CardHeader>
           <CardContent className="p-0">
             <iframe
+              key={mapSrc}
               src={mapSrc}
               width="100%"
               style={{ border:0 }}
