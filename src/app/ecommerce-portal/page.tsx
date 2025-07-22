@@ -1,11 +1,7 @@
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
-import React,
-{
-  useState,
-  useEffect
-} from "react";
+import React, { useState } from "react";
 import {
   Card,
   CardContent,
@@ -26,7 +22,9 @@ import {
   X,
   CalendarDays,
   Gauge,
-  Info
+  Info,
+  Loader2,
+  AlertTriangle
 } from "lucide-react";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
@@ -47,82 +45,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { collection, addDoc, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { useAuth } from '@/contexts/AuthContext';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const TRUCK_STORAGE_KEY = "truckNetMarketplaceVehicles";
 const DEFAULT_PLACEHOLDER_IMAGE = "https://placehold.co/600x400.png";
-
-const initialSampleTrucks = [
-  {
-    id: "TRK001",
-    name: "BharatBenz 5528TT",
-    year: 2022,
-    price: "35,00,000",
-    mileage: "50,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "bharatbenz truck",
-    tags: ["Heavy Duty", "Long Haul", "BS6"]
-  },
-  {
-    id: "TRK002",
-    name: "Tata Signa 4825.TK",
-    year: 2021,
-    price: "32,50,000",
-    mileage: "75,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "red tipper truck",
-    tags: ["Tipper", "Construction", "Reliable"]
-  },
-  {
-    id: "TRK003",
-    name: "Ashok Leyland Ecomet 1615HE",
-    year: 2023,
-    price: "22,00,000",
-    mileage: "20,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "white cargo truck",
-    tags: ["City Logistics", "Fuel Efficient", "New Model"]
-  },
-  {
-    id: "TRK004",
-    name: "Mahindra Blazo X 28",
-    year: 2020,
-    price: "28,00,000",
-    mileage: "1,10,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "orange semi truck",
-    tags: ["Fleet Favorite", "High Mileage", "Durable"]
-  },
-  {
-    id: "TRK005",
-    name: "Eicher Pro 3015",
-    year: 2022,
-    price: "20,50,000",
-    mileage: "45,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "yellow medium truck",
-    tags: ["Medium Duty", "Logistics", "BS6"]
-  },
-  {
-    id: "TRK006",
-    name: "Volvo FM 420",
-    year: 2020,
-    price: "70,00,000",
-    mileage: "90,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "silver heavy truck",
-    tags: ["Premium", "Long Haul", "High Performance"]
-  },
-  {
-    id: "TRK007",
-    name: "SML Isuzu Sartaj GS 5252",
-    year: 2023,
-    price: "15,00,000",
-    mileage: "15,000 km",
-    image: "https://placehold.co/600x400.png",
-    dataAiHint: "light blue truck",
-    tags: ["Light Duty", "Urban Delivery", "Compact"]
-  },
-];
 
 interface Truck {
   id: string;
@@ -166,12 +96,74 @@ const isValidImageUrl = (urlInput: any): string | null => {
   }
 };
 
+const fetchMarketplaceVehicles = async (): Promise<Truck[]> => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const vehiclesCollection = collection(db, 'marketplaceVehicles');
+    const vehicleSnapshot = await getDocs(vehiclesCollection);
+    const vehicleList = vehicleSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Truck));
+    return vehicleList;
+};
+
+const addMarketplaceVehicle = async (newVehicle: Omit<Truck, 'id'>) => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const docRef = await addDoc(collection(db, 'marketplaceVehicles'), newVehicle);
+    return { id: docRef.id, ...newVehicle };
+};
+
+const GridSkeleton = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i} className="flex flex-col overflow-hidden">
+                <Skeleton className="aspect-[3/2] w-full" />
+                <CardContent className="p-4 flex-grow space-y-2">
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-1/2" />
+                </CardContent>
+                <CardFooter className="p-4 pt-0 flex justify-between items-center">
+                    <Skeleton className="h-6 w-1/3" />
+                    <Skeleton className="h-9 w-1/3" />
+                </CardFooter>
+            </Card>
+        ))}
+    </div>
+);
+
+
 export default function EcommercePortalPage() {
   const { toast } = useToast();
-  const [trucks, setTrucks] = useState<Truck[]>([]);
   const [isListVehicleDialogOpen, setIsListVehicleDialogOpen] = useState(false);
   const [selectedTruck, setSelectedTruck] = useState<Truck | null>(null);
   const [isViewDetailsDialogOpen, setIsViewDetailsDialogOpen] = useState(false);
+  const { currentUser } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: trucks, isLoading, isError, error } = useQuery<Truck[], Error>({
+      queryKey: ['marketplaceVehicles'],
+      queryFn: fetchMarketplaceVehicles,
+      enabled: !!currentUser, // Only fetch if user is logged in
+  });
+
+  const addVehicleMutation = useMutation({
+    mutationFn: addMarketplaceVehicle,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketplaceVehicles'] });
+      toast({
+        title: "Vehicle Listed!",
+        description: `Your vehicle has been successfully listed for sale.`,
+      });
+      setIsListVehicleDialogOpen(false);
+      reset();
+    },
+    onError: (err: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Failed to List Vehicle",
+        description: err.message || "An unexpected error occurred.",
+      });
+    },
+  });
+
 
   const {
     register,
@@ -191,50 +183,6 @@ export default function EcommercePortalPage() {
     }
   });
 
-  useEffect(() => {
-    const storedTrucksRaw = localStorage.getItem(TRUCK_STORAGE_KEY);
-    let finalTrucks: Truck[] = [];
-
-    if (storedTrucksRaw) {
-      try {
-        const parsedItems = JSON.parse(storedTrucksRaw);
-        if (Array.isArray(parsedItems)) {
-          parsedItems.forEach((item: any) => {
-            if (item && typeof item === 'object' && typeof item.id === 'string' && typeof item.name === 'string') {
-              const validatedImage = isValidImageUrl(item.image);
-              finalTrucks.push({
-                id: item.id,
-                name: item.name,
-                year: typeof item.year === 'number' && !isNaN(item.year) ? item.year : new Date().getFullYear(),
-                price: typeof item.price === 'string' ? item.price : "0",
-                mileage: typeof item.mileage === 'string' ? item.mileage : "0 km",
-                image: validatedImage || DEFAULT_PLACEHOLDER_IMAGE,
-                dataAiHint: typeof item.dataAiHint === 'string' && item.dataAiHint.trim() !== '' ? item.dataAiHint : "truck vehicle",
-                tags: Array.isArray(item.tags) ? item.tags.filter((tag: any) => typeof tag === 'string') : [],
-              });
-            } else {
-              console.warn("Skipping invalid item from localStorage during load:", item);
-            }
-          });
-        } else {
-          console.warn("TRUCK_STORAGE_KEY in localStorage was not an array. Resetting to initial samples.");
-        }
-      } catch (error) {
-        console.error("Failed to parse TRUCK_STORAGE_KEY from localStorage. Resetting to initial samples.", error);
-      }
-    }
-
-    if (finalTrucks.length === 0 && initialSampleTrucks.length > 0) {
-      finalTrucks = initialSampleTrucks.map(truck => ({
-        ...truck,
-        image: isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE,
-        dataAiHint: truck.dataAiHint || "truck vehicle",
-      }));
-      localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(finalTrucks));
-    }
-    
-    setTrucks(finalTrucks);
-  }, []);
 
   const handleViewDetails = (truck: Truck) => {
     setSelectedTruck(truck);
@@ -243,8 +191,7 @@ export default function EcommercePortalPage() {
 
   const onListTruckSubmit: SubmitHandler<ListTruckFormValues> = (data) => {
     const validatedImage = isValidImageUrl(data.image);
-    const newTruck: Truck = {
-      id: `TRK${Date.now()}`,
+    const newTruck: Omit<Truck, 'id'> = {
       name: data.name,
       year: data.year,
       price: data.price,
@@ -253,16 +200,7 @@ export default function EcommercePortalPage() {
       dataAiHint: data.dataAiHint || "truck vehicle",
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(tag => tag) : [],
     };
-
-    const updatedTrucks = [...trucks, newTruck];
-    setTrucks(updatedTrucks);
-    localStorage.setItem(TRUCK_STORAGE_KEY, JSON.stringify(updatedTrucks));
-    toast({
-      title: "Vehicle Listed!",
-      description: `${data.name} has been successfully listed for sale.`,
-    });
-    reset();
-    setIsListVehicleDialogOpen(false);
+    addVehicleMutation.mutate(newTruck);
   };
 
   return (
@@ -294,10 +232,11 @@ export default function EcommercePortalPage() {
               Our platform makes it easy to list your vehicle, set your price, and connect with interested parties.
             </p>
             <DialogTrigger asChild>
-              <Button size="lg" className="w-full sm:w-auto" onClick={() => setIsListVehicleDialogOpen(true)}>
+              <Button size="lg" className="w-full sm:w-auto" onClick={() => setIsListVehicleDialogOpen(true)} disabled={!currentUser}>
                 <Tag className="mr-2 h-5 w-5" /> List Your Vehicle
               </Button>
             </DialogTrigger>
+             {!currentUser && <p className="text-xs text-destructive mt-2">Please log in to list a vehicle.</p>}
           </CardContent>
         </Card>
         <DialogContent className="sm:max-w-[525px]">
@@ -371,8 +310,11 @@ export default function EcommercePortalPage() {
               </div>
             </div>
             <DialogFooter className="mt-4 pt-4 border-t">
-              <Button type="button" variant="outline" onClick={() => { setIsListVehicleDialogOpen(false); reset(); }}>Cancel</Button>
-              <Button type="submit">List Vehicle</Button>
+              <Button type="button" variant="outline" onClick={() => { setIsListVehicleDialogOpen(false); reset(); }} disabled={addVehicleMutation.isPending}>Cancel</Button>
+              <Button type="submit" disabled={addVehicleMutation.isPending}>
+                {addVehicleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                List Vehicle
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -459,53 +401,67 @@ export default function EcommercePortalPage() {
 
       <div>
         <h2 className="text-2xl font-semibold text-foreground mb-6">Vehicles For Sale</h2>
-        {trucks.length === 0 ? (
-          <p className="text-muted-foreground text-center py-10">No vehicles currently listed. Be the first to add one!</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {trucks.map((truck) => (
-              <Card key={truck.id} className="flex flex-col overflow-hidden rounded-xl border-border">
-                <CardHeader className="p-0 relative aspect-[3/2] w-full">
-                  <Image
-                    src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE}
-                    alt={`Image of ${truck.name}`}
-                    fill
-                    style={{ objectFit: 'cover' }}
-                    data-ai-hint={truck.dataAiHint}
-                    className="rounded-t-xl"
-                    onError={(e) => {
-                      const target = e.currentTarget as HTMLImageElement;
-                      if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) {
-                        target.src = DEFAULT_PLACEHOLDER_IMAGE;
-                        target.srcset = ""; 
-                      }
-                    }}
-                  />
-                </CardHeader>
-                <CardContent className="p-4 flex-grow">
-                  <CardTitle className="text-lg mb-1 text-primary">{truck.name}</CardTitle>
-                  <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p>
-                  <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
-                  <div className="mb-3 min-h-[20px]">
-                    {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map((tag, index) => (
-                      <Badge key={`${truck.id}-${tag}-${index}`} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
-                    )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
-                    {truck.tags && truck.tags.length > 3 && (
-                      <Badge variant="outline" className="mr-1 mb-1 text-xs">+{truck.tags.length - 3} more</Badge>
-                    )}
-                  </div>
-                </CardContent>
-                <CardFooter className="p-4 pt-0 flex flex-col items-start space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-                  <p className="text-xl font-bold text-accent flex items-center">
-                    <IndianRupee className="h-5 w-5 mr-1" />{truck.price}
-                  </p>
-                  <Button variant="outline" onClick={() => handleViewDetails(truck)}>
-                    <Eye className="mr-2 h-4 w-4" /> View Details
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
+        {isLoading && <GridSkeleton />}
+        {isError && (
+             <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Error Loading Vehicles</AlertTitle>
+                <AlertDescription>
+                    {error.message || "Could not fetch vehicles from the database."}
+                </AlertDescription>
+            </Alert>
+        )}
+        {!isLoading && !isError && (
+          <>
+            {trucks && trucks.length === 0 ? (
+              <p className="text-muted-foreground text-center py-10">No vehicles currently listed. Be the first to add one!</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {trucks?.map((truck) => (
+                  <Card key={truck.id} className="flex flex-col overflow-hidden rounded-xl border-border">
+                    <CardHeader className="p-0 relative aspect-[3/2] w-full">
+                      <Image
+                        src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE}
+                        alt={`Image of ${truck.name}`}
+                        fill
+                        style={{ objectFit: 'cover' }}
+                        data-ai-hint={truck.dataAiHint}
+                        className="rounded-t-xl"
+                        onError={(e) => {
+                          const target = e.currentTarget as HTMLImageElement;
+                          if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) {
+                            target.src = DEFAULT_PLACEHOLDER_IMAGE;
+                            target.srcset = ""; 
+                          }
+                        }}
+                      />
+                    </CardHeader>
+                    <CardContent className="p-4 flex-grow">
+                      <CardTitle className="text-lg mb-1 text-primary">{truck.name}</CardTitle>
+                      <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p>
+                      <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
+                      <div className="mb-3 min-h-[20px]">
+                        {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map((tag, index) => (
+                          <Badge key={`${truck.id}-${tag}-${index}`} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
+                        )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
+                        {truck.tags && truck.tags.length > 3 && (
+                          <Badge variant="outline" className="mr-1 mb-1 text-xs">+{truck.tags.length - 3} more</Badge>
+                        )}
+                      </div>
+                    </CardContent>
+                    <CardFooter className="p-4 pt-0 flex flex-col items-start space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+                      <p className="text-xl font-bold text-accent flex items-center">
+                        <IndianRupee className="h-5 w-5 mr-1" />{truck.price}
+                      </p>
+                      <Button variant="outline" onClick={() => handleViewDetails(truck)}>
+                        <Eye className="mr-2 h-4 w-4" /> View Details
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
