@@ -1,7 +1,7 @@
 // src/app/fleet-dashboard/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -162,7 +162,7 @@ export default function FleetDashboardPage() {
     const interval = setInterval(() => {
         setTruckPositions(prevPositions => {
             return prevPositions.map(truck => {
-                const isAtEnd = truck.currentPos.lat === truck.route[1].lat && truck.currentPos.lng === truck.route[1].lng;
+                const isAtEnd = truck.currentPos.lat.toFixed(4) === truck.route[1].lat.toFixed(4) && truck.currentPos.lng.toFixed(4) === truck.route[1].lng.toFixed(4);
                 if (isAtEnd) return truck; // Stay at destination
 
                 const newLat = truck.currentPos.lat + (truck.route[1].lat - truck.route[0].lat) * 0.05;
@@ -187,8 +187,11 @@ export default function FleetDashboardPage() {
   const driverCount = counts?.driverCount ?? 0;
   const vehicleCount = counts?.vehicleCount ?? 0;
 
-  const mapMarkers = truckPositions.map(truck => `&markers=color:blue%7Clabel:${truck.id}%7C${truck.currentPos.lat},${truck.currentPos.lng}`).join('');
-  const mapUrl = `https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed${mapMarkers}`;
+  const mapUrl = useMemo(() => {
+    const mapMarkers = truckPositions.map(truck => `&markers=color:blue%7Clabel:${truck.id}%7C${truck.currentPos.lat},${truck.currentPos.lng}`).join('');
+    return `https://maps.google.com/maps?q=India&t=&z=5&ie=UTF8&iwloc=&output=embed${mapMarkers}`;
+  }, [truckPositions]);
+
 
   if (loading) {
     return (
@@ -447,8 +450,8 @@ export default function FleetDashboardPage() {
           </CardHeader>
           <CardContent className="p-0">
             <iframe
-              src={mapUrl}
               key={mapUrl}
+              src={mapUrl}
               width="100%"
               height="300"
               style={{ border: 0 }}
