@@ -10,6 +10,7 @@ import {
   BookText,
   Wrench,
   type LucideIcon,
+  Package,
 } from "lucide-react";
 import type { UserRole } from "@/contexts/AuthContext";
 
@@ -28,6 +29,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, roles: ['driver'] },
   { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users, roles: ['customer'] },
   { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search, roles: ['admin', 'operator', 'driver', 'customer'] },
+  { href: "/fleet-dashboard/manage-loads", labelKey: "nav.manageLoads", icon: Package, roles: ['admin', 'operator'] },
   { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, roles: ['admin', 'operator', 'driver', 'customer'] },
   { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, roles: ['admin'] },
 ];
@@ -50,16 +52,7 @@ export function getNavConfig(): NavConfig {
     ];
 
     // Define a unified list for ALL logged-in users, removing duplicates
-    const loggedInNav = [
-        { href: "/homepage", labelKey: "nav.home", icon: HomeIcon, roles: ['admin', 'operator', 'driver', 'customer'] },
-        { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, roles: ['admin', 'operator', 'driver', 'customer'] },
-        { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, roles: ['admin', 'operator'] },
-        { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, roles: ['driver'] },
-        { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users, roles: ['customer'] },
-        { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search, roles: ['admin', 'operator', 'driver', 'customer'] },
-        { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, roles: ['admin', 'operator', 'driver', 'customer'] },
-        { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, roles: ['admin'] },
-    ];
+    const loggedInNav = ALL_NAV_ITEMS;
     
     return {
         loggedIn: loggedInNav,

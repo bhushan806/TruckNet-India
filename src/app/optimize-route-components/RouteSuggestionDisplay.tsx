@@ -5,7 +5,7 @@
 import type { OptimizeRouteOutput } from "@/ai/flows/optimize-route";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Clock, Fuel, MapPin, Info, RouteIcon } from "lucide-react"; // Removed Sparkles, CloudSun, TrafficCone
+import { Clock, Fuel, MapPin, Info, RouteIcon, CloudSun, TrafficCone } from "lucide-react";
 import React from 'react';
 
 interface RouteSuggestionDisplayProps {
@@ -23,7 +23,8 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
     estimatedFuelConsumptionLiters,
     waypoints,
     justification,
-    // currentTrafficInfo and currentWeatherInfo removed as they are not in the reverted output
+    currentTrafficInfo,
+    currentWeatherInfo,
   } = suggestion.optimizedRouteSuggestion;
 
   return (
@@ -58,7 +59,20 @@ export function RouteSuggestionDisplay({ suggestion }: RouteSuggestionDisplayPro
           </div>
         </div>
 
-        {/* Section for currentTrafficInfo and currentWeatherInfo removed */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1 rounded-md border bg-muted/50 p-3">
+              <h4 className="text-sm font-semibold text-accent flex items-center gap-2">
+                <TrafficCone className="h-4 w-4" /> Live Traffic
+              </h4>
+              <p className="text-xs text-muted-foreground">{currentTrafficInfo}</p>
+            </div>
+            <div className="space-y-1 rounded-md border bg-muted/50 p-3">
+              <h4 className="text-sm font-semibold text-accent flex items-center gap-2">
+                <CloudSun className="h-4 w-4" /> Live Weather
+              </h4>
+              <p className="text-xs text-muted-foreground">{currentWeatherInfo}</p>
+            </div>
+        </div>
 
         <Separator />
 

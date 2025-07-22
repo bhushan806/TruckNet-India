@@ -36,6 +36,7 @@ import {
   Loader2,
   Lock,
   Briefcase,
+  Package,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -369,7 +370,18 @@ export default function FleetDashboardPage() {
                 </Button>
             </CardContent>
         </Card>
-         <Card>
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Package className="text-accent"/>Manage Loads</CardTitle>
+                <CardDescription>Post and view available shipping jobs.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Button className="w-full" asChild>
+                    <Link href="/fleet-dashboard/manage-loads">Manage Load Board</Link>
+                </Button>
+            </CardContent>
+        </Card>
+        <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Briefcase className="text-accent"/>Find New Jobs</CardTitle>
                 <CardDescription>Use AI to find loads for idle trucks.</CardDescription>
@@ -377,19 +389,6 @@ export default function FleetDashboardPage() {
             <CardContent>
                  <Button className="w-full" asChild>
                     <Link href="/">{t('fleetDashboard.openAIAssistantButton')}</Link>
-                </Button>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Truck className="text-accent"/>{t('fleetDashboard.vehicleManagement')}</CardTitle>
-                <CardDescription>{t('fleetDashboard.vehicleManagementDesc')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-                {countsLoading ? <Loader2 className="h-8 w-8 animate-spin"/> : <p className="text-3xl font-bold">{vehicleCount}</p>}
-                <p className="text-xs text-muted-foreground mb-4">Total Vehicles in Fleet</p>
-                 <Button className="w-full" asChild>
-                    <Link href="/fleet-dashboard/vehicles">{t('fleetDashboard.manageVehiclesButton')}</Link>
                 </Button>
             </CardContent>
         </Card>
