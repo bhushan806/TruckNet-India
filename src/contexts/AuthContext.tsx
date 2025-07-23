@@ -21,7 +21,7 @@ export type UserRole = 'admin' | 'operator' | 'driver' | 'customer';
 export interface UserProfile {
   uid: string;
   email: string | null;
-  role: UserRole; // Reverted to single role
+  role: UserRole;
   displayName?: string;
 }
 
@@ -34,7 +34,6 @@ interface AuthContextType {
   logout: () => Promise<void>;
   isAuthServiceAvailable: boolean;
   authServiceWarning: string | null;
-  // Removed activeRole and setActiveRole
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -148,7 +147,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const userProfileData: UserProfile = {
       uid: user.uid,
       email: user.email,
-      role: role, // Reverted to single role
+      role: role,
       displayName: user.email?.split('@')[0],
     };
 

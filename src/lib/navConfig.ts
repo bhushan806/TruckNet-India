@@ -8,9 +8,8 @@ import {
   HomeIcon,
   Search,
   BookText,
-  Wrench,
-  type LucideIcon,
   Package,
+  type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/contexts/AuthContext";
 
@@ -18,44 +17,79 @@ export interface NavItem {
   href: string;
   labelKey: string; // Key for translation
   icon: LucideIcon;
-  roles: UserRole[]; // Kept for reference, but won't be used for filtering logged-in users
 }
 
-// Centralized navigation configuration
-const ALL_NAV_ITEMS: NavItem[] = [
-  { href: "/homepage", labelKey: "nav.home", icon: HomeIcon, roles: ['admin', 'operator', 'driver', 'customer'] },
-  { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles, roles: ['admin', 'operator', 'driver', 'customer'] },
-  { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard, roles: ['admin', 'operator'] },
-  { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle, roles: ['driver'] },
-  { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users, roles: ['customer'] },
-  { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search, roles: ['admin', 'operator', 'driver', 'customer'] },
-  { href: "/fleet-dashboard/manage-loads", labelKey: "nav.manageLoads", icon: Package, roles: ['admin', 'operator'] },
-  { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, roles: ['admin', 'operator', 'driver', 'customer'] },
-  { href: "/admin", labelKey: "nav.adminPanel", icon: Settings, roles: ['admin'] },
-];
+// Define the full set of navigation items available in the application
+const navItems = {
+  home: { href: "/homepage", labelKey: "nav.home", icon: HomeIcon },
+  aiAssistant: { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles },
+  ownerDashboard: { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard },
+  driverPortal: { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle },
+  customerPortal: { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
+  findVehicle: { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
+  manageLoads: { href: "/fleet-dashboard/manage-loads", labelKey: "nav.manageLoads", icon: Package },
+  roadRules: { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
+  adminPanel: { href: "/admin", labelKey: "nav.adminPanel", icon: Settings },
+};
 
+// Define the navigation structure for each user role and for public (logged-out) users
 type NavConfig = {
-    // A single list for all logged-in users
-    loggedIn: NavItem[];
-    // A separate list for logged-out (public) users
-    public: NavItem[];
-}
+  public: NavItem[];
+  admin: NavItem[];
+  operator: NavItem[];
+  driver: NavItem[];
+  customer: NavItem[];
+};
 
-// This function now returns a simplified structure with one menu for logged-in users
-// and one for public (logged-out) users.
+const navConfig: NavConfig = {
+  // --- Public (Logged-Out) User ---
+  public: [
+    navItems.home,
+    navItems.findVehicle,
+    navItems.roadRules,
+  ],
+  
+  // --- Logged-In Users by Role ---
+  admin: [
+    navItems.home,
+    navItems.aiAssistant,
+    navItems.ownerDashboard,
+    navItems.customerPortal,
+    navItems.findVehicle,
+    navItems.manageLoads,
+    navItems.roadRules,
+    navItems.adminPanel,
+  ],
+  
+  operator: [
+    navItems.home,
+    navItems.aiAssistant,
+    navItems.ownerDashboard,
+    navItems.customerPortal,
+    navItems.findVehicle,
+    navItems.manageLoads,
+    navItems.roadRules,
+  ],
+  
+  driver: [
+    navItems.home,
+    navItems.aiAssistant,
+    navItems.driverPortal,
+    navItems.findVehicle,
+    navItems.manageLoads,
+    navItems.roadRules,
+  ],
+  
+  customer: [
+    navItems.home,
+    navItems.aiAssistant,
+    navItems.customerPortal,
+    navItems.findVehicle,
+    navItems.roadRules,
+  ],
+};
+
+// This function provides the navigation configuration to the UI components
 export function getNavConfig(): NavConfig {
-    // Define the public (logged-out) view
-    const publicNav = [
-        { href: "/homepage", labelKey: "nav.home", icon: HomeIcon, roles: [] },
-        { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search, roles: [] },
-        { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText, roles: [] },
-    ];
-
-    // Define a unified list for ALL logged-in users, removing duplicates
-    const loggedInNav = ALL_NAV_ITEMS;
-    
-    return {
-        loggedIn: loggedInNav,
-        public: publicNav,
-    };
+  return navConfig;
 }
