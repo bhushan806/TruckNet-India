@@ -124,11 +124,19 @@ export default function SignupPage() {
       router.push('/homepage');
     } catch (error: any) {
       console.error("Signup Page Error:", error);
-      toast({
-        variant: "destructive",
-        title: t('signuppage.signupErrorTitle'),
-        description: error.message || "Could not create account.",
-      });
+      if (error.code === 'auth/email-already-in-use') {
+        toast({
+            variant: "destructive",
+            title: "Email Already in Use",
+            description: "An account with this email already exists. Please try logging in.",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: t('signuppage.signupErrorTitle'),
+          description: error.message || "Could not create account.",
+        });
+      }
     }
   };
 
