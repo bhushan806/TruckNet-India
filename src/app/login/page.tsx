@@ -114,11 +114,19 @@ export default function LoginPage() {
       router.push('/homepage'); // Redirect to homepage, AuthContext will handle role-based redirection if needed
     } catch (error: any) {
       console.error("Login Page Error:", error);
-      toast({
-        variant: "destructive",
-        title: t('loginpage.loginFailedTitle', { defaultValue: "Login Failed"}),
-        description: error.message || "Invalid credentials or server error.",
-      });
+      if (error.code === 'auth/invalid-credential') {
+        toast({
+            variant: "destructive",
+            title: t('loginpage.loginFailedTitle', { defaultValue: "Login Failed"}),
+            description: "Incorrect email or password. Please try again.",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: t('loginpage.loginFailedTitle', { defaultValue: "Login Failed"}),
+          description: error.message || "An unexpected error occurred.",
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
