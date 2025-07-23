@@ -27,7 +27,6 @@ const navItems = {
   driverPortal: { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle },
   customerPortal: { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
   findVehicle: { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
-  manageLoads: { href: "/fleet-dashboard/manage-loads", labelKey: "nav.manageLoads", icon: Package },
   roadRules: { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
   adminPanel: { href: "/admin", labelKey: "nav.adminPanel", icon: Settings },
 };
@@ -45,6 +44,7 @@ const navConfig: NavConfig = {
   // --- Public (Logged-Out) User ---
   public: [
     navItems.home,
+    navItems.aiAssistant,
     navItems.findVehicle,
     navItems.roadRules,
   ],
@@ -54,9 +54,9 @@ const navConfig: NavConfig = {
     navItems.home,
     navItems.aiAssistant,
     navItems.ownerDashboard,
+    navItems.driverPortal,
     navItems.customerPortal,
     navItems.findVehicle,
-    navItems.manageLoads,
     navItems.roadRules,
     navItems.adminPanel,
   ],
@@ -65,9 +65,9 @@ const navConfig: NavConfig = {
     navItems.home,
     navItems.aiAssistant,
     navItems.ownerDashboard,
+    navItems.driverPortal,
     navItems.customerPortal,
     navItems.findVehicle,
-    navItems.manageLoads,
     navItems.roadRules,
   ],
   
@@ -76,7 +76,6 @@ const navConfig: NavConfig = {
     navItems.aiAssistant,
     navItems.driverPortal,
     navItems.findVehicle,
-    navItems.manageLoads,
     navItems.roadRules,
   ],
   
