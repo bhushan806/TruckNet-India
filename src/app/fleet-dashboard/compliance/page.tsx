@@ -208,9 +208,9 @@ export default function ComplianceDocumentsPage() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <div> <Button variant="outline" size="sm" asChild> <Link href="/fleet-dashboard"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard </Link> </Button> <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2"> <ShieldAlert className="h-8 w-8" /> Compliance & Document Management </h1> <p className="text-muted-foreground"> Oversee all regulatory documents and compliance statuses for your fleet. </p> </div>
+        <div><Button variant="outline" size="sm" asChild><Link href="/fleet-dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard</Link></Button><h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2"> <ShieldAlert className="h-8 w-8" /> Compliance & Document Management </h1> <p className="text-muted-foreground"> Oversee all regulatory documents and compliance statuses for your fleet. </p> </div>
         <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-          <DialogTrigger asChild> <Button onClick={() => { form.reset({ category: undefined, docId: `DOC-${Date.now().toString().slice(-6)}`, vehicleIdOrDriverName: "", type: "", issueDate: format(new Date(), 'yyyy-MM-dd'), expiryDate: format(addMonths(new Date(), 12), 'yyyy-MM-dd'), }); setCurrentCategory(''); setIsUploadDialogOpen(true); }}> <UploadCloud className="mr-2 h-5 w-5" /> Upload New Document </Button> </DialogTrigger>
+          <DialogTrigger asChild><Button onClick={() => { form.reset({ category: undefined, docId: `DOC-${Date.now().toString().slice(-6)}`, vehicleIdOrDriverName: "", type: "", issueDate: format(new Date(), 'yyyy-MM-dd'), expiryDate: format(addMonths(new Date(), 12), 'yyyy-MM-dd'), }); setCurrentCategory(''); setIsUploadDialogOpen(true); }}><UploadCloud className="mr-2 h-5 w-5" /> Upload New Document</Button></DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader> <DialogTitle>Upload New Compliance Document</DialogTitle> <DialogDescription> Fill in the details for the new compliance document. </DialogDescription> </DialogHeader>
             <Form {...form}>
@@ -229,7 +229,7 @@ export default function ComplianceDocumentsPage() {
                     </>
                   )}
                 </div>
-                <DialogFooter className="mt-4 pt-4 border-t"> <DialogClose asChild> <Button type="button" variant="outline" onClick={() => {form.reset(); setCurrentCategory('');}}>Cancel</Button> </DialogClose> <Button type="submit" disabled={!currentCategory || addDocMutation.isPending}> {addDocMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Document </Button> </DialogFooter>
+                <DialogFooter className="mt-4 pt-4 border-t"> <DialogClose asChild><Button type="button" variant="outline" onClick={() => {form.reset(); setCurrentCategory('');}}>Cancel</Button></DialogClose> <Button type="submit" disabled={!currentCategory || addDocMutation.isPending}> {addDocMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Document </Button> </DialogFooter>
               </form>
             </Form>
           </DialogContent>
