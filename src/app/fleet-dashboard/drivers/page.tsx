@@ -233,7 +233,7 @@ export default function ManageDriversPage() {
                   <FormField control={form.control} name="assignedTruck" render={({ field }) => ( <FormItem> <FormLabel>Assigned Truck ID (Optional)</FormLabel> <FormControl> <Input placeholder="e.g., TN-005" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
                 </div>
                 <DialogFooter className="mt-4 pt-4 border-t">
-                  <DialogClose asChild> <Button type="button" variant="outline" disabled={addDriverMutation.isPending}>Cancel</Button> </DialogClose>
+                  <DialogClose asChild><Button type="button" variant="outline" disabled={addDriverMutation.isPending}>Cancel</Button></DialogClose>
                   <Button type="submit" disabled={addDriverMutation.isPending}> {addDriverMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Driver </Button>
                 </DialogFooter>
               </form>
@@ -262,28 +262,19 @@ export default function ManageDriversPage() {
           )}
           {!isQueryLoading && !isError && (
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Licence ID</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Assigned Truck</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+            <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Licence ID</TableHead><TableHead>Contact</TableHead><TableHead>Status</TableHead><TableHead>Assigned Truck</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
               {drivers?.map((driver) => (
                 <TableRow key={driver.id}>
                   <TableCell>{driver.name}</TableCell>
                   <TableCell>{driver.licenceId}</TableCell>
                   <TableCell>{driver.contact}</TableCell>
-                  <TableCell> <Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}> {driver.status} </Badge> </TableCell>
+                  <TableCell><Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}>{driver.status}</Badge></TableCell>
                   <TableCell>{driver.assignedTruck}</TableCell>
                   <TableCell className="text-right space-x-1">
-                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", driver.name)} title="View Details"> <Eye className="h-4 w-4" /> </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", driver.name)} title="Edit Driver"> <Edit3 className="h-4 w-4" /> </Button>
-                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteDriverMutation.mutate(driver.id)} title="Delete Driver" disabled={deleteDriverMutation.isPending && deleteDriverMutation.variables === driver.id}> <Trash2 className="h-4 w-4" /> </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", driver.name)} title="View Details"><Eye className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", driver.name)} title="Edit Driver"><Edit3 className="h-4 w-4" /></Button>
+                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteDriverMutation.mutate(driver.id)} title="Delete Driver" disabled={deleteDriverMutation.isPending && deleteDriverMutation.variables === driver.id}><Trash2 className="h-4 w-4" /></Button>
                   </TableCell>
                 </TableRow>
               ))}

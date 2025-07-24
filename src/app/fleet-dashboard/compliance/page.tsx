@@ -138,16 +138,16 @@ const ComplianceSection: React.FC<{
       <CardContent>
         {isLoading ? <TableSkeleton /> : (
         <Table>
-          <TableHeader> <TableRow> <TableHead>Document ID</TableHead> <TableHead>{idColumnName}</TableHead> <TableHead>Type/Desc</TableHead> <TableHead>Issue Date</TableHead> <TableHead>Expiry Date</TableHead> <TableHead>Status</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader>
+          <TableHeader><TableRow><TableHead>Document ID</TableHead><TableHead>{idColumnName}</TableHead><TableHead>Type/Desc</TableHead><TableHead>Issue Date</TableHead><TableHead>Expiry Date</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
           <TableBody>
             {filteredDocs.map((doc) => (
               <TableRow key={doc.id}>
-                <TableCell className="font-medium">{doc.docId}</TableCell> <TableCell>{doc.vehicleIdOrDriverName}</TableCell> <TableCell>{doc.type}</TableCell> <TableCell>{doc.issueDate}</TableCell> <TableCell>{doc.expiryDate}</TableCell>
-                <TableCell> <Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(doc.status)}`}> {doc.status} </Badge> </TableCell>
-                <TableCell className="text-right space-x-1"> <Button variant="ghost" size="icon" onClick={() => handleActionClick("View", doc.docId)} title="View Document"> <Eye className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" onClick={() => handleActionClick("Renew/Update", doc.docId)} title="Renew/Update Document"> <Edit3 className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => onDelete(doc.id)} title="Delete Document" disabled={isDeleting}> <Trash2 className="h-4 w-4" /> </Button> </TableCell>
+                <TableCell className="font-medium">{doc.docId}</TableCell><TableCell>{doc.vehicleIdOrDriverName}</TableCell><TableCell>{doc.type}</TableCell><TableCell>{doc.issueDate}</TableCell><TableCell>{doc.expiryDate}</TableCell>
+                <TableCell><Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(doc.status)}`}>{doc.status}</Badge></TableCell>
+                <TableCell className="text-right space-x-1"><Button variant="ghost" size="icon" onClick={() => handleActionClick("View", doc.docId)} title="View Document"><Eye className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => handleActionClick("Renew/Update", doc.docId)} title="Renew/Update Document"><Edit3 className="h-4 w-4" /></Button><Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => onDelete(doc.id)} title="Delete Document" disabled={isDeleting}><Trash2 className="h-4 w-4" /></Button></TableCell>
               </TableRow>
             ))}
-             {filteredDocs.length === 0 && ( <TableRow> <TableCell colSpan={7} className="text-center text-muted-foreground py-10">No {title.toLowerCase()} documents found for your fleet.</TableCell> </TableRow> )}
+             {filteredDocs.length === 0 && ( <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-10">No {title.toLowerCase()} documents found for your fleet.</TableCell></TableRow> )}
           </TableBody>
         </Table>
         )}

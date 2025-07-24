@@ -238,16 +238,7 @@ export default function ManageLoadsPage() {
           )}
           {!isQueryLoading && !isError && (
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Origin</TableHead>
-                <TableHead>Destination</TableHead>
-                <TableHead>Cargo</TableHead>
-                <TableHead>Requirements</TableHead>
-                <TableHead>Payout (₹)</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+            <TableHeader><TableRow><TableHead>Origin</TableHead><TableHead>Destination</TableHead><TableHead>Cargo</TableHead><TableHead>Requirements</TableHead><TableHead>Payout (₹)</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
               {loads?.map((load) => (
                 <TableRow key={load.id}>

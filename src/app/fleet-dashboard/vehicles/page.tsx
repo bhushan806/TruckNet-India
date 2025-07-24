@@ -270,20 +270,20 @@ export default function ManageVehiclesPage() {
           )}
           {!isQueryLoading && !isError && (
             <Table>
-                <TableHeader> <TableRow> <TableHead>Vehicle Plate/ID</TableHead> <TableHead>Model</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Current Driver</TableHead> <TableHead>Last Service Date</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader>
+                <TableHeader><TableRow><TableHead>Vehicle Plate/ID</TableHead><TableHead>Model</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Current Driver</TableHead><TableHead>Last Service Date</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                 <TableBody>
                 {vehicles?.map((vehicle) => (
                     <TableRow key={vehicle.id}>
                     <TableCell className="font-medium">{vehicle.vehiclePlate}</TableCell>
                     <TableCell>{vehicle.model}</TableCell>
                     <TableCell>{vehicle.type}</TableCell>
-                    <TableCell> <Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(vehicle.status)}`}> {vehicle.status} </Badge> </TableCell>
+                    <TableCell><Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(vehicle.status)}`}>{vehicle.status}</Badge></TableCell>
                     <TableCell>{vehicle.assignedDriverName}</TableCell>
                     <TableCell>{vehicle.lastService}</TableCell>
                     <TableCell className="text-right space-x-1">
-                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", vehicle.vehiclePlate)} title="View Details"> <Eye className="h-4 w-4" /> </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", vehicle.vehiclePlate)} title="Edit Vehicle"> <Edit3 className="h-4 w-4" /> </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteVehicleMutation.mutate(vehicle.id)} title="Delete Vehicle" disabled={deleteVehicleMutation.isPending && deleteVehicleMutation.variables === vehicle.id}> <Trash2 className="h-4 w-4" /> </Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", vehicle.vehiclePlate)} title="View Details"><Eye className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", vehicle.vehiclePlate)} title="Edit Vehicle"><Edit3 className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteVehicleMutation.mutate(vehicle.id)} title="Delete Vehicle" disabled={deleteVehicleMutation.isPending && deleteVehicleMutation.variables === vehicle.id}><Trash2 className="h-4 w-4" /></Button>
                     </TableCell>
                     </TableRow>
                 ))}
