@@ -1,3 +1,4 @@
+
 // src/app/ecommerce-portal/page.tsx
 "use client";
 
@@ -19,7 +20,6 @@ import {
   Search,
   Truck as TruckIcon,
   Tag,
-  X,
   CalendarDays,
   Gauge,
   Info,
@@ -63,6 +63,7 @@ interface Truck {
   image: string;
   dataAiHint: string;
   tags: string[];
+  ownerUid: string; // Associate with the user who listed it
 }
 
 const listTruckSchema = z.object({
@@ -81,16 +82,9 @@ const isValidImageUrl = (urlInput: any): string | null => {
   if (typeof urlInput !== 'string' || urlInput.trim() === '') {
     return null;
   }
-  const url = urlInput.trim();
   try {
-    const parsedUrl = new URL(url);
-    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-      return null;
-    }
-    if (!parsedUrl.hostname) {
-        return null;
-    }
-    return url;
+    new URL(urlInput.trim());
+    return urlInput.trim();
   } catch (e) {
     return null;
   }
@@ -141,7 +135,6 @@ export default function EcommercePortalPage() {
   const { data: trucks, isLoading, isError, error } = useQuery<Truck[], Error>({
       queryKey: ['marketplaceVehicles'],
       queryFn: fetchMarketplaceVehicles,
-      enabled: !!currentUser, // Only fetch if user is logged in
   });
 
   const addVehicleMutation = useMutation({
@@ -172,15 +165,7 @@ export default function EcommercePortalPage() {
     formState: { errors },
   } = useForm<ListTruckFormValues>({
     resolver: zodResolver(listTruckSchema),
-    defaultValues: {
-      name: "",
-      year: new Date().getFullYear(),
-      price: "",
-      mileage: 0,
-      image: "",
-      dataAiHint: "",
-      tags: "",
-    }
+    defaultValues: { name: "", year: new Date().getFullYear(), price: "", mileage: 0, image: "", dataAiHint: "", tags: "" }
   });
 
 
@@ -190,6 +175,10 @@ export default function EcommercePortalPage() {
   };
 
   const onListTruckSubmit: SubmitHandler<ListTruckFormValues> = (data) => {
+    if (!currentUser) {
+        toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to list a vehicle." });
+        return;
+    }
     const validatedImage = isValidImageUrl(data.image);
     const newTruck: Omit<Truck, 'id'> = {
       name: data.name,
@@ -199,6 +188,7 @@ export default function EcommercePortalPage() {
       image: validatedImage || DEFAULT_PLACEHOLDER_IMAGE,
       dataAiHint: data.dataAiHint || "truck vehicle",
       tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(tag => tag) : [],
+      ownerUid: currentUser.uid,
     };
     addVehicleMutation.mutate(newTruck);
   };
@@ -228,9 +218,6 @@ export default function EcommercePortalPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Our platform makes it easy to list your vehicle, set your price, and connect with interested parties.
-            </p>
             <DialogTrigger asChild>
               <Button size="lg" className="w-full sm:w-auto" onClick={() => setIsListVehicleDialogOpen(true)} disabled={!currentUser}>
                 <Tag className="mr-2 h-5 w-5" /> List Your Vehicle
@@ -248,73 +235,19 @@ export default function EcommercePortalPage() {
           </DialogHeader>
           <form onSubmit={handleSubmit(onListTruckSubmit)}>
             <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
-              
-              <div className="space-y-2">
-                <h4 className="font-medium text-sm text-muted-foreground">Core Details</h4>
-                <Separator/>
-              </div>
-
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right col-span-1">Name</Label>
-                <div className="col-span-3">
-                  <Input id="name" {...register("name")} placeholder="e.g., BharatBenz 5528TT" />
-                  {errors.name && <p className="text-destructive text-xs mt-1">{errors.name.message}</p>}
-                </div>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="year" className="text-right col-span-1">Year</Label>
-                <div className="col-span-3">
-                  <Input id="year" type="number" {...register("year")} placeholder="e.g., 2022" />
-                  {errors.year && <p className="text-destructive text-xs mt-1">{errors.year.message}</p>}
-                </div>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="price" className="text-right col-span-1">Price (₹)</Label>
-                <div className="col-span-3">
-                  <Input id="price" {...register("price")} placeholder="e.g., 35,00,000" />
-                  {errors.price && <p className="text-destructive text-xs mt-1">{errors.price.message}</p>}
-                </div>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="mileage" className="text-right col-span-1">Mileage (km)</Label>
-                <div className="col-span-3">
-                  <Input id="mileage" type="number" {...register("mileage")} placeholder="e.g., 50000" />
-                  {errors.mileage && <p className="text-destructive text-xs mt-1">{errors.mileage.message}</p>}
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-4">
-                <h4 className="font-medium text-sm text-muted-foreground">Media & Categorization</h4>
-                <Separator/>
-              </div>
-
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="image" className="text-right col-span-1">Image URL</Label>
-                <div className="col-span-3">
-                  <Input id="image" {...register("image")} placeholder={DEFAULT_PLACEHOLDER_IMAGE} />
-                  {errors.image && <p className="text-destructive text-xs mt-1">{errors.image.message}</p>}
-                </div>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="dataAiHint" className="text-right col-span-1">AI Hint</Label>
-                <div className="col-span-3">
-                  <Input id="dataAiHint" {...register("dataAiHint")} placeholder="e.g., blue truck" />
-                </div>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="tags" className="text-right col-span-1">Tags</Label>
-                <div className="col-span-3">
-                  <Textarea id="tags" {...register("tags")} placeholder="e.g., Heavy Duty, Long Haul, BS6 (comma-separated)" />
-                  <p className="text-xs text-muted-foreground mt-1">Comma-separated values.</p>
-                </div>
-              </div>
+              <div className="space-y-2"> <h4 className="font-medium text-sm text-muted-foreground">Core Details</h4> <Separator/> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="name" className="text-right col-span-1">Name</Label> <div className="col-span-3"> <Input id="name" {...register("name")} placeholder="e.g., BharatBenz 5528TT" /> {errors.name && <p className="text-destructive text-xs mt-1">{errors.name.message}</p>} </div> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="year" className="text-right col-span-1">Year</Label> <div className="col-span-3"> <Input id="year" type="number" {...register("year")} placeholder="e.g., 2022" /> {errors.year && <p className="text-destructive text-xs mt-1">{errors.year.message}</p>} </div> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="price" className="text-right col-span-1">Price (₹)</Label> <div className="col-span-3"> <Input id="price" {...register("price")} placeholder="e.g., 35,00,000" /> {errors.price && <p className="text-destructive text-xs mt-1">{errors.price.message}</p>} </div> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="mileage" className="text-right col-span-1">Mileage (km)</Label> <div className="col-span-3"> <Input id="mileage" type="number" {...register("mileage")} placeholder="e.g., 50000" /> {errors.mileage && <p className="text-destructive text-xs mt-1">{errors.mileage.message}</p>} </div> </div>
+              <div className="space-y-2 pt-4"> <h4 className="font-medium text-sm text-muted-foreground">Media & Categorization</h4> <Separator/> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="image" className="text-right col-span-1">Image URL</Label> <div className="col-span-3"> <Input id="image" {...register("image")} placeholder={DEFAULT_PLACEHOLDER_IMAGE} /> {errors.image && <p className="text-destructive text-xs mt-1">{errors.image.message}</p>} </div> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="dataAiHint" className="text-right col-span-1">AI Hint</Label> <div className="col-span-3"> <Input id="dataAiHint" {...register("dataAiHint")} placeholder="e.g., blue truck" /> </div> </div>
+              <div className="grid grid-cols-4 items-center gap-4"> <Label htmlFor="tags" className="text-right col-span-1">Tags</Label> <div className="col-span-3"> <Textarea id="tags" {...register("tags")} placeholder="e.g., Heavy Duty, Long Haul, BS6 (comma-separated)" /> <p className="text-xs text-muted-foreground mt-1">Comma-separated values.</p> </div> </div>
             </div>
             <DialogFooter className="mt-4 pt-4 border-t">
               <Button type="button" variant="outline" onClick={() => { setIsListVehicleDialogOpen(false); reset(); }} disabled={addVehicleMutation.isPending}>Cancel</Button>
-              <Button type="submit" disabled={addVehicleMutation.isPending}>
-                {addVehicleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
-                List Vehicle
-              </Button>
+              <Button type="submit" disabled={addVehicleMutation.isPending}> {addVehicleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>} List Vehicle </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -323,139 +256,49 @@ export default function EcommercePortalPage() {
       {selectedTruck && (
         <Dialog open={isViewDetailsDialogOpen} onOpenChange={setIsViewDetailsDialogOpen}>
           <DialogContent className="sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[90vh] flex flex-col">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-bold text-primary flex items-center gap-2">
-                <TruckIcon className="h-7 w-7" /> {selectedTruck.name}
-              </DialogTitle>
-              <DialogDescription>
-                Detailed information about the selected vehicle.
-              </DialogDescription>
-            </DialogHeader>
+            <DialogHeader> <DialogTitle className="text-2xl font-bold text-primary flex items-center gap-2"> <TruckIcon className="h-7 w-7" /> {selectedTruck.name} </DialogTitle> <DialogDescription> Detailed information about the selected vehicle. </DialogDescription> </DialogHeader>
             <Separator />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 overflow-y-auto flex-grow pr-2">
               <div className="relative aspect-[3/2] w-full rounded-lg overflow-hidden border">
-                <Image
-                  src={isValidImageUrl(selectedTruck.image) || DEFAULT_PLACEHOLDER_IMAGE}
-                  alt={`Image of ${selectedTruck.name}`}
-                  fill
-                  style={{ objectFit: 'cover' }}
-                  data-ai-hint={selectedTruck.dataAiHint}
-                  onError={(e) => {
-                    const target = e.currentTarget as HTMLImageElement;
-                    if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) {
-                      target.src = DEFAULT_PLACEHOLDER_IMAGE;
-                      target.srcset = ""; 
-                    }
-                  }}
-                />
+                <Image src={isValidImageUrl(selectedTruck.image) || DEFAULT_PLACEHOLDER_IMAGE} alt={`Image of ${selectedTruck.name}`} fill style={{ objectFit: 'cover' }} data-ai-hint={selectedTruck.dataAiHint} onError={(e) => { const target = e.currentTarget as HTMLImageElement; if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) { target.src = DEFAULT_PLACEHOLDER_IMAGE; target.srcset = ""; } }} />
               </div>
               <div className="space-y-4">
-                <div>
-                  <h3 className="text-lg font-semibold text-accent">Vehicle Details</h3>
-                  <div className="mt-2 space-y-2 text-sm">
-                    <p className="flex items-center"><IndianRupee className="h-4 w-4 mr-2 text-muted-foreground" /> Price: <span className="font-semibold ml-1">₹{selectedTruck.price}</span></p>
-                    <p className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /> Year: <span className="font-semibold ml-1">{selectedTruck.year}</span></p>
-                    <p className="flex items-center"><Gauge className="h-4 w-4 mr-2 text-muted-foreground" /> Mileage: <span className="font-semibold ml-1">{selectedTruck.mileage}</span></p>
-                  </div>
-                </div>
+                <div> <h3 className="text-lg font-semibold text-accent">Vehicle Details</h3> <div className="mt-2 space-y-2 text-sm"> <p className="flex items-center"><IndianRupee className="h-4 w-4 mr-2 text-muted-foreground" /> Price: <span className="font-semibold ml-1">₹{selectedTruck.price}</span></p> <p className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /> Year: <span className="font-semibold ml-1">{selectedTruck.year}</span></p> <p className="flex items-center"><Gauge className="h-4 w-4 mr-2 text-muted-foreground" /> Mileage: <span className="font-semibold ml-1">{selectedTruck.mileage}</span></p> </div> </div>
                  <Separator />
-                <div>
-                  <h3 className="text-lg font-semibold text-accent mb-2">Tags</h3>
-                  {selectedTruck.tags && selectedTruck.tags.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {selectedTruck.tags.map((tag, index) => (
-                        <Badge key={`${selectedTruck.id}-${tag}-${index}`} variant="secondary">{tag}</Badge>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground italic">No tags provided.</p>
-                  )}
-                </div>
+                <div> <h3 className="text-lg font-semibold text-accent mb-2">Tags</h3> {selectedTruck.tags && selectedTruck.tags.length > 0 ? ( <div className="flex flex-wrap gap-2"> {selectedTruck.tags.map((tag, index) => ( <Badge key={`${selectedTruck.id}-${tag}-${index}`} variant="secondary">{tag}</Badge> ))} </div> ) : ( <p className="text-sm text-muted-foreground italic">No tags provided.</p> )} </div>
                  <Separator />
-                 <div>
-                    <h3 className="text-lg font-semibold text-accent mb-2 flex items-center gap-1.5"><Info className="h-5 w-5"/> Additional Notes</h3>
-                    <p className="text-sm text-muted-foreground italic">
-                        This is a placeholder for more detailed descriptions, specifications, or seller notes about the vehicle.
-                        For a real application, this section would contain rich text or structured data.
-                    </p>
-                 </div>
+                 <div> <h3 className="text-lg font-semibold text-accent mb-2 flex items-center gap-1.5"><Info className="h-5 w-5"/> Additional Notes</h3> <p className="text-sm text-muted-foreground italic"> This is a placeholder for more detailed descriptions, specifications, or seller notes about the vehicle. </p> </div>
               </div>
             </div>
-            <DialogFooter className="mt-auto pt-4 border-t">
-               <Button variant="outline" onClick={() => {
-                toast({
-                    title: "Action Coming Soon",
-                    description: "Contacting seller functionality will be added soon.",
-                  });
-               }}>
-                Contact Seller
-              </Button>
-              <DialogClose asChild>
-                <Button variant="default">Close</Button>
-              </DialogClose>
-            </DialogFooter>
+            <DialogFooter className="mt-auto pt-4 border-t"> <Button variant="outline" onClick={() => { toast({ title: "Action Coming Soon", description: "Contacting seller functionality will be added soon.", }); }}> Contact Seller </Button> <DialogClose asChild> <Button variant="default">Close</Button> </DialogClose> </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
-
 
       <div>
         <h2 className="text-2xl font-semibold text-foreground mb-6">Vehicles For Sale</h2>
         {isLoading && <GridSkeleton />}
         {isError && (
-             <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Error Loading Vehicles</AlertTitle>
-                <AlertDescription>
-                    {error.message || "Could not fetch vehicles from the database."}
-                </AlertDescription>
-            </Alert>
+             <Alert variant="destructive"> <AlertTriangle className="h-4 w-4" /> <AlertTitle>Error Loading Vehicles</AlertTitle> <AlertDescription> {error.message || "Could not fetch vehicles from the database."} </AlertDescription> </Alert>
         )}
         {!isLoading && !isError && (
           <>
-            {trucks && trucks.length === 0 ? (
-              <p className="text-muted-foreground text-center py-10">No vehicles currently listed. Be the first to add one!</p>
+            {(!trucks || trucks.length === 0) ? (
+              <Card><CardContent className="py-10 text-center text-muted-foreground">No vehicles currently listed for sale. Be the first to add one!</CardContent></Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {trucks?.map((truck) => (
                   <Card key={truck.id} className="flex flex-col overflow-hidden rounded-xl border-border">
-                    <CardHeader className="p-0 relative aspect-[3/2] w-full">
-                      <Image
-                        src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE}
-                        alt={`Image of ${truck.name}`}
-                        fill
-                        style={{ objectFit: 'cover' }}
-                        data-ai-hint={truck.dataAiHint}
-                        className="rounded-t-xl"
-                        onError={(e) => {
-                          const target = e.currentTarget as HTMLImageElement;
-                          if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) {
-                            target.src = DEFAULT_PLACEHOLDER_IMAGE;
-                            target.srcset = ""; 
-                          }
-                        }}
-                      />
-                    </CardHeader>
-                    <CardContent className="p-4 flex-grow">
-                      <CardTitle className="text-lg mb-1 text-primary">{truck.name}</CardTitle>
-                      <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p>
-                      <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
+                    <CardHeader className="p-0 relative aspect-[3/2] w-full"> <Image src={isValidImageUrl(truck.image) || DEFAULT_PLACEHOLDER_IMAGE} alt={`Image of ${truck.name}`} fill style={{ objectFit: 'cover' }} data-ai-hint={truck.dataAiHint} className="rounded-t-xl" onError={(e) => { const target = e.currentTarget as HTMLImageElement; if (target.src !== DEFAULT_PLACEHOLDER_IMAGE) { target.src = DEFAULT_PLACEHOLDER_IMAGE; target.srcset = ""; } }} /> </CardHeader>
+                    <CardContent className="p-4 flex-grow"> <CardTitle className="text-lg mb-1 text-primary">{truck.name}</CardTitle> <p className="text-sm text-muted-foreground mb-1">Year: {truck.year}</p> <p className="text-sm text-muted-foreground mb-2">Mileage: {truck.mileage}</p>
                       <div className="mb-3 min-h-[20px]">
-                        {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map((tag, index) => (
-                          <Badge key={`${truck.id}-${tag}-${index}`} variant="secondary" className="mr-1 mb-1">{tag}</Badge>
-                        )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
-                        {truck.tags && truck.tags.length > 3 && (
-                          <Badge variant="outline" className="mr-1 mb-1 text-xs">+{truck.tags.length - 3} more</Badge>
-                        )}
+                        {truck.tags && truck.tags.length > 0 ? truck.tags.slice(0, 3).map((tag, index) => ( <Badge key={`${truck.id}-${tag}-${index}`} variant="secondary" className="mr-1 mb-1">{tag}</Badge> )) : <p className="text-xs text-muted-foreground italic">No tags</p>}
+                        {truck.tags && truck.tags.length > 3 && ( <Badge variant="outline" className="mr-1 mb-1 text-xs">+{truck.tags.length - 3} more</Badge> )}
                       </div>
                     </CardContent>
                     <CardFooter className="p-4 pt-0 flex flex-col items-start space-y-2 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-                      <p className="text-xl font-bold text-accent flex items-center">
-                        <IndianRupee className="h-5 w-5 mr-1" />{truck.price}
-                      </p>
-                      <Button variant="outline" onClick={() => handleViewDetails(truck)}>
-                        <Eye className="mr-2 h-4 w-4" /> View Details
-                      </Button>
+                      <p className="text-xl font-bold text-accent flex items-center"> <IndianRupee className="h-5 w-5 mr-1" />{truck.price} </p>
+                      <Button variant="outline" onClick={() => handleViewDetails(truck)}> <Eye className="mr-2 h-4 w-4" /> View Details </Button>
                     </CardFooter>
                   </Card>
                 ))}

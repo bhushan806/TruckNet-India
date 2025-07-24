@@ -1,3 +1,4 @@
+
 // src/app/driver-portal/page.tsx
 "use client";
 
@@ -7,25 +8,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   CheckSquare,
-  DollarSign,
-  Shield,
-  TrendingUp,
-  MapPin,
-  UserCircle,
   BadgeIndianRupee,
   Award,
+  MapPin,
+  UserCircle,
   Truck,
-  ClipboardList,
   Power,
   Loader2,
-  Briefcase,
   Wrench,
+  TrendingUp,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
-
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
@@ -36,21 +31,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
-// Static sample data for reverted state
-const staticDriverData = {
-  name: "Sample Driver",
-  licenceId: "XYZ123456789",
-  dutyStatus: "On Duty" as "On Duty" | "Off Duty",
-  assignedTruckId: "TRK-007 (Sample)",
-  yearsOfExperience: 5,
-  nextTrip: "Mumbai to Delhi",
-  nextTripStartTime: "Tomorrow, 8:00 AM",
-  monthlyEarnings: "₹45,000 (Sample)",
-  lastPayment: "₹20,000 on 15th July (Sample)",
-  safetyScore: 88,
-  safetyScoreTrend: "Improving" as "Improving" | "Steady" | "Declining",
-};
 
+// Static sample data for charts and non-user-specific elements
 const performanceChartData = [
   { month: "April", onTimeDelivery: 95, fuelEfficiency: 4.5, safetyScore: 92 },
   { month: "May", onTimeDelivery: 97, fuelEfficiency: 4.7, safetyScore: 94 },
@@ -64,26 +46,22 @@ const performanceChartConfig = {
   safetyScore: { label: "Safety Score", color: "hsl(var(--chart-4))" },
 } satisfies ChartConfig;
 
-// Simulated route for driver's GPS
 const driverRoute = [
     { lat: 12.9716, lng: 77.5946, name: "Bengaluru" },
     { lat: 12.9829, lng: 77.7289, name: "Hoskote" },
     { lat: 13.3364, lng: 77.7233, name: "Chikkaballapur" },
-    { lat: 13.9299, lng: 75.5681, name: "Shivamogga" },
-    { lat: 12.9141, lng: 74.8560, name: "Mangaluru" },
 ];
 
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
-  const [driverData] = useState(staticDriverData);
-  const { currentUser, loading } = useAuth();
+  const { userProfile, loading } = useAuth();
   const [currentLocationIndex, setCurrentLocationIndex] = useState(0);
 
   useEffect(() => {
       const interval = setInterval(() => {
           setCurrentLocationIndex(prevIndex => (prevIndex + 1) % driverRoute.length);
-      }, 7000); // Update every 7 seconds for a different pace
+      }, 7000);
 
       return () => clearInterval(interval);
   }, []);
@@ -105,6 +83,10 @@ export default function DriverPortalPage() {
     );
   }
 
+  // Fallback data for profile if it's somehow null for a logged-in user
+  const driverName = userProfile?.displayName || "Driver";
+  const dutyStatus = "On Duty"; // This could be fetched from a 'live status' collection in a real app
+
   return (
     <div className="space-y-8">
       <Card className="bg-card border-none shadow-none p-0">
@@ -113,7 +95,7 @@ export default function DriverPortalPage() {
             <UserCircle className="h-8 w-8" /> Driver Portal
           </CardTitle>
           <CardDescription className="text-lg text-muted-foreground mt-1">
-            Welcome, {driverData.name}! Manage trips, track earnings, and monitor performance. (Sample Data)
+            Welcome, {driverName}! Manage trips, track earnings, and monitor performance.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -124,36 +106,26 @@ export default function DriverPortalPage() {
             <UserCircle className="h-6 w-6" />
             My Profile
           </CardTitle>
-          <CardDescription>Your personal and professional information.</CardDescription>
+          <CardDescription>Your current operational status.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground">Full Name</p>
-            <p className="text-lg font-semibold">{driverData.name}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground flex items-center gap-1">
-              <ClipboardList className="h-4 w-4" /> Licence ID
-            </p>
-            <p className="text-lg font-semibold">{driverData.licenceId}</p>
+            <p className="text-sm font-medium text-muted-foreground">Driver Name</p>
+            <p className="text-lg font-semibold">{driverName}</p>
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium text-muted-foreground flex items-center gap-1">
                <Power className="h-4 w-4" /> Duty Status
             </p>
-            <Badge variant={driverData.dutyStatus === "On Duty" ? "default" : "secondary"}>
-              {driverData.dutyStatus}
+            <Badge variant={dutyStatus === "On Duty" ? "default" : "secondary"}>
+              {dutyStatus}
             </Badge>
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium text-muted-foreground flex items-center gap-1">
               <Truck className="h-4 w-4" /> Assigned Truck
             </p>
-            <p className="text-lg font-semibold">{driverData.assignedTruckId}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground">Years of Experience</p>
-            <p className="text-lg font-semibold">{driverData.yearsOfExperience} Years</p>
+            <p className="text-lg font-semibold">TRK-007 (Sample)</p>
           </div>
         </CardContent>
       </Card>
@@ -165,11 +137,10 @@ export default function DriverPortalPage() {
               <CheckSquare className="h-6 w-6 text-accent" />
               My Trips
             </CardTitle>
-            <CardDescription>View upcoming and completed trips.</CardDescription>
+            <CardDescription>View your assigned trips from the live database.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-lg font-semibold">Next: {driverData.nextTrip}</p>
-            <p className="text-sm text-muted-foreground">Starts: {driverData.nextTripStartTime}</p>
+            <p className="text-sm text-muted-foreground">Check the trips page for your latest assignments.</p>
             <Link href="/driver-portal/my-trips" passHref>
               <Button variant="outline" size="sm" className="mt-3 w-full">View All Trips</Button>
             </Link>
@@ -185,8 +156,7 @@ export default function DriverPortalPage() {
             <CardDescription>Monitor your earnings and payments.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-lg font-semibold">This Month: {driverData.monthlyEarnings}</p>
-            <p className="text-sm text-muted-foreground">Last Payment: {driverData.lastPayment}</p>
+            <p className="text-muted-foreground text-sm">Review your payment history and upcoming settlements.</p>
              <Link href="/driver-portal/earnings" passHref>
               <Button variant="outline" size="sm" className="mt-3 w-full">View Earnings Details</Button>
             </Link>
@@ -202,10 +172,10 @@ export default function DriverPortalPage() {
             <CardDescription>Your current driver safety rating.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{driverData.safetyScore}<span className="text-base font-normal text-muted-foreground">/100</span></p>
-            <div className={`flex items-center text-sm mt-1 ${driverData.safetyScoreTrend === "Improving" ? "text-primary" : "text-muted-foreground"}`}>
-              {driverData.safetyScoreTrend === "Improving" && <TrendingUp className="h-4 w-4 mr-1 text-primary" />}
-              <span>{driverData.safetyScoreTrend}</span>
+            <p className="text-3xl font-bold">88<span className="text-base font-normal text-muted-foreground">/100</span></p>
+            <div className="flex items-center text-sm mt-1 text-primary">
+              <TrendingUp className="h-4 w-4 mr-1 text-primary" />
+              <span>Improving</span>
             </div>
              <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast({ title: "Safety Tip", description:"Remember to take a 15-minute break for every 4 hours of driving to combat fatigue."})}>View Safety Tips</Button>
           </CardContent>
@@ -220,7 +190,7 @@ export default function DriverPortalPage() {
             <CardDescription>Access emergency help and find service stations.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Quick access to SOS alerts and a map of nearby garages in case of a breakdown.</p>
+            <p className="text-sm text-muted-foreground">Quick access to SOS alerts and a map of nearby garages.</p>
             <Link href="/driver-portal/assistance" passHref>
               <Button variant="default" size="sm" className="mt-3 w-full">Get Help</Button>
             </Link>
@@ -232,7 +202,7 @@ export default function DriverPortalPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="lg:col-span-1">
           <CardHeader>
-            <CardTitle>Performance Analytics</CardTitle>
+            <CardTitle>Performance Analytics (Sample)</CardTitle>
              <CardDescription>Your key driving metrics over the past few months.</CardDescription>
           </CardHeader>
           <CardContent className="pr-0 pt-4">
@@ -262,7 +232,7 @@ export default function DriverPortalPage() {
               </RechartsBarChart>
             </ChartContainer>
             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
-              Monthly breakdown of your on-time delivery, fuel efficiency, and safety score (Sample Data).
+              Monthly breakdown of your on-time delivery, fuel efficiency, and safety score.
             </p>
           </CardContent>
         </Card>

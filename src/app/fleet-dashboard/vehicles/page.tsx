@@ -1,3 +1,4 @@
+
 // src/app/fleet-dashboard/vehicles/page.tsx
 "use client";
 
@@ -28,7 +29,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, deleteDoc, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -42,6 +43,7 @@ export interface Vehicle {
   status: VehicleStatus;
   assignedDriverName: string;
   lastService: string; // YYYY-MM-DD
+  ownerUid: string; // To associate with the fleet owner
 }
 
 const getStatusBadgeVariant = (status: VehicleStatus) => {
@@ -67,11 +69,11 @@ const vehicleFormSchema = z.object({
 
 type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
 
-// --- Data Fetching and Mutations ---
-const fetchVehicles = async (): Promise<Vehicle[]> => {
+const fetchVehicles = async (ownerUid: string): Promise<Vehicle[]> => {
     if (!db) throw new Error("Firestore is not initialized.");
     const vehiclesCollection = collection(db, 'vehicles');
-    const vehicleSnapshot = await getDocs(vehiclesCollection);
+    const q = query(vehiclesCollection, where("ownerUid", "==", ownerUid));
+    const vehicleSnapshot = await getDocs(q);
     const vehicleList = vehicleSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Vehicle));
     return vehicleList;
 };
@@ -102,18 +104,18 @@ export default function ManageVehiclesPage() {
   const queryClient = useQueryClient();
 
   const { data: vehicles, isLoading: isQueryLoading, isError, error } = useQuery<Vehicle[], Error>({
-      queryKey: ['vehicles'],
-      queryFn: fetchVehicles,
+      queryKey: ['vehicles', currentUser?.uid],
+      queryFn: () => fetchVehicles(currentUser!.uid),
       enabled: !!currentUser,
   });
 
   const addVehicleMutation = useMutation({
     mutationFn: addVehicle,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      queryClient.invalidateQueries({ queryKey: ['vehicles', currentUser?.uid] });
       toast({
         title: "Vehicle Added!",
-        description: `The new vehicle has been successfully added to Firestore.`,
+        description: `The new vehicle has been successfully added to your fleet.`,
       });
       setIsAddVehicleDialogOpen(false);
       form.reset();
@@ -130,10 +132,10 @@ export default function ManageVehiclesPage() {
   const deleteVehicleMutation = useMutation({
     mutationFn: deleteVehicle,
     onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+        queryClient.invalidateQueries({ queryKey: ['vehicles', currentUser?.uid] });
         toast({
             title: "Vehicle Removed",
-            description: "The vehicle has been removed from the database."
+            description: "The vehicle has been removed from your fleet."
         });
     },
     onError: (err: Error) => {
@@ -166,13 +168,14 @@ export default function ManageVehiclesPage() {
   };
 
   const onAddVehicleSubmit: SubmitHandler<VehicleFormValues> = (data) => {
+    if (!currentUser) {
+        toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to add a vehicle." });
+        return;
+    }
     const newVehicle = {
-      vehiclePlate: data.vehiclePlate,
-      model: data.model,
-      type: data.type,
-      status: data.status,
+      ...data,
       assignedDriverName: data.assignedDriverName || "N/A",
-      lastService: data.lastService,
+      ownerUid: currentUser.uid,
     };
     addVehicleMutation.mutate(newVehicle);
   };
@@ -224,109 +227,22 @@ export default function ManageVehiclesPage() {
             <DialogHeader>
               <DialogTitle>Add New Vehicle</DialogTitle>
               <DialogDescription>
-                Fill in the details for the new vehicle. This will be saved to Firestore.
+                Fill in the details for the new vehicle to add it to your fleet.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onAddVehicleSubmit)}>
                 <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
-                  <FormField
-                    control={form.control}
-                    name="vehiclePlate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Vehicle Plate / ID</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., MH-01-AB-1234" {...field} disabled={addVehicleMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="model"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Vehicle Model</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., BharatBenz 5528TT" {...field} disabled={addVehicleMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="type"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Vehicle Type</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., 18-Wheeler" {...field} disabled={addVehicleMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addVehicleMutation.isPending}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select vehicle status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Active">Active</SelectItem>
-                            <SelectItem value="Maintenance">Maintenance</SelectItem>
-                            <SelectItem value="Idle">Idle</SelectItem>
-                            <SelectItem value="Sold">Sold</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="assignedDriverName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Assigned Driver Name (Optional)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Ramesh Kumar or N/A" {...field} value={field.value || ""} disabled={addVehicleMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastService"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Last Service Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} disabled={addVehicleMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <FormField control={form.control} name="vehiclePlate" render={({ field }) => ( <FormItem> <FormLabel>Vehicle Plate / ID</FormLabel> <FormControl> <Input placeholder="e.g., MH-01-AB-1234" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="model" render={({ field }) => ( <FormItem> <FormLabel>Vehicle Model</FormLabel> <FormControl> <Input placeholder="e.g., BharatBenz 5528TT" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="type" render={({ field }) => ( <FormItem> <FormLabel>Vehicle Type</FormLabel> <FormControl> <Input placeholder="e.g., 18-Wheeler" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="status" render={({ field }) => ( <FormItem> <FormLabel>Status</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addVehicleMutation.isPending}> <FormControl> <SelectTrigger> <SelectValue placeholder="Select vehicle status" /> </SelectTrigger> </FormControl> <SelectContent> <SelectItem value="Active">Active</SelectItem> <SelectItem value="Maintenance">Maintenance</SelectItem> <SelectItem value="Idle">Idle</SelectItem> <SelectItem value="Sold">Sold</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="assignedDriverName" render={({ field }) => ( <FormItem> <FormLabel>Assigned Driver Name (Optional)</FormLabel> <FormControl> <Input placeholder="e.g., Ramesh Kumar or N/A" {...field} value={field.value || ""} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="lastService" render={({ field }) => ( <FormItem> <FormLabel>Last Service Date</FormLabel> <FormControl> <Input type="date" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
                 </div>
                 <DialogFooter className="mt-4 pt-4 border-t">
-                   <DialogClose asChild>
-                      <Button type="button" variant="outline" disabled={addVehicleMutation.isPending}>Cancel</Button>
-                  </DialogClose>
-                  <Button type="submit" disabled={addVehicleMutation.isPending}>
-                    {addVehicleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Add Vehicle
-                  </Button>
+                   <DialogClose asChild> <Button type="button" variant="outline" disabled={addVehicleMutation.isPending}>Cancel</Button> </DialogClose>
+                  <Button type="submit" disabled={addVehicleMutation.isPending}> {addVehicleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Vehicle </Button>
                 </DialogFooter>
               </form>
             </Form>
@@ -336,7 +252,7 @@ export default function ManageVehiclesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Vehicle Fleet Overview</CardTitle>
+          <CardTitle>Your Vehicle Fleet</CardTitle>
           <CardDescription>
             A live list of all vehicles registered in your fleet. ({vehicles?.length || 0} vehicles)
           </CardDescription>
@@ -348,56 +264,33 @@ export default function ManageVehiclesPage() {
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Error Loading Vehicles</AlertTitle>
                 <AlertDescription>
-                    {error.message || "Could not fetch vehicles from the database. Please check your connection and Firebase setup."}
+                    {error.message || "Could not fetch vehicles from the database."}
                 </AlertDescription>
             </Alert>
           )}
           {!isQueryLoading && !isError && (
             <Table>
-                <TableHeader>
-                <TableRow>
-                    <TableHead>Vehicle Plate/ID</TableHead>
-                    <TableHead>Model</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Current Driver</TableHead>
-                    <TableHead>Last Service Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-                </TableHeader>
+                <TableHeader> <TableRow> <TableHead>Vehicle Plate/ID</TableHead> <TableHead>Model</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Current Driver</TableHead> <TableHead>Last Service Date</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader>
                 <TableBody>
                 {vehicles?.map((vehicle) => (
                     <TableRow key={vehicle.id}>
                     <TableCell className="font-medium">{vehicle.vehiclePlate}</TableCell>
                     <TableCell>{vehicle.model}</TableCell>
                     <TableCell>{vehicle.type}</TableCell>
-                    <TableCell>
-                        <Badge
-                            variant="outline"
-                            className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(vehicle.status)}`}
-                        >
-                        {vehicle.status}
-                        </Badge>
-                    </TableCell>
+                    <TableCell> <Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(vehicle.status)}`}> {vehicle.status} </Badge> </TableCell>
                     <TableCell>{vehicle.assignedDriverName}</TableCell>
                     <TableCell>{vehicle.lastService}</TableCell>
                     <TableCell className="text-right space-x-1">
-                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", vehicle.vehiclePlate)} title="View Details">
-                        <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", vehicle.vehiclePlate)} title="Edit Vehicle">
-                        <Edit3 className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteVehicleMutation.mutate(vehicle.id)} title="Delete Vehicle" disabled={deleteVehicleMutation.isPending && deleteVehicleMutation.variables === vehicle.id}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", vehicle.vehiclePlate)} title="View Details"> <Eye className="h-4 w-4" /> </Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", vehicle.vehiclePlate)} title="Edit Vehicle"> <Edit3 className="h-4 w-4" /> </Button>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteVehicleMutation.mutate(vehicle.id)} title="Delete Vehicle" disabled={deleteVehicleMutation.isPending && deleteVehicleMutation.variables === vehicle.id}> <Trash2 className="h-4 w-4" /> </Button>
                     </TableCell>
                     </TableRow>
                 ))}
-                {vehicles?.length === 0 && !isQueryLoading && (
+                {(!vehicles || vehicles.length === 0) && (
                     <TableRow>
                         <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
-                            No vehicles found in the database. Add one to get started.
+                            No vehicles found in your fleet. Add one to get started.
                         </TableCell>
                     </TableRow>
                 )}

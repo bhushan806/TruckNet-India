@@ -2,7 +2,7 @@
 // src/app/driver-portal/my-trips/page.tsx
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,6 +11,13 @@ import { ArrowLeft, Eye, CalendarDays, Route, Package, Loader2 } from "lucide-re
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/contexts/AuthContext';
+import { useQuery } from '@tanstack/react-query';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertTriangle } from 'lucide-react';
+
 
 type TripStatus = "Completed" | "In Progress" | "Scheduled" | "Cancelled";
 
@@ -23,15 +30,18 @@ export interface Trip {
   endDate: string;   // Ensure this is a plain string for serialization
   cargo: string;
   status: TripStatus;
+  driverUid?: string; // Add driverUid for filtering
 }
 
-const sampleTrips: Trip[] = [
-  { id: "TRIP001", tripRefId: "MUM-DEL-001", origin: "Mumbai Port", destination: "Delhi Warehouse", startDate: "2024-07-10", endDate: "2024-07-12", cargo: "Electronics, 15 Tons", status: "Completed" },
-  { id: "TRIP002", tripRefId: "CHE-KOL-002", origin: "Chennai Factory", destination: "Kolkata Hub", startDate: "2024-07-15", endDate: "2024-07-18", cargo: "Textiles, 12 Tons", status: "In Progress" },
-  { id: "TRIP003", tripRefId: "BLR-HYD-003", origin: "Bangalore Depot", destination: "Hyderabad SEZ", startDate: "2024-07-20", endDate: "2024-07-21", cargo: "Auto Parts, 18 Tons", status: "Scheduled" },
-  { id: "TRIP004", tripRefId: "PUN-AMD-004", origin: "Pune Manufacturing", destination: "Ahmedabad Ind. Area", startDate: "2024-06-05", endDate: "2024-06-07", cargo: "Pharmaceuticals, 10 Tons", status: "Cancelled" },
-];
-
+const fetchDriverTrips = async (driverUid: string): Promise<Trip[]> => {
+    if (!db) throw new Error("Firestore is not initialized.");
+    const tripsCollection = collection(db, 'trips');
+    // Query trips where the driverUid matches the logged-in driver's UID
+    const q = query(tripsCollection, where("driverUid", "==", driverUid));
+    const tripSnapshot = await getDocs(q);
+    const tripList = tripSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Trip));
+    return tripList;
+};
 
 const getStatusBadgeVariant = (status: TripStatus) => {
   switch (status) {
@@ -46,46 +56,44 @@ const getStatusBadgeVariant = (status: TripStatus) => {
 const formatDate = (dateInput: string | undefined): string => {
     if (!dateInput) return 'N/A';
     try {
-        // Assuming dateInput is a string like 'YYYY-MM-DD'
         return new Date(dateInput).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
-            timeZone: 'UTC', // Assume UTC to avoid timezone issues with string-only dates
+            timeZone: 'UTC',
         });
     } catch (e) {
         return 'Invalid Date';
     }
 };
 
+const TableSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+    </div>
+);
 
 export default function MyTripsPage() {
   const { toast } = useToast();
-  const { currentUser, loading: authLoading } = useAuth(); // userProfile not needed for this simplified access
-  const [trips, setTrips] = useState<Trip[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { currentUser, loading: authLoading } = useAuth();
 
-  useEffect(() => {
-    // Simulate fetching trips for the logged-in driver (using sample data)
-    if (!authLoading && currentUser) {
-      // In a real MVP, you might filter sampleTrips if driverId was part of sample data
-      // For now, just show all sample trips for any logged-in driver
-      setTrips(sampleTrips);
-      setIsLoading(false);
-    } else if (!authLoading && !currentUser) {
-      setIsLoading(false); // Not logged in
-    }
-  }, [authLoading, currentUser]);
+  const { data: trips, isLoading, isError, error } = useQuery<Trip[], Error>({
+      queryKey: ['driverTrips', currentUser?.uid],
+      queryFn: () => fetchDriverTrips(currentUser!.uid),
+      enabled: !!currentUser, // Only fetch if a user is logged in
+  });
 
   const handleViewDetails = (tripId?: string) => {
     if (!tripId) return;
     toast({
-      title: "View Trip Details (Sample)",
-      description: `Viewing details for trip ${tripId} - This is a placeholder.`,
+      title: "View Trip Details (Placeholder)",
+      description: `Viewing details for trip ${tripId}.`,
     });
   };
 
-  if (authLoading || isLoading) {
+  if (authLoading) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -94,7 +102,7 @@ export default function MyTripsPage() {
     );
   }
 
-  if (!currentUser) { // Simplified check
+  if (!currentUser) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center bg-background p-4">
         <p className="text-muted-foreground">Access denied. Please login to view your trips.</p>
@@ -104,7 +112,6 @@ export default function MyTripsPage() {
       </div>
     );
   }
-
 
   return (
     <div className="space-y-8">
@@ -117,22 +124,33 @@ export default function MyTripsPage() {
             </Link>
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2">
-            <Route className="h-8 w-8" /> My Trips History (Sample)
+            <Route className="h-8 w-8" /> My Trips History
           </h1>
           <p className="text-muted-foreground">
-            Review your past, current, and upcoming trip assignments.
+            Review your past, current, and upcoming trip assignments from the live database.
           </p>
         </div>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>All Trips</CardTitle>
+          <CardTitle>All My Assigned Trips</CardTitle>
           <CardDescription>
-            A list of sample trips. ({trips.length} trips)
+            A live list of trips assigned to you. ({trips?.length || 0} trips found)
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {isLoading && <TableSkeleton />}
+          {isError && (
+             <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Error Loading Trips</AlertTitle>
+                <AlertDescription>
+                    {error.message || "Could not fetch your trips from the database."}
+                </AlertDescription>
+            </Alert>
+          )}
+          {!isLoading && !isError && (
           <Table>
             <TableHeader>
               <TableRow>
@@ -146,7 +164,7 @@ export default function MyTripsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {trips.map((trip) => (
+              {trips && trips.map((trip) => (
                 <TableRow key={trip.id}>
                   <TableCell className="font-medium">{trip.tripRefId}</TableCell>
                   <TableCell>{trip.origin}</TableCell>
@@ -168,15 +186,16 @@ export default function MyTripsPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {trips.length === 0 && !isLoading && (
+              {(!trips || trips.length === 0) && (
                  <TableRow>
                     <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
-                        No sample trips found.
+                        You have no trips assigned to you yet.
                     </TableCell>
                  </TableRow>
               )}
             </TableBody>
           </Table>
+          )}
         </CardContent>
       </Card>
     </div>

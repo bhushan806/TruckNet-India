@@ -1,3 +1,4 @@
+
 // src/app/fleet-dashboard/drivers/page.tsx
 "use client";
 
@@ -27,7 +28,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useAuth } from '@/contexts/AuthContext';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { collection, addDoc, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, deleteDoc, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -41,6 +42,7 @@ export interface Driver {
   contact: string;
   status: DriverStatus;
   assignedTruck: string;
+  ownerUid: string; // To associate with the fleet owner
 }
 
 const driverFormSchema = z.object({
@@ -63,10 +65,11 @@ const getStatusBadgeVariant = (status: DriverStatus) => {
 };
 
 // --- Data Fetching and Mutations ---
-const fetchDrivers = async (): Promise<Driver[]> => {
+const fetchDrivers = async (ownerUid: string): Promise<Driver[]> => {
     if (!db) throw new Error("Firestore is not initialized.");
     const driversCollection = collection(db, 'drivers');
-    const driverSnapshot = await getDocs(driversCollection);
+    const q = query(driversCollection, where("ownerUid", "==", ownerUid));
+    const driverSnapshot = await getDocs(q);
     const driverList = driverSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Driver));
     return driverList;
 };
@@ -97,20 +100,19 @@ export default function ManageDriversPage() {
   const { currentUser, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
 
-  // --- React Query Hooks ---
   const { data: drivers, isLoading: isQueryLoading, isError, error } = useQuery<Driver[], Error>({
-      queryKey: ['drivers'],
-      queryFn: fetchDrivers,
-      enabled: !!currentUser, // Only fetch if user is logged in
+      queryKey: ['drivers', currentUser?.uid],
+      queryFn: () => fetchDrivers(currentUser!.uid),
+      enabled: !!currentUser,
   });
 
   const addDriverMutation = useMutation({
     mutationFn: addDriver,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['drivers'] });
+      queryClient.invalidateQueries({ queryKey: ['drivers', currentUser?.uid] });
       toast({
         title: "Driver Added!",
-        description: `The new driver has been successfully added to the database.`,
+        description: `The new driver has been successfully added to your fleet.`,
       });
       setIsAddDriverDialogOpen(false);
       form.reset();
@@ -126,11 +128,11 @@ export default function ManageDriversPage() {
 
   const deleteDriverMutation = useMutation({
     mutationFn: deleteDriver,
-    onSuccess: (data, driverId) => {
-        queryClient.invalidateQueries({ queryKey: ['drivers'] });
+    onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['drivers', currentUser?.uid] });
         toast({
             title: "Driver Removed",
-            description: `The driver has been removed from the database.`,
+            description: `The driver has been removed from your fleet.`,
         });
     },
     onError: (err: Error) => {
@@ -161,12 +163,14 @@ export default function ManageDriversPage() {
   };
 
   const onAddDriverSubmit: SubmitHandler<DriverFormValues> = (data) => {
+    if (!currentUser) {
+        toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to add a driver." });
+        return;
+    }
     const newDriver = {
-        name: data.name,
-        licenceId: data.licenceId,
-        contact: data.contact,
-        status: data.status,
+        ...data,
         assignedTruck: data.assignedTruck || "N/A",
+        ownerUid: currentUser.uid, // Add owner's UID
     };
     addDriverMutation.mutate(newDriver);
   };
@@ -203,7 +207,7 @@ export default function ManageDriversPage() {
           </Button>
           <h1 className="text-3xl font-bold text-primary mt-4">Manage Drivers</h1>
           <p className="text-muted-foreground">
-            View, add, edit, and manage all driver profiles in your fleet from the live database.
+            View, add, and manage all driver profiles in your fleet from the live database.
           </p>
         </div>
         <Dialog open={isAddDriverDialogOpen} onOpenChange={setIsAddDriverDialogOpen}>
@@ -216,95 +220,21 @@ export default function ManageDriversPage() {
             <DialogHeader>
               <DialogTitle>Add New Driver Profile</DialogTitle>
               <DialogDescription>
-                Fill in the details for the new driver. Data will be saved to Firestore.
+                Fill in the details for the new driver. Data will be saved to your fleet's record.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onAddDriverSubmit)}>
                 <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Rajesh Kumar" {...field} disabled={addDriverMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="licenceId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Licence ID</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., MH1220200012345" {...field} disabled={addDriverMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="contact"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Contact Number</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., +919876543210" {...field} disabled={addDriverMutation.isPending} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                   <FormField
-                    control={form.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addDriverMutation.isPending}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Active">Active</SelectItem>
-                            <SelectItem value="On Leave">On Leave</SelectItem>
-                            <SelectItem value="Inactive">Inactive</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="assignedTruck"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Assigned Truck ID (Optional)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., TN-005" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <FormField control={form.control} name="name" render={({ field }) => ( <FormItem> <FormLabel>Full Name</FormLabel> <FormControl> <Input placeholder="e.g., Rajesh Kumar" {...field} disabled={addDriverMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="licenceId" render={({ field }) => ( <FormItem> <FormLabel>Licence ID</FormLabel> <FormControl> <Input placeholder="e.g., MH1220200012345" {...field} disabled={addDriverMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="contact" render={({ field }) => ( <FormItem> <FormLabel>Contact Number</FormLabel> <FormControl> <Input placeholder="e.g., +919876543210" {...field} disabled={addDriverMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
+                   <FormField control={form.control} name="status" render={({ field }) => ( <FormItem> <FormLabel>Status</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addDriverMutation.isPending}> <FormControl> <SelectTrigger> <SelectValue placeholder="Select status" /> </SelectTrigger> </FormControl> <SelectContent> <SelectItem value="Active">Active</SelectItem> <SelectItem value="On Leave">On Leave</SelectItem> <SelectItem value="Inactive">Inactive</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="assignedTruck" render={({ field }) => ( <FormItem> <FormLabel>Assigned Truck ID (Optional)</FormLabel> <FormControl> <Input placeholder="e.g., TN-005" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
                 </div>
                 <DialogFooter className="mt-4 pt-4 border-t">
-                  <DialogClose asChild>
-                      <Button type="button" variant="outline" disabled={addDriverMutation.isPending}>Cancel</Button>
-                  </DialogClose>
-                  <Button type="submit" disabled={addDriverMutation.isPending}>
-                    {addDriverMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Add Driver
-                  </Button>
+                  <DialogClose asChild> <Button type="button" variant="outline" disabled={addDriverMutation.isPending}>Cancel</Button> </DialogClose>
+                  <Button type="submit" disabled={addDriverMutation.isPending}> {addDriverMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Add Driver </Button>
                 </DialogFooter>
               </form>
             </Form>
@@ -314,9 +244,9 @@ export default function ManageDriversPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Driver Roster</CardTitle>
+          <CardTitle>Your Driver Roster</CardTitle>
           <CardDescription>
-            A live list of all drivers in your fleet from the database. ({drivers?.length || 0} drivers)
+            A live list of all drivers in your fleet. ({drivers?.length || 0} drivers)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -326,7 +256,7 @@ export default function ManageDriversPage() {
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Error Loading Drivers</AlertTitle>
                 <AlertDescription>
-                    {error.message || "Could not fetch drivers from the database. Please check your connection and Firebase setup."}
+                    {error.message || "Could not fetch drivers from the database."}
                 </AlertDescription>
             </Alert>
           )}
@@ -348,32 +278,19 @@ export default function ManageDriversPage() {
                   <TableCell>{driver.name}</TableCell>
                   <TableCell>{driver.licenceId}</TableCell>
                   <TableCell>{driver.contact}</TableCell>
-                  <TableCell>
-                     <Badge 
-                        variant="outline"
-                        className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}
-                      >
-                      {driver.status}
-                    </Badge>
-                  </TableCell>
+                  <TableCell> <Badge variant="outline" className={`px-2 py-1 text-xs font-semibold rounded-full border-0 ${getStatusBadgeVariant(driver.status)}`}> {driver.status} </Badge> </TableCell>
                   <TableCell>{driver.assignedTruck}</TableCell>
                   <TableCell className="text-right space-x-1">
-                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", driver.name)} title="View Details">
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", driver.name)} title="Edit Driver">
-                      <Edit3 className="h-4 w-4" />
-                    </Button>
-                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteDriverMutation.mutate(driver.id)} title="Delete Driver" disabled={deleteDriverMutation.isPending && deleteDriverMutation.variables === driver.id}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("View Details for", driver.name)} title="View Details"> <Eye className="h-4 w-4" /> </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleActionClick("Edit", driver.name)} title="Edit Driver"> <Edit3 className="h-4 w-4" /> </Button>
+                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteDriverMutation.mutate(driver.id)} title="Delete Driver" disabled={deleteDriverMutation.isPending && deleteDriverMutation.variables === driver.id}> <Trash2 className="h-4 w-4" /> </Button>
                   </TableCell>
                 </TableRow>
               ))}
-              {drivers?.length === 0 && !isQueryLoading && (
+              {(!drivers || drivers.length === 0) && (
                 <TableRow>
                     <TableCell colSpan={6} className="text-center text-muted-foreground py-10">
-                        No drivers found in the database. Add one to get started.
+                        No drivers found in your fleet. Add one to get started.
                     </TableCell>
                 </TableRow>
               )}
