@@ -154,7 +154,7 @@ export default function FleetDashboardPage() {
         <div> <h1 className="text-3xl font-bold text-primary">{t('fleetDashboard.pageTitle')}</h1> <p className="text-muted-foreground">{t('fleetDashboard.pageDescription')}</p> </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <Dialog>
-              <DialogTrigger asChild> <Button variant="outline" className="w-full sm:w-auto"><Bell className="mr-2 h-4 w-4" /> View Alerts</Button> </DialogTrigger>
+              <DialogTrigger asChild><Button variant="outline" className="w-full sm:w-auto"><Bell className="mr-2 h-4 w-4" /> View Alerts</Button></DialogTrigger>
               <DialogContent>
                 <DialogHeader> <DialogTitle className="flex items-center gap-2"> <Bell className="h-6 w-6 text-primary" /> Recent Fleet Alerts </DialogTitle> <DialogDescription> A list of recent critical and warning events from your fleet. </DialogDescription> </DialogHeader>
                 <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
