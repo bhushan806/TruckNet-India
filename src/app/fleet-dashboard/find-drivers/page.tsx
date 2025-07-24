@@ -84,11 +84,11 @@ export default function FindDriversPage() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <div> <Button variant="outline" size="sm" asChild> <Link href="/fleet-dashboard"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard </Link> </Button> <h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2"> <UserSearch className="h-8 w-8" /> Find New Drivers </h1> <p className="text-muted-foreground"> Browse available driver candidates to join your fleet. </p> </div>
+        <div><Button variant="outline" size="sm" asChild><Link href="/fleet-dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard</Link></Button><h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2"> <UserSearch className="h-8 w-8" /> Find New Drivers </h1> <p className="text-muted-foreground"> Browse available driver candidates to join your fleet. </p> </div>
         <Dialog open={isPostJobDialogOpen} onOpenChange={setIsPostJobDialogOpen}>
-          <DialogTrigger asChild> <Button onClick={() => setIsPostJobDialogOpen(true)}> <PlusSquare className="mr-2 h-5 w-5" /> Post Job Opening </Button> </DialogTrigger>
+          <DialogTrigger asChild><Button onClick={() => setIsPostJobDialogOpen(true)}><PlusSquare className="mr-2 h-5 w-5" /> Post Job Opening</Button></DialogTrigger>
           <DialogContent className="sm:max-w-lg">
-            <DialogHeader> <DialogTitle className="flex items-center gap-2"><FileText className="h-6 w-6"/>Post New Job Opening</DialogTitle> <DialogDescription> Fill in the details below to list a job opening for drivers. </DialogDescription> </DialogHeader>
+            <DialogHeader><DialogTitle className="flex items-center gap-2"><FileText className="h-6 w-6"/>Post New Job Opening</DialogTitle><DialogDescription> Fill in the details below to list a job opening for drivers. </DialogDescription></DialogHeader>
             <Form {...jobForm}>
               <form onSubmit={jobForm.handleSubmit(onPostJobSubmit)}>
                 <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2">
@@ -100,7 +100,7 @@ export default function FindDriversPage() {
                   <FormField control={jobForm.control} name="jobDescription" render={({ field }) => ( <FormItem> <FormLabel>Job Description</FormLabel> <FormControl> <Textarea placeholder="Provide details about responsibilities, routes, vehicle types, etc." className="min-h-[100px]" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
                   <FormField control={jobForm.control} name="contactInfo" render={({ field }) => ( <FormItem> <FormLabel>Application Contact Info</FormLabel> <FormControl> <Input placeholder="e.g., Email hr@example.com or call 123-456-7890" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
                 </div>
-                <DialogFooter className="mt-4 pt-4 border-t"> <DialogClose asChild> <Button type="button" variant="outline" onClick={() => jobForm.reset()}>Cancel</Button> </DialogClose> <Button type="submit">Post Job</Button> </DialogFooter>
+                <DialogFooter className="mt-4 pt-4 border-t"><DialogClose asChild><Button type="button" variant="outline" onClick={() => jobForm.reset()}>Cancel</Button></DialogClose><Button type="submit">Post Job</Button></DialogFooter>
               </form>
             </Form>
           </DialogContent>
