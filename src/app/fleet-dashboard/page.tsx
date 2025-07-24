@@ -160,7 +160,7 @@ export default function FleetDashboardPage() {
                 <div className="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
                   {alertsData.map((alert) => ( <div key={alert.id} className="flex items-start gap-4 p-3 rounded-lg border bg-muted/50"> {getAlertIcon(alert.severity)} <div> <p className="font-semibold">{`Severity: ${alert.severity}`}</p> <p className="text-sm text-muted-foreground">{alert.message}</p> </div> </div> ))}
                 </div>
-                <DialogClose asChild> <Button type="button">Close</Button> </DialogClose>
+                <DialogClose asChild><Button type="button">Close</Button></DialogClose>
               </DialogContent>
             </Dialog>
             <Button className="w-full sm:w-auto" onClick={() => toast({ title: "AI Insights", description: "This feature is coming soon!"})}><Sparkles className="mr-2 h-4 w-4" /> Get AI Insights</Button>
