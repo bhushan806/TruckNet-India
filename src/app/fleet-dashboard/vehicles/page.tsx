@@ -236,7 +236,7 @@ export default function ManageVehiclesPage() {
                   <FormField control={form.control} name="vehiclePlate" render={({ field }) => ( <FormItem> <FormLabel>Vehicle Plate / ID</FormLabel> <FormControl> <Input placeholder="e.g., MH-01-AB-1234" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
                   <FormField control={form.control} name="model" render={({ field }) => ( <FormItem> <FormLabel>Vehicle Model</FormLabel> <FormControl> <Input placeholder="e.g., BharatBenz 5528TT" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
                   <FormField control={form.control} name="type" render={({ field }) => ( <FormItem> <FormLabel>Vehicle Type</FormLabel> <FormControl> <Input placeholder="e.g., 18-Wheeler" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
-                  <FormField control={form.control} name="status" render={({ field }) => ( <FormItem> <FormLabel>Status</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addVehicleMutation.isPending}> <FormControl> <SelectTrigger> <SelectValue placeholder="Select vehicle status" /> </SelectTrigger> </FormControl> <SelectContent> <SelectItem value="Active">Active</SelectItem> <SelectItem value="Maintenance">Maintenance</SelectItem> <SelectItem value="Idle">Idle</SelectItem> <SelectItem value="Sold">Sold</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                  <FormField control={form.control} name="status" render={({ field }) => ( <FormItem> <FormLabel>Status</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value} disabled={addVehicleMutation.isPending}> <FormControl><SelectTrigger> <SelectValue placeholder="Select vehicle status" /> </SelectTrigger></FormControl> <SelectContent> <SelectItem value="Active">Active</SelectItem> <SelectItem value="Maintenance">Maintenance</SelectItem> <SelectItem value="Idle">Idle</SelectItem> <SelectItem value="Sold">Sold</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
                   <FormField control={form.control} name="assignedDriverName" render={({ field }) => ( <FormItem> <FormLabel>Assigned Driver Name (Optional)</FormLabel> <FormControl> <Input placeholder="e.g., Ramesh Kumar or N/A" {...field} value={field.value || ""} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
                   <FormField control={form.control} name="lastService" render={({ field }) => ( <FormItem> <FormLabel>Last Service Date</FormLabel> <FormControl> <Input type="date" {...field} disabled={addVehicleMutation.isPending} /> </FormControl> <FormMessage /> </FormItem> )} />
                 </div>
@@ -258,8 +258,8 @@ export default function ManageVehiclesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {isQueryLoading && <TableSkeleton /> }
-          {isError && (
+          {isQueryLoading ? <TableSkeleton /> :
+          isError ? (
              <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Error Loading Vehicles</AlertTitle>
@@ -267,8 +267,7 @@ export default function ManageVehiclesPage() {
                     {error.message || "Could not fetch vehicles from the database."}
                 </AlertDescription>
             </Alert>
-          )}
-          {!isQueryLoading && !isError && (
+          ) : (
             <Table>
                 <TableHeader><TableRow><TableHead>Vehicle Plate/ID</TableHead><TableHead>Model</TableHead><TableHead>Type</TableHead><TableHead>Status</TableHead><TableHead>Current Driver</TableHead><TableHead>Last Service Date</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                 <TableBody>
