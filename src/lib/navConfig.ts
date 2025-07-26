@@ -40,52 +40,25 @@ type NavConfig = {
   customer: NavItem[];
 };
 
+// For MVP demo purposes, all users will see all portals.
+const allPortals: NavItem[] = [
+  navItems.home,
+  navItems.aiAssistant,
+  navItems.ownerDashboard,
+  navItems.driverPortal,
+  navItems.customerPortal,
+  navItems.findVehicle,
+  navItems.roadRules,
+  navItems.adminPanel,
+];
+
+
 const navConfig: NavConfig = {
-  // --- Public (Logged-Out) User ---
-  public: [
-    navItems.home,
-    navItems.aiAssistant,
-    navItems.findVehicle,
-    navItems.roadRules,
-  ],
-  
-  // --- Logged-In Users by Role ---
-  admin: [
-    navItems.home,
-    navItems.aiAssistant,
-    navItems.ownerDashboard,
-    navItems.driverPortal,
-    navItems.customerPortal,
-    navItems.findVehicle,
-    navItems.roadRules,
-    navItems.adminPanel,
-  ],
-  
-  operator: [
-    navItems.home,
-    navItems.aiAssistant,
-    navItems.ownerDashboard,
-    navItems.driverPortal,
-    navItems.customerPortal,
-    navItems.findVehicle,
-    navItems.roadRules,
-  ],
-  
-  driver: [
-    navItems.home,
-    navItems.aiAssistant,
-    navItems.driverPortal,
-    navItems.findVehicle,
-    navItems.roadRules,
-  ],
-  
-  customer: [
-    navItems.home,
-    navItems.aiAssistant,
-    navItems.customerPortal,
-    navItems.findVehicle,
-    navItems.roadRules,
-  ],
+  public: allPortals,
+  admin: allPortals,
+  operator: allPortals,
+  driver: allPortals,
+  customer: allPortals,
 };
 
 // This function provides the navigation configuration to the UI components
