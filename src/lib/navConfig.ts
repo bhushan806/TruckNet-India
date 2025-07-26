@@ -10,7 +10,6 @@ import {
   BookText,
   Package,
   type LucideIcon,
-  Wrench,
 } from "lucide-react";
 import type { UserRole } from "@/contexts/AuthContext";
 
@@ -30,7 +29,6 @@ const navItems = {
   findVehicle: { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
   roadRules: { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
   adminPanel: { href: "/admin", labelKey: "nav.adminPanel", icon: Settings },
-  roadsideAssistance: { href: "/driver-portal/assistance", labelKey: "nav.roadsideAssistance", icon: Wrench },
 };
 
 // Define the navigation structure for each user role and for public (logged-out) users
@@ -77,7 +75,6 @@ const navConfig: NavConfig = {
     navItems.home,
     navItems.aiAssistant,
     navItems.driverPortal,
-    navItems.roadsideAssistance,
     navItems.findVehicle,
     navItems.roadRules,
   ],

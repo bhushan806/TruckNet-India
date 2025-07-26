@@ -14,7 +14,6 @@ import {
   Truck,
   Power,
   Loader2,
-  Wrench,
   TrendingUp,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -129,7 +128,7 @@ export default function DriverPortalPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -175,21 +174,6 @@ export default function DriverPortalPage() {
              <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => toast({ title: "Safety Tip", description:"Remember to take a 15-minute break for every 4 hours of driving to combat fatigue."})}>View Safety Tips</Button>
           </CardContent>
         </Card>
-
-        <Card className="border-primary bg-primary/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-primary">
-              <Wrench className="h-6 w-6" />
-              Roadside Assistance
-            </CardTitle>
-            <CardDescription>Access emergency help and find service stations.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Quick access to SOS alerts and a map of nearby garages.</p>
-            <Link href="/driver-portal/assistance" passHref><Button variant="default" size="sm" className="mt-3 w-full">Get Help</Button></Link>
-          </CardContent>
-        </Card>
-
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
