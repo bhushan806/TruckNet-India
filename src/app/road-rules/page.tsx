@@ -5,10 +5,9 @@ import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ArrowLeft, BookText, AlertTriangle } from "lucide-react";
+import { ArrowLeft, BookText, AlertTriangle, ShieldCheck, FileText as FileTextIcon } from "lucide-react";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import Image from 'next/image';
 
 const safetyRules = [
     { id: "rule-1", title: "Maintain Safe Following Distance", description: "Always keep a safe distance from the vehicle in front of you. The 'three-second rule' is a good guideline in ideal conditions." },
@@ -55,23 +54,33 @@ export default function RoadRulesPage() {
             </AlertDescription>
         </Alert>
 
-      <Card className="overflow-hidden shadow-lg">
-        <div className="relative aspect-[3/2] w-full">
-            <Image
-                src="https://placehold.co/600x400.png"
-                alt="A highway with traffic signs"
-                data-ai-hint="highway road signs"
-                fill
-                className="object-cover"
-            />
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground mb-4">Key Areas of Focus</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="hover:border-primary/50 cursor-pointer">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-primary">
+                        <ShieldCheck className="h-7 w-7"/>
+                        Safety Rules
+                    </CardTitle>
+                    <CardDescription>
+                        Practices to ensure the safety of the driver, cargo, and others on the road.
+                    </CardDescription>
+                </CardHeader>
+            </Card>
+             <Card className="hover:border-primary/50 cursor-pointer">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-primary">
+                        <FileTextIcon className="h-7 w-7"/>
+                        Mandatory Documents
+                    </CardTitle>
+                    <CardDescription>
+                        The required legal documents that must be carried in the vehicle at all times.
+                    </CardDescription>
+                </CardHeader>
+            </Card>
         </div>
-        <CardHeader>
-          <CardTitle>Key Areas of Focus</CardTitle>
-          <CardDescription>
-            These rules are critical for ensuring safety and compliance on the road.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
