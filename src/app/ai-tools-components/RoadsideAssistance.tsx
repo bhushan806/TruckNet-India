@@ -1,0 +1,121 @@
+// src/app/ai-tools-components/RoadsideAssistance.tsx
+"use client";
+
+import React from 'react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Siren, Phone, Wrench, Fuel, MapPin, Truck } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
+
+interface ServiceStation {
+  id: string;
+  name: string;
+  distance: string;
+  services: string[];
+  contact: string;
+}
+
+const mockServiceStations: ServiceStation[] = [
+  { id: "ss-01", name: "Highway Auto Repair", distance: "5 km", services: ["Mechanical", "Towing"], contact: "+91-123-456-7890" },
+  { id: "ss-02", name: "Singh's Truck Service", distance: "8 km", services: ["Mechanical", "Tires"], contact: "+91-123-456-7891" },
+  { id: "ss-03", name: "24/7 Roadside Fuel & Go", distance: "12 km", services: ["Fuel", "Minor Repairs"], contact: "+91-123-456-7892" },
+];
+
+export function RoadsideAssistance() {
+  const { toast } = useToast();
+
+  const handleSosClick = () => {
+    toast({
+      variant: "destructive",
+      title: "SOS Alert Sent!",
+      description: "Your location and alert have been sent to the fleet manager. (This is a prototype confirmation)",
+      duration: 7000,
+    });
+  };
+
+  const handleCallStation = (stationName: string, contact: string) => {
+    toast({
+      title: `Calling ${stationName}`,
+      description: `Dialing ${contact} - Feature prototype.`,
+    });
+  };
+
+  return (
+    <div className="space-y-8 mt-4">
+      <Card className="shadow-2xl border-destructive bg-destructive/5 w-full max-w-2xl">
+        <CardHeader>
+          <CardTitle className="text-2xl text-destructive flex items-center gap-2">
+            <Siren className="h-7 w-7 animate-pulse" /> Emergency SOS
+          </CardTitle>
+          <CardDescription className="text-destructive/80">
+            If you are in an emergency, press the button below to immediately notify your fleet manager with your location.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            variant="destructive"
+            size="lg"
+            className="w-full h-16 text-xl font-bold"
+            onClick={handleSosClick}
+          >
+            SEND SOS ALERT
+          </Button>
+        </CardContent>
+      </Card>
+      
+      <div className="grid grid-cols-1 gap-8 w-full max-w-2xl">
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><MapPin className="h-6 w-6 text-accent"/> Nearby Service Stations Map</CardTitle>
+                <CardDescription>Your current location and verified service stations nearby (simulated).</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+                <div className="relative aspect-video w-full rounded-b-lg overflow-hidden">
+                    <Image
+                        src="https://placehold.co/600x400.png"
+                        alt="Map showing nearby service stations"
+                        fill
+                        className="object-cover"
+                        data-ai-hint="map service station"
+                    />
+                </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Truck className="h-6 w-6 text-accent"/> Verified Service Stations</CardTitle>
+                <CardDescription>List of nearby help points.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {mockServiceStations.map((station) => (
+                    <div key={station.id} className="p-3 border rounded-md bg-muted/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <p className="font-semibold text-foreground">{station.name}</p>
+                            <p className="text-sm text-muted-foreground">{station.distance} away</p>
+                            <div className="flex flex-wrap gap-2 mt-2">
+                                {station.services.map(service => (
+                                    <div key={service} className="flex items-center text-xs text-foreground/80 gap-1">
+                                        {service === 'Mechanical' && <Wrench className="h-3 w-3 text-accent" />}
+                                        {service === 'Towing' && <Truck className="h-3 w-3 text-accent" />}
+                                        {service === 'Tires' && <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-circle-dot text-accent"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>}
+                                        {service === 'Fuel' && <Fuel className="h-3 w-3 text-accent" />}
+                                        {service === 'Minor Repairs' && <Wrench className="h-3 w-3 text-accent" />}
+                                        <span>{service}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <Button size="sm" onClick={() => handleCallStation(station.name, station.contact)}>
+                            <Phone className="mr-2 h-4 w-4"/> Call Now
+                        </Button>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+      </div>
+
+    </div>
+  );
+}

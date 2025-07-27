@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FindMatchingLoadsForm } from './ai-tools-components/FindMatchingLoadsForm';
 import { MatchingLoadsDisplay } from './ai-tools-components/MatchingLoadsDisplay';
 import { FindMatchingLoadsOutput } from '@/ai/flows/find-matching-loads-flow';
+import { RoadsideAssistance } from './ai-tools-components/RoadsideAssistance';
 
 export default function AIPoweredAssistantPage() {
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizeRouteOutput | null>(null);
@@ -55,10 +56,11 @@ export default function AIPoweredAssistantPage() {
       </div>
       
       <Tabs defaultValue="route-optimizer" className="w-full max-w-2xl">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="route-optimizer">Route Optimizer</TabsTrigger>
           <TabsTrigger value="trip-summary">Trip Summary</TabsTrigger>
           <TabsTrigger value="load-matcher">Load Matcher</TabsTrigger>
+          <TabsTrigger value="assistance">Assistance</TabsTrigger>
         </TabsList>
         <TabsContent value="route-optimizer">
           <OptimizeRouteForm 
@@ -80,6 +82,9 @@ export default function AIPoweredAssistantPage() {
               setIsLoading={setIsLoading}
               isLoading={isLoading}
             />
+        </TabsContent>
+         <TabsContent value="assistance">
+            <RoadsideAssistance />
         </TabsContent>
       </Tabs>
       
