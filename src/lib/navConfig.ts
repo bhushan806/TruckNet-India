@@ -9,6 +9,7 @@ import {
   Search,
   BookText,
   Package,
+  Siren,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/contexts/AuthContext";
@@ -25,6 +26,7 @@ const navItems = {
   aiAssistant: { href: "/", labelKey: "nav.aiAssistant", icon: Sparkles },
   ownerDashboard: { href: "/fleet-dashboard", labelKey: "nav.ownerDashboard", icon: LayoutDashboard },
   driverPortal: { href: "/driver-portal", labelKey: "nav.driverPortal", icon: UserCircle },
+  roadsideAssistance: { href: "/driver-portal/assistance", labelKey: "nav.roadsideAssistance", icon: Siren },
   customerPortal: { href: "/customer-portal", labelKey: "nav.customerPortal", icon: Users },
   findVehicle: { href: "/ecommerce-portal", labelKey: "nav.findYourVehicle", icon: Search },
   roadRules: { href: "/road-rules", labelKey: "nav.roadRules", icon: BookText },
@@ -46,6 +48,7 @@ const allPortals: NavItem[] = [
   navItems.aiAssistant,
   navItems.ownerDashboard,
   navItems.driverPortal,
+  navItems.roadsideAssistance, // Added here for visibility in all roles during demo
   navItems.customerPortal,
   navItems.findVehicle,
   navItems.roadRules,
