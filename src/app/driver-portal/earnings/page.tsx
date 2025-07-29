@@ -1,23 +1,15 @@
 // src/app/driver-portal/earnings/page.tsx
 "use client";
 
-import React from 'react';
+import React, { Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowLeft, BadgeIndianRupee, TrendingUp, Download, CalendarClock, ListFilter } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   ChartContainer,
   ChartTooltip as ShadChartTooltip,
@@ -26,6 +18,15 @@ import {
   ChartLegendContent as ShadChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+
+const BarChart = dynamic(() => import('recharts').then(mod => mod.BarChart), { ssr: false });
+const Bar = dynamic(() => import('recharts').then(mod => mod.Bar), { ssr: false });
+const XAxis = dynamic(() => import('recharts').then(mod => mod.XAxis), { ssr: false });
+const YAxis = dynamic(() => import('recharts').then(mod => mod.YAxis), { ssr: false });
+const CartesianGrid = dynamic(() => import('recharts').then(mod => mod.CartesianGrid), { ssr: false });
+const Tooltip = dynamic(() => import('recharts').then(mod => mod.Tooltip), { ssr: false });
+const Legend = dynamic(() => import('recharts').then(mod => mod.Legend), { ssr: false });
+const ResponsiveContainer = dynamic(() => import('recharts').then(mod => mod.ResponsiveContainer), { ssr: false });
 
 const driverEarningsSummary = {
   totalEarned: "₹3,45,600",
@@ -54,6 +55,8 @@ const sampleTransactions = [
   { id: "PAY002", date: "2024-07-01", description: "Trip MUM-DEL-00120 Payment", type: "Credit", amount: "₹12,000" },
   { id: "REI001", date: "2024-06-28", description: "Fuel Reimbursement", type: "Credit", amount: "₹3,200" },
 ];
+
+const ChartSkeleton = () => <Skeleton className="h-[300px] w-full" />;
 
 export default function EarningsDetailsPage() {
   const { toast } = useToast();
@@ -122,25 +125,27 @@ export default function EarningsDetailsPage() {
           <CardDescription>Visual overview of your monthly earnings.</CardDescription>
         </CardHeader>
         <CardContent className="pr-0 pt-4">
-          <ChartContainer config={earningsChartConfig} className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={earningsHistoryData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
-                <YAxis tickFormatter={(value) => `₹${value / 1000}k`} tickLine={false} axisLine={false} tickMargin={10} />
-                <Tooltip
-                  content={
-                    <ShadChartTooltipContent
-                      indicator="dashed"
-                      formatter={(value) => `₹${Number(value).toLocaleString()}`}
-                    />
-                  }
-                />
-                <Legend content={<ShadChartLegendContent />} />
-                <Bar dataKey="earnings" fill="var(--color-earnings)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
+          <Suspense fallback={<ChartSkeleton />}>
+            <ChartContainer config={earningsChartConfig} className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={earningsHistoryData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+                  <YAxis tickFormatter={(value) => `₹${value / 1000}k`} tickLine={false} axisLine={false} tickMargin={10} />
+                  <Tooltip
+                    content={
+                      <ShadChartTooltipContent
+                        indicator="dashed"
+                        formatter={(value) => `₹${Number(value).toLocaleString()}`}
+                      />
+                    }
+                  />
+                  <Legend content={<ShadChartLegendContent />} />
+                  <Bar dataKey="earnings" fill="var(--color-earnings)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </Suspense>
         </CardContent>
       </Card>
 

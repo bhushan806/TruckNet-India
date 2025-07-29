@@ -1,7 +1,8 @@
 // src/app/driver-portal/page.tsx
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, Suspense } from "react";
+import dynamic from 'next/dynamic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
-import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ChartContainer,
   ChartTooltip,
@@ -30,6 +31,11 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 
+const RechartsBarChart = dynamic(() => import('recharts').then(mod => mod.BarChart), { ssr: false });
+const Bar = dynamic(() => import('recharts').then(mod => mod.Bar), { ssr: false });
+const CartesianGrid = dynamic(() => import('recharts').then(mod => mod.CartesianGrid), { ssr: false });
+const XAxis = dynamic(() => import('recharts').then(mod => mod.XAxis), { ssr: false });
+const YAxis = dynamic(() => import('recharts').then(mod => mod.YAxis), { ssr: false });
 
 // Static sample data for charts and non-user-specific elements
 const performanceChartData = [
@@ -51,6 +57,7 @@ const driverRoute = [
     { lat: 13.3364, lng: 77.7233, name: "Chikkaballapur" },
 ];
 
+const ChartSkeleton = () => <Skeleton className="h-[350px] w-full md:h-[450px]" />;
 
 export default function DriverPortalPage() {
   const { toast } = useToast();
@@ -199,31 +206,33 @@ export default function DriverPortalPage() {
              <CardDescription>Your key driving metrics over the past few months.</CardDescription>
           </CardHeader>
           <CardContent className="pr-0 pt-4">
-            <ChartContainer config={performanceChartConfig} className="h-[350px] w-full md:h-[450px]">
-              <RechartsBarChart accessibilityLayer data={performanceChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  tickMargin={10}
-                  axisLine={false}
-                  tickFormatter={(value) => value.slice(0, 3)}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dashed" />}
-                />
-                <ChartLegend content={<ChartLegendContent />} />
-                <Bar dataKey="onTimeDelivery" fill="var(--color-onTimeDelivery)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="fuelEfficiency" fill="var(--color-fuelEfficiency)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="safetyScore" fill="var(--color-safetyScore)" radius={[4, 4, 0, 0]} />
-              </RechartsBarChart>
-            </ChartContainer>
+            <Suspense fallback={<ChartSkeleton />}>
+              <ChartContainer config={performanceChartConfig} className="h-[350px] w-full md:h-[450px]">
+                <RechartsBarChart accessibilityLayer data={performanceChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                    tickFormatter={(value) => value.slice(0, 3)}
+                  />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={10}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dashed" />}
+                  />
+                  <ChartLegend content={<ChartLegendContent />} />
+                  <Bar dataKey="onTimeDelivery" fill="var(--color-onTimeDelivery)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="fuelEfficiency" fill="var(--color-fuelEfficiency)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="safetyScore" fill="var(--color-safetyScore)" radius={[4, 4, 0, 0]} />
+                </RechartsBarChart>
+              </ChartContainer>
+            </Suspense>
             <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
               Monthly breakdown of your on-time delivery, fuel efficiency, and safety score.
             </p>

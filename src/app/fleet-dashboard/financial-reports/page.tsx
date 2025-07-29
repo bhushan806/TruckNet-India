@@ -1,26 +1,14 @@
-
 // src/app/fleet-dashboard/financial-reports/page.tsx
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
+import dynamic from 'next/dynamic';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowLeft, DollarSign, TrendingUp, TrendingDown, ListFilter, BarChart3 as BarChartIcon, PieChart as PieChartIcon } from "lucide-react";
 import Link from "next/link";
-import {
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ChartContainer,
   ChartTooltip as ShadChartTooltip, // Renamed to avoid conflict
@@ -29,6 +17,18 @@ import {
   ChartLegendContent as ShadChartLegendContent, // Renamed to avoid conflict
   type ChartConfig,
 } from "@/components/ui/chart";
+
+const BarChart = dynamic(() => import('recharts').then(mod => mod.BarChart), { ssr: false });
+const Bar = dynamic(() => import('recharts').then(mod => mod.Bar), { ssr: false });
+const PieChart = dynamic(() => import('recharts').then(mod => mod.PieChart), { ssr: false });
+const Pie = dynamic(() => import('recharts').then(mod => mod.Pie), { ssr: false });
+const Cell = dynamic(() => import('recharts').then(mod => mod.Cell), { ssr: false });
+const XAxis = dynamic(() => import('recharts').then(mod => mod.XAxis), { ssr: false });
+const YAxis = dynamic(() => import('recharts').then(mod => mod.YAxis), { ssr: false });
+const CartesianGrid = dynamic(() => import('recharts').then(mod => mod.CartesianGrid), { ssr: false });
+const Tooltip = dynamic(() => import('recharts').then(mod => mod.Tooltip), { ssr: false });
+const Legend = dynamic(() => import('recharts').then(mod => mod.Legend), { ssr: false });
+const ResponsiveContainer = dynamic(() => import('recharts').then(mod => mod.ResponsiveContainer), { ssr: false });
 
 const monthlyRevenueData = [
   { month: "Jan", revenue: 85000, expenses: 50000 },
@@ -81,6 +81,8 @@ const recentTransactionsData = [
   { id: "TXN006", date: "2024-06-23", description: "Payment from Beta Corp", type: "Revenue", amount: "₹30,000", status: "Pending" },
 ];
 
+const ChartSkeleton = ({ className }: { className?: string }) => <Skeleton className={cn("h-[350px] w-full", className)} />;
+
 
 export default function FinancialReportsPage() {
   return (
@@ -110,26 +112,28 @@ export default function FinancialReportsPage() {
             <CardDescription>Comparison of revenue and expenses over the past 6 months.</CardDescription>
           </CardHeader>
           <CardContent className="pr-0 pt-4">
-            <ChartContainer config={revenueChartConfig} className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthlyRevenueData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
-                  <YAxis tickFormatter={(value) => `₹${value / 1000}k`} tickLine={false} axisLine={false} tickMargin={10} />
-                  <Tooltip
-                    content={
-                      <ShadChartTooltipContent
-                        indicator="dashed"
-                        formatter={(value, name) => `${name.charAt(0).toUpperCase() + name.slice(1)}: ₹${Number(value).toLocaleString()}`}
-                      />
-                    }
-                  />
-                  <Legend content={<ShadChartLegendContent />} />
-                  <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+            <Suspense fallback={<ChartSkeleton />}>
+              <ChartContainer config={revenueChartConfig} className="h-[350px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={monthlyRevenueData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+                    <YAxis tickFormatter={(value) => `₹${value / 1000}k`} tickLine={false} axisLine={false} tickMargin={10} />
+                    <Tooltip
+                      content={
+                        <ShadChartTooltipContent
+                          indicator="dashed"
+                          formatter={(value, name) => `${name.charAt(0).toUpperCase() + name.slice(1)}: ₹${Number(value).toLocaleString()}`}
+                        />
+                      }
+                    />
+                    <Legend content={<ShadChartLegendContent />} />
+                    <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </Suspense>
           </CardContent>
         </Card>
 
@@ -139,28 +143,30 @@ export default function FinancialReportsPage() {
             <CardDescription>Distribution of operational expenses by category for the current period.</CardDescription>
           </CardHeader>
           <CardContent className="flex items-center justify-center pt-4">
-            <ChartContainer config={expenseChartConfig} className="h-[350px] w-[350px] aspect-square">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart accessibilityLayer>
-                  <Tooltip
-                    content={
-                      <ShadChartTooltipContent
-                        nameKey="name"
-                        formatter={(value, name, item) => `${item.payload.name}: ₹${Number(value).toLocaleString()}`}
-                      />
-                    }
-                  />
-                   <Pie data={expenseBreakdownData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} labelLine={false}
-                     label={({ percent, name }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                   >
-                    {expenseBreakdownData.map((entry) => (
-                      <Cell key={`cell-${entry.name}`} fill={entry.color} stroke={entry.color} />
-                    ))}
-                  </Pie>
-                  <ShadChartLegend content={<ShadChartLegendContent nameKey="name" />} className="flex items-center justify-center [&>div]:gap-1.5 [&>div]:flex-wrap" />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+            <Suspense fallback={<ChartSkeleton className="h-[350px] w-[350px] aspect-square" />}>
+              <ChartContainer config={expenseChartConfig} className="h-[350px] w-[350px] aspect-square">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart accessibilityLayer>
+                    <Tooltip
+                      content={
+                        <ShadChartTooltipContent
+                          nameKey="name"
+                          formatter={(value, name, item) => `${item.payload.name}: ₹${Number(value).toLocaleString()}`}
+                        />
+                      }
+                    />
+                     <Pie data={expenseBreakdownData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} labelLine={false}
+                       label={({ percent, name }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                     >
+                      {expenseBreakdownData.map((entry) => (
+                        <Cell key={`cell-${entry.name}`} fill={entry.color} stroke={entry.color} />
+                      ))}
+                    </Pie>
+                    <ShadChartLegend content={<ShadChartLegendContent nameKey="name" />} className="flex items-center justify-center [&>div]:gap-1.5 [&>div]:flex-wrap" />
+                  </PieChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </Suspense>
           </CardContent>
         </Card>
       </div>

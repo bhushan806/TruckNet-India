@@ -1,7 +1,7 @@
 // src/app/admin/page.tsx
 'use client'; 
 
-import React from "react";
+import React, { Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { UserCog, Settings2, BarChart3, FileSpreadsheet, Settings, Loader2 } from "lucide-react";
@@ -9,8 +9,16 @@ import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+import dynamic from 'next/dynamic';
+import { Skeleton } from "@/components/ui/skeleton";
 
-import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
+const Bar = dynamic(() => import('recharts').then(mod => mod.Bar), { ssr: false });
+const RechartsBarChart = dynamic(() => import('recharts').then(mod => mod.BarChart), { ssr: false });
+const CartesianGrid = dynamic(() => import('recharts').then(mod => mod.CartesianGrid), { ssr: false });
+const XAxis = dynamic(() => import('recharts').then(mod => mod.XAxis), { ssr: false });
+const YAxis = dynamic(() => import('recharts').then(mod => mod.YAxis), { ssr: false });
+const ResponsiveContainer = dynamic(() => import('recharts').then(mod => mod.ResponsiveContainer), { ssr: false });
+
 import {
   ChartContainer,
   ChartTooltip,
@@ -43,6 +51,7 @@ const systemOverviewChartConfig = {
   },
 } satisfies ChartConfig;
 
+const ChartSkeleton = () => <Skeleton className="h-[350px] w-full" />;
 
 export default function AdminPanelPage() {
   const { toast } = useToast();
@@ -140,46 +149,48 @@ export default function AdminPanelPage() {
           <CardDescription>Monthly trends for key system metrics.</CardDescription>
         </CardHeader>
         <CardContent className="pr-0 pt-4">
-          <ChartContainer config={systemOverviewChartConfig} className="h-[350px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <RechartsBarChart accessibilityLayer data={systemOverviewChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  tickMargin={10}
-                  axisLine={false}
-                  tickFormatter={(value) => value.slice(0, 3)}
-                />
-                <YAxis
-                  yAxisId="left"
-                  orientation="left"
-                  stroke="hsl(var(--foreground))"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                  tickFormatter={(value) => `${value}`}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  stroke="hsl(var(--foreground))"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                  tickFormatter={(value) => `${value}`}
-                />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent indicator="dashed" />}
-                />
-                <ChartLegend content={<ChartLegendContent />} />
-                <Bar yAxisId="left" dataKey="activeUsers" fill="var(--color-activeUsers)" radius={[4, 4, 0, 0]} name="Active Users" />
-                <Bar yAxisId="right" dataKey="apiCalls" fill="var(--color-apiCalls)" radius={[4, 4, 0, 0]} name="API Calls (M)" />
-                <Bar yAxisId="right" dataKey="storageTB" fill="var(--color-storageTB)" radius={[4, 4, 0, 0]} name="Storage (TB)" />
-              </RechartsBarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
+          <Suspense fallback={<ChartSkeleton />}>
+            <ChartContainer config={systemOverviewChartConfig} className="h-[350px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsBarChart accessibilityLayer data={systemOverviewChartData} margin={{ top: 5, right: 20, bottom: 20, left: 5 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                    tickFormatter={(value) => value.slice(0, 3)}
+                  />
+                  <YAxis
+                    yAxisId="left"
+                    orientation="left"
+                    stroke="hsl(var(--foreground))"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={10}
+                    tickFormatter={(value) => `${value}`}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    stroke="hsl(var(--foreground))"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={10}
+                    tickFormatter={(value) => `${value}`}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dashed" />}
+                  />
+                  <ChartLegend content={<ChartLegendContent />} />
+                  <Bar yAxisId="left" dataKey="activeUsers" fill="var(--color-activeUsers)" radius={[4, 4, 0, 0]} name="Active Users" />
+                  <Bar yAxisId="right" dataKey="apiCalls" fill="var(--color-apiCalls)" radius={[4, 4, 0, 0]} name="API Calls (M)" />
+                  <Bar yAxisId="right" dataKey="storageTB" fill="var(--color-storageTB)" radius={[4, 4, 0, 0]} name="Storage (TB)" />
+                </RechartsBarChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </Suspense>
            <p className="text-sm text-muted-foreground mt-2 text-center p-6 pt-2 pb-4">
              Overall system health and usage statistics (Sample Data).
            </p>
