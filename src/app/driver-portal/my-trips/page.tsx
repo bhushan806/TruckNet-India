@@ -152,17 +152,7 @@ export default function MyTripsPage() {
           )}
           {!isLoading && !isError && (
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Trip Ref ID</TableHead>
-                <TableHead>Origin</TableHead>
-                <TableHead>Destination</TableHead>
-                <TableHead className="flex items-center gap-1"><CalendarDays className="h-4 w-4"/>Dates (Start - End)</TableHead>
-                <TableHead className="flex items-center gap-1"><Package className="h-4 w-4"/>Cargo</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+            <TableHeader><TableRow><TableHead>Trip Ref ID</TableHead><TableHead>Origin</TableHead><TableHead>Destination</TableHead><TableHead className="flex items-center gap-1"><CalendarDays className="h-4 w-4"/>Dates (Start - End)</TableHead><TableHead className="flex items-center gap-1"><Package className="h-4 w-4"/>Cargo</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
               {trips && trips.map((trip) => (
                 <TableRow key={trip.id}>
