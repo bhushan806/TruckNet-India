@@ -167,7 +167,7 @@ export default function FleetDashboardPage() {
         </div>
       </div>
       
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
         <Card> <CardHeader> <CardTitle className="text-sm font-medium flex items-center gap-2"><Truck className="text-accent"/> {t('fleetDashboard.totalTrucks')}</CardTitle> </CardHeader> <CardContent> {countsLoading ? <Loader2 className="h-6 w-6 animate-spin"/> : <div className="text-2xl font-bold">{counts?.vehicleCount ?? 0}</div>} <p className="text-xs text-muted-foreground">{t('fleetDashboard.totalTrucksDesc')}</p> </CardContent> </Card>
         <Card> <CardHeader> <CardTitle className="text-sm font-medium flex items-center gap-2"><Activity className="text-accent"/> {t('fleetDashboard.onRoad')}</CardTitle> </CardHeader> <CardContent> {countsLoading ? <Loader2 className="h-6 w-6 animate-spin"/> : <div className="text-2xl font-bold">{counts?.onRoadCount ?? 0}</div>} </CardContent> </Card>
         <Card> <CardHeader> <CardTitle className="text-sm font-medium flex items-center gap-2"><Truck className="text-accent"/> {t('fleetDashboard.availableTrucks')}</CardTitle> </CardHeader> <CardContent> {countsLoading ? <Loader2 className="h-6 w-6 animate-spin"/> : <div className="text-2xl font-bold">{counts?.idleCount ?? 0}</div>} </CardContent> </Card>

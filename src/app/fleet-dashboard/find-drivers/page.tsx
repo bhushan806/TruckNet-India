@@ -83,10 +83,10 @@ export default function FindDriversPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div><Button variant="outline" size="sm" asChild><Link href="/fleet-dashboard"><ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard</Link></Button><h1 className="text-3xl font-bold text-primary mt-4 flex items-center gap-2"> <UserSearch className="h-8 w-8" /> Find New Drivers </h1> <p className="text-muted-foreground"> Browse available driver candidates to join your fleet. </p> </div>
         <Dialog open={isPostJobDialogOpen} onOpenChange={setIsPostJobDialogOpen}>
-          <DialogTrigger asChild><Button onClick={() => setIsPostJobDialogOpen(true)}><PlusSquare className="mr-2 h-5 w-5" /> Post Job Opening</Button></DialogTrigger>
+          <DialogTrigger asChild><Button onClick={() => setIsPostJobDialogOpen(true)} className="w-full sm:w-auto"><PlusSquare className="mr-2 h-5 w-5" /> Post Job Opening</Button></DialogTrigger>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader><DialogTitle className="flex items-center gap-2"><FileText className="h-6 w-6"/>Post New Job Opening</DialogTitle><DialogDescription> Fill in the details below to list a job opening for drivers. </DialogDescription></DialogHeader>
             <Form {...jobForm}>
@@ -122,7 +122,7 @@ export default function FindDriversPage() {
               <div> <h4 className="text-xs font-semibold uppercase text-muted-foreground mb-1.5 flex items-center gap-1.5"> <MapPinned className="h-4 w-4 text-accent"/> Preferred Routes </h4> <div className="flex flex-wrap gap-1.5"> {candidate.preferredRoutes.map(route => ( <Badge key={route} variant="secondary">{route}</Badge> ))} </div> </div>
                <div> <h4 className="text-xs font-semibold uppercase text-muted-foreground mb-1.5 flex items-center gap-1.5"> <CalendarCheck2 className="h-4 w-4 text-accent"/> Availability </h4> <p className="text-sm font-medium text-foreground">{candidate.availability}</p> </div>
             </CardContent>
-            <CardFooter className="p-4 border-t flex items-center justify-between gap-2"> <Button variant="outline" size="sm" onClick={() => handleContactDriver(candidate.contactStub)}> <Phone className="mr-2 h-4 w-4" /> {candidate.contactStub} </Button> <Button size="sm" onClick={() => handleViewProfile(candidate.name)}> <Eye className="mr-2 h-4 w-4" /> View Full Profile </Button> </CardFooter>
+            <CardFooter className="p-4 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2"> <Button variant="outline" className="w-full sm:w-auto" size="sm" onClick={() => handleContactDriver(candidate.contactStub)}> <Phone className="mr-2 h-4 w-4" /> {candidate.contactStub} </Button> <Button size="sm" className="w-full sm:w-auto" onClick={() => handleViewProfile(candidate.name)}> <Eye className="mr-2 h-4 w-4" /> View Full Profile </Button> </CardFooter>
           </Card>
         ))}
          {sampleDriverCandidates.length === 0 && (

@@ -1,3 +1,4 @@
+
 // src/app/homepage/page.tsx
 "use client";
 
@@ -85,9 +86,9 @@ export default function HomePage() {
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-             <div className="absolute bottom-6 left-6 p-4 bg-black/60 backdrop-blur-md rounded-lg text-white border border-white/20 transition-all duration-300 ease-in-out group-hover:bg-black/70 group-hover:backdrop-blur-lg group-hover:p-5 group-hover:border-accent">
-                <h3 className="text-xl font-semibold">{t('homepage.modernFleetTitle')}</h3>
-                <p className="text-sm">{t('homepage.modernFleetSubtitle')}</p>
+             <div className="absolute bottom-4 left-4 md:bottom-6 md:left-6 p-4 bg-black/60 backdrop-blur-md rounded-lg text-white border border-white/20 transition-all duration-300 ease-in-out group-hover:bg-black/70 group-hover:backdrop-blur-lg group-hover:p-5 group-hover:border-accent">
+                <h3 className="text-lg md:text-xl font-semibold">{t('homepage.modernFleetTitle')}</h3>
+                <p className="text-xs md:text-sm">{t('homepage.modernFleetSubtitle')}</p>
             </div>
           </div>
         </div>

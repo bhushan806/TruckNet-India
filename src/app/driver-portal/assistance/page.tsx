@@ -1,7 +1,8 @@
+
 // src/app/driver-portal/assistance/page.tsx
 "use client";
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Siren, Phone, Wrench, Fuel, MapPin, Truck } from "lucide-react";
@@ -15,13 +16,16 @@ interface ServiceStation {
   distance: string;
   services: string[];
   contact: string;
+  location: { lat: number; lng: number };
 }
 
 const mockServiceStations: ServiceStation[] = [
-  { id: "ss-01", name: "Highway Auto Repair", distance: "5 km", services: ["Mechanical", "Towing"], contact: "+91-123-456-7890" },
-  { id: "ss-02", name: "Singh's Truck Service", distance: "8 km", services: ["Mechanical", "Tires"], contact: "+91-123-456-7891" },
-  { id: "ss-03", name: "24/7 Roadside Fuel & Go", distance: "12 km", services: ["Fuel", "Minor Repairs"], contact: "+91-123-456-7892" },
+  { id: "ss-01", name: "Highway Auto Repair", distance: "5 km", services: ["Mechanical", "Towing"], contact: "+91-123-456-7890", location: { lat: 28.62, lng: 77.22 } },
+  { id: "ss-02", name: "Singh's Truck Service", distance: "8 km", services: ["Mechanical", "Tires"], contact: "+91-123-456-7891", location: { lat: 28.65, lng: 77.23 } },
+  { id: "ss-03", name: "24/7 Roadside Fuel & Go", distance: "12 km", services: ["Fuel", "Minor Repairs"], contact: "+91-123-456-7892", location: { lat: 28.60, lng: 77.25 } },
 ];
+
+const driverLocation = { lat: 28.6139, lng: 77.2090, name: "Delhi" };
 
 export default function RoadsideAssistancePage() {
   const { toast } = useToast();
@@ -41,6 +45,14 @@ export default function RoadsideAssistancePage() {
       description: `Dialing ${contact} - Feature prototype.`,
     });
   };
+
+  const mapUrl = useMemo(() => {
+    const driverMarker = `&markers=color:red%7Clabel:YOU%7C${driverLocation.lat},${driverLocation.lng}`;
+    const stationMarkers = mockServiceStations.map(station => 
+      `&markers=color:blue%7Clabel:S%7C${station.location.lat},${station.location.lng}`
+    ).join('');
+    return `https://maps.google.com/maps?q=${driverLocation.lat},${driverLocation.lng}&z=12&ie=UTF8&iwloc=&output=embed${driverMarker}${stationMarkers}`;
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -88,13 +100,18 @@ export default function RoadsideAssistancePage() {
             </CardHeader>
             <CardContent className="p-0">
                 <div className="relative aspect-video w-full rounded-b-lg overflow-hidden">
-                    <Image
-                        src="https://placehold.co/600x400.png"
-                        alt="Map showing nearby service stations"
-                        fill
-                        className="object-cover"
+                    <iframe
+                        key={mapUrl}
+                        src={mapUrl}
+                        width="100%"
+                        style={{ border:0 }}
+                        allowFullScreen={true}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        className="rounded-b-md h-full w-full absolute"
+                        title="Nearby Service Stations Map"
                         data-ai-hint="map service station"
-                    />
+                    ></iframe>
                 </div>
             </CardContent>
         </Card>

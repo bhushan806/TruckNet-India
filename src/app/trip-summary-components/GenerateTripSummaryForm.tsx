@@ -1,3 +1,4 @@
+
 // src/app/trip-summary-components/GenerateTripSummaryForm.tsx
 "use client";
 
@@ -189,19 +190,21 @@ export function GenerateTripSummaryForm({ onSummaryGenerated, setIsLoading, isLo
                   )}
                 />
             </div>
-            <FormField
-              control={form.control}
-              name="distanceKm"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Total Distance (km)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 1500" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1">
+              <FormField
+                control={form.control}
+                name="distanceKm"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Total Distance (km)</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 1500" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="significantEvents"

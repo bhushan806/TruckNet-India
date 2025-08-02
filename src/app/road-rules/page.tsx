@@ -1,3 +1,4 @@
+
 // src/app/road-rules/page.tsx
 "use client";
 
@@ -57,7 +58,7 @@ export default function RoadRulesPage() {
       <div>
         <h2 className="text-2xl font-semibold text-foreground mb-4">Key Areas of Focus</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="hover:border-primary/50 cursor-pointer">
+            <Card className="hover:border-primary/50 transition-colors">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-primary">
                         <ShieldCheck className="h-7 w-7"/>
@@ -68,7 +69,7 @@ export default function RoadRulesPage() {
                     </CardDescription>
                 </CardHeader>
             </Card>
-             <Card className="hover:border-primary/50 cursor-pointer">
+             <Card className="hover:border-primary/50 transition-colors">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-primary">
                         <FileTextIcon className="h-7 w-7"/>

@@ -1,3 +1,4 @@
+
 // src/app/customer-portal/book-shipment/page.tsx
 "use client";
 
@@ -146,11 +147,11 @@ export default function BookShipmentPage() {
             <Card className="bg-muted/30 border-dashed">
                 <CardContent className="pt-6">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div>
+                        <div className="flex-grow">
                            <h3 className="font-semibold text-foreground flex items-center gap-2"><Sparkles className="h-5 w-5 text-accent"/> AI-Powered Price Estimator</h3>
                            <p className="text-sm text-muted-foreground mt-1">Get a fair market price estimate before you book.</p>
                         </div>
-                        <Button type="button" variant="secondary" onClick={handleGetEstimate} disabled={!canEstimate || isEstimating}>
+                        <Button type="button" variant="secondary" onClick={handleGetEstimate} disabled={!canEstimate || isEstimating} className="w-full sm:w-auto flex-shrink-0">
                            {isEstimating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                            {isEstimating ? 'Estimating...' : 'Get AI Price Estimate'}
                         </Button>
