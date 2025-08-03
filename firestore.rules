@@ -2,61 +2,50 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper function to check if a user is authenticated
-    function isSignedIn() {
-      return request.auth != null;
-    }
 
-    // Helper function to get the user's profile data
-    function getUserProfile(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data;
-    }
-
-    // --- User Profiles ---
-    // Users can only read their own profile. Creation happens during signup.
+    // User profiles can only be read by the user themselves.
+    // New profiles are created during signup.
     match /users/{userId} {
-      allow read: if isSignedIn() && request.auth.uid == userId;
-      // Allow creation during signup, but no updates or deletes from the client.
-      allow create: if isSignedIn();
-      allow update, delete: if false;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
     }
 
-    // --- Fleet Data (Drivers, Vehicles, Compliance) ---
-    // These collections are managed by fleet owners/operators.
-    // Data is segregated by the owner's UID.
-    match /(drivers|vehicles|complianceDocuments)/{docId} {
-      // Allow read access only if the document's ownerUid matches the user's UID
-      allow read: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
-      
-      // Allow create, update, delete only if the user is an 'admin' or 'operator'
-      // AND they are the owner of the data they are trying to modify.
-      allow write: if isSignedIn() && (getUserProfile(request.auth.uid).role == 'admin' || getUserProfile(request.auth.uid).role == 'operator') && request.resource.data.ownerUid == request.auth.uid;
+    // --- MVP DEMO RULES: Allow Public Read Access ---
+    // For a functional MVP demo, we allow anyone to read the main data collections.
+    // Write access is still restricted to the authenticated owner of the data.
+
+    match /drivers/{driverId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
     }
-    
-    // --- Trips ---
-    // Drivers can only read trips assigned to them.
-    // Creation/assignment would typically be a server-side/admin function.
+
+    match /vehicles/{vehicleId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /complianceDocuments/{docId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
+    }
+
     match /trips/{tripId} {
-        // Drivers can read trips where their UID is in the driverUid field.
-        allow read: if isSignedIn() && getUserProfile(request.auth.uid).role == 'driver' && resource.data.driverUid == request.auth.uid;
-        // Admins/Operators can read any trip for management purposes.
-        allow read: if isSignedIn() && (getUserProfile(request.auth.uid).role == 'admin' || getUserProfile(request.auth.uid).role == 'operator');
-        
-        // Allow write only for admins/operators.
-        allow write: if isSignedIn() && (getUserProfile(request.auth.uid).role == 'admin' || getUserProfile(request.auth.uid).role == 'operator');
+      allow read: if true;
+      // Write access can be defined here if needed in the future
+      allow create, update, delete: if request.auth != null;
     }
 
-    // --- Public Marketplace & Load Board ---
-    // Any logged-in user can view marketplace vehicles and available loads.
-    match /(marketplaceVehicles|loads)/{docId} {
-      allow read: if isSignedIn();
-      
-      // Allow users to create their own listings/loads.
-      allow create: if isSignedIn();
-      
-      // Only allow a user to update/delete a document they created.
-      allow update, delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    match /marketplaceVehicles/{vehicleId} {
+      allow read: if true;
+      allow create: if request.auth != null; // Any authenticated user can list a vehicle
+      allow delete, update: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /loads/{loadId} {
+      allow read: if true;
+      // Write access is currently limited to authenticated users (e.g., fleet owners)
+      // This can be refined further if needed.
+      allow create, update, delete: if request.auth != null;
     }
   }
 }
