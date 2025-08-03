@@ -1,3 +1,4 @@
+
 // src/app/customer-portal/page.tsx
 'use client';
 
@@ -170,15 +171,15 @@ export default function CustomerPortalPage() {
             <CardDescription>Enter Order ID, Origin, or Destination for updates.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
                 <input 
                   type="text" 
                   placeholder="Search Order ID, Origin, Destination..." 
-                  className="p-2 rounded-md border border-border bg-input flex-grow focus:ring-2 focus:ring-primary focus:border-primary outline-none text-sm"
+                  className="p-2 rounded-md border border-border bg-input flex-grow focus:ring-2 focus:ring-primary focus:border-primary outline-none text-sm w-full"
                   value={shipmentSearchQuery}
                   onChange={(e) => setShipmentSearchQuery(e.target.value)}
                 />
-                <Button variant="default" onClick={handleSearchShipment}>Search</Button>
+                <Button variant="default" onClick={handleSearchShipment} className="w-full sm:w-auto">Search</Button>
             </div>
           </CardContent>
         </Card>

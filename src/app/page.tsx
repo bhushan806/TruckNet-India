@@ -1,3 +1,4 @@
+
 // src/app/page.tsx
 "use client"; 
 
@@ -56,7 +57,7 @@ export default function AIPoweredAssistantPage() {
       </div>
       
       <Tabs defaultValue="route-optimizer" className="w-full max-w-2xl">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="route-optimizer">Route Optimizer</TabsTrigger>
           <TabsTrigger value="trip-summary">Trip Summary</TabsTrigger>
           <TabsTrigger value="load-matcher">Load Matcher</TabsTrigger>
