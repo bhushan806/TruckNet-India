@@ -1,4 +1,3 @@
-
 // src/app/driver-portal/page.tsx
 "use client";
 
@@ -147,7 +146,7 @@ export default function DriverPortalPage() {
             <CardDescription>View your assigned trips from the live database.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Check the trips page for your latest assignments.</p>
+            <div className="text-sm text-muted-foreground">Check the trips page for your latest assignments.</div>
             <Link href="/driver-portal/my-trips" passHref><Button variant="outline" size="sm" className="mt-3 w-full">View All Trips</Button></Link>
           </CardContent>
         </Card>
@@ -161,7 +160,7 @@ export default function DriverPortalPage() {
             <CardDescription>Monitor your earnings and payments.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground text-sm">Review your payment history and upcoming settlements.</p>
+            <div className="text-muted-foreground text-sm">Review your payment history and upcoming settlements.</div>
              <Link href="/driver-portal/earnings" passHref><Button variant="outline" size="sm" className="mt-3 w-full">View Earnings Details</Button></Link>
           </CardContent>
         </Card>
@@ -175,7 +174,7 @@ export default function DriverPortalPage() {
             <CardDescription className="text-destructive/80">Get emergency help on the road.</CardDescription>
           </CardHeader>
           <CardContent>
-             <p className="text-muted-foreground text-sm">Find nearby mechanics, fuel stations, and towing services.</p>
+             <div className="text-muted-foreground text-sm">Find nearby mechanics, fuel stations, and towing services.</div>
              <Link href="/driver-portal/assistance" passHref><Button variant="destructive" size="sm" className="mt-3 w-full">Get Help Now</Button></Link>
           </CardContent>
         </Card>

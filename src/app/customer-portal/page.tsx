@@ -1,4 +1,3 @@
-
 // src/app/customer-portal/page.tsx
 'use client';
 
@@ -155,9 +154,9 @@ export default function CustomerPortalPage() {
             </div>
             <div className="pt-2">
                <p className="text-sm font-medium text-muted-foreground">Assigned Account Manager</p>
-               <p className="font-semibold">{customerData.accountManager.name}</p>
-               <p className="text-xs text-muted-foreground">{customerData.accountManager.email}</p>
-               <p className="text-xs text-muted-foreground">{customerData.accountManager.phone}</p>
+               <div className="font-semibold">{customerData.accountManager.name}</div>
+               <div className="text-xs text-muted-foreground">{customerData.accountManager.email}</div>
+               <div className="text-xs text-muted-foreground">{customerData.accountManager.phone}</div>
             </div>
           </CardContent>
         </Card>

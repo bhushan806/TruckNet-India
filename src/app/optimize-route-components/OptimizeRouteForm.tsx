@@ -1,4 +1,3 @@
-
 // src/app/optimize-route-components/OptimizeRouteForm.tsx
 "use client";
 
@@ -156,7 +155,7 @@ export function OptimizeRouteForm({ onRouteOptimized, setIsLoading, isLoading }:
                 control={form.control}
                 name="avoidTolls"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4 shadow-sm bg-input/50">
+                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4 shadow-sm bg-muted/50">
                      <FormControl>
                       <Checkbox
                         checked={field.value}

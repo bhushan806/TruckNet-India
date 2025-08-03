@@ -134,9 +134,9 @@ export default function HomePage() {
             <Truck className="h-8 w-8 text-primary" />
               <span className="ml-2 text-xl font-semibold text-foreground">{t('truckNetIndia')}</span>
           </div>
-          <p className="text-muted-foreground text-sm">
+          <div className="text-muted-foreground text-sm">
             {t('homepage.footerText', { year: new Date().getFullYear().toString() })}
-          </p>
+          </div>
           <div className="mt-4 space-x-4">
             <Link href="/terms" className="text-sm text-muted-foreground hover:text-primary hover:underline">{t('homepage.termsLink')}</Link>
             <Link href="/privacy" className="text-sm text-muted-foreground hover:text-primary hover:underline">{t('homepage.privacyLink')}</Link>
