@@ -1,10 +1,9 @@
-
 // src/app/homepage/page.tsx
 "use client";
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Sparkles, LayoutDashboard, UserCircle, Users, ArrowRight, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
