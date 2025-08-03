@@ -9,53 +9,57 @@ body {
 
 @layer base {
   :root {
-    /* Sophisticated & Calm Theme */
-    --background: 210 40% 98%; /* Very Light Cool Gray */
-    --foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
+    /* Modern & Professional Theme */
+    --background: 210 20% 98%; /* Lighter, cleaner off-white */
+    --foreground: 224 25% 25%; /* Deeper slate gray for better contrast */
 
-    --card: 0 0% 100%; /* White */
-    --card-foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
+    --card: 0 0% 100%; /* Pure White for cards */
+    --card-foreground: 224 25% 25%;
 
-    --popover: 0 0% 100%; /* White */
-    --popover-foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 25% 25%;
 
-    --primary: 220 70% 55%; /* Vibrant Medium Blue */
-    --primary-foreground: 0 0% 100%; /* White */
+    --primary: 221 83% 53%; /* A more vibrant, professional blue */
+    --primary-foreground: 210 40% 98%; /* Light gray/white for text on primary */
 
-    --secondary: 210 30% 90%; /* Light Gray */
-    --secondary-foreground: 215 20% 40%; /* Muted Slate Blue */
+    --secondary: 210 40% 96.1%; /* A subtle, cool gray */
+    --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 210 30% 94%; /* Lighter Gray */
-    --muted-foreground: 215 15% 55%; /* Softer Gray */
+    --muted: 210 40% 90%; /* Slightly darker muted for better separation */
+    --muted-foreground: 215 20% 45%;
 
-    --accent: 170 60% 45%; /* Teal */
-    --accent-foreground: 0 0% 100%; /* White */
+    --accent: 217 91% 60%;  /* A brighter, complementary blue for accents */
+    --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 75% 55%; /* Strong Red */
-    --destructive-foreground: 0 0% 100%; /* White */
+    --destructive: 0 84% 60%; /* A clear, modern red */
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 210 20% 88%; /* Soft Gray Border */
-    --input: 210 30% 96%; /* Slightly Off-White Input Background */
-    --ring: 220 70% 55%; /* Primary Blue for Focus Rings */
+    --border: 214 32% 91%; /* Softer border color */
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%; /* Ring color matches primary */
 
-    --radius: 0.75rem; /* Slightly rounder corners */
+    --radius: 0.5rem; /* Slightly less rounded for a sharper look */
 
-    /* Chart colors - ensure good contrast and harmony with new theme */
-    --chart-1: 220 70% 55%; /* Primary Blue */
-    --chart-2: 170 60% 45%; /* Accent Teal */
-    --chart-3: 30 80% 60%;  /* Orange/Coral */
-    --chart-4: 260 60% 65%; /* Purple */
-    --chart-5: 350 75% 60%; /* Pink/Rose */
+    /* Chart colors harmonized with the new theme */
+    --chart-1: 221 83% 53%;
+    --chart-2: 173 58% 39%; /* A contrasting deep teal */
+    --chart-3: 43 74% 66%; /* A soft orange */
+    --chart-4: 262 82% 65%; /* A gentle purple */
+    --chart-5: 340 82% 65%; /* A warm pink */
 
     /* Sidebar specific colors - harmonize with the main theme */
-    --sidebar-background: 210 30% 95%; /* Slightly darker than main background for distinction */
-    --sidebar-foreground: 215 25% 30%; /* Dark Slate Blue/Gray */
-    --sidebar-primary: 220 70% 55%; /* Primary Blue */
-    --sidebar-primary-foreground: 0 0% 100%; /* White */
-    --sidebar-accent: 170 60% 45%; /* Accent Teal */
-    --sidebar-accent-foreground: 0 0% 100%; /* White */
-    --sidebar-border: 210 20% 85%; /* Slightly darker border */
-    --sidebar-ring: 220 70% 55%; /* Primary Blue for Focus Rings */
+    --sidebar-background: 215 28% 17%; /* Dark sidebar for strong contrast */
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 210 40% 98%; /* Primary in sidebar is text color */
+    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
+    --sidebar-accent: 217 91% 60%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 215 28% 22%;
+    --sidebar-ring: 217 91% 60%;
+  }
+
+  .dark {
+    /* Define dark mode colors if needed in the future */
   }
 }
 
@@ -67,4 +71,3 @@ body {
     @apply bg-background text-foreground;
   }
 }
-
