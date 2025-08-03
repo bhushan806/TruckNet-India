@@ -52,7 +52,6 @@ const allPortals: NavItem[] = [
   navItems.customerPortal,
   navItems.findVehicle,
   navItems.roadRules,
-  navItems.adminPanel,
 ];
 
 
