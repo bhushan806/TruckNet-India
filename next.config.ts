@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Enable server-side rendering for Cloud Functions
+  output: 'standalone',
+  trailingSlash: false,
 };
 
 export default nextConfig;
